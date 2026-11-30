@@ -291,6 +291,8 @@ export type DuelParticipant = {
   /** Null once this player deleted their account; fullName is then "A student". */
   userId: number | null;
   fullName: string;
+  /** Null once the player's account is gone: draw a silhouette. Older servers leave it out. */
+  avatar?: AvatarView | null;
   participantState: DuelParticipantState;
   joinedAt: string;
   finishedAt: string | null;

@@ -116,6 +116,7 @@ export function DuelOutcome({ result, code, profile }: { result: ExamResult; cod
         <Marking
           title={`${firstName(profile.fullName)} v ${rival}`}
           rival={rival}
+          rivalAvatar={rivalParticipant?.avatar ?? null}
           waiting={!completed}
           rivalIn={rivalParticipant?.participantState === "FINISHED"}
           rivalQuestion={rivalQuestion}
@@ -136,6 +137,7 @@ export function DuelOutcome({ result, code, profile }: { result: ExamResult; cod
       <DuelResult
         duel={duel}
         rival={rival}
+        rivalAvatar={rivalParticipant?.avatar ?? null}
         kick={kick}
         outcome={facts.outcome}
         myScore={facts.myScore}

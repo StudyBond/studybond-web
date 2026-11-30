@@ -17,6 +17,7 @@ import { useExamDetail } from "@/features/exam/hooks/use-exam-detail";
 import { useExamGuard } from "@/features/exam/hooks/use-exam-guard";
 import { useReviewLockout } from "@/features/exam/hooks/use-review-lockout";
 import { useExamProfile } from "@/features/institution/hooks/use-exam-profile";
+import type { AvatarView } from "@/features/avatar/avatar-look";
 import type { RivalAnswer } from "@/lib/api/duel";
 import type { QuestionWithAnswer, UserProfile } from "@/lib/api/types";
 import { displayImageUrl } from "@/lib/utils/image-url";
@@ -61,13 +62,15 @@ function DuelReviewLoader({ code, profile }: { code: string; profile: UserProfil
       </div>
     );
   }
-  const rivalName = firstName(session.participants.find((p) => p.userId !== profile.id)?.fullName);
+  const rivalPlayer = session.participants.find((p) => p.userId !== profile.id);
+  const rivalName = firstName(rivalPlayer?.fullName);
   return (
     <GuardedReview
       examId={examId}
       code={session.code}
       questions={exam.data.questions}
       rivalName={rivalName}
+      rivalAvatar={rivalPlayer?.avatar ?? null}
       rivalAnswers={rival.data?.locked ? null : rival.data?.answers ?? []}
       profile={profile}
     />
@@ -80,6 +83,7 @@ function GuardedReview(props: {
   code: string;
   questions: QuestionWithAnswer[];
   rivalName: string;
+  rivalAvatar: AvatarView | null;
   rivalAnswers: RivalAnswer[] | null;
   profile: UserProfile;
 }) {
@@ -131,6 +135,7 @@ function DuelReview({
   code,
   questions,
   rivalName,
+  rivalAvatar,
   rivalAnswers,
   profile,
 }: {
@@ -138,6 +143,7 @@ function DuelReview({
   code: string;
   questions: QuestionWithAnswer[];
   rivalName: string;
+  rivalAvatar: AvatarView | null;
   rivalAnswers: RivalAnswer[] | null;
   profile: UserProfile;
 }) {
@@ -237,6 +243,7 @@ function DuelReview({
             number={number}
             pos={`${at + 1} of ${list.length}`}
             rivalName={rivalName}
+            rivalAvatar={rivalAvatar}
             rival={locked ? null : theirs.get(q.id) ?? { questionId: q.id, userAnswer: null, isCorrect: false, timeSpentSeconds: 0 }}
             locked={locked}
             isPremium={isPremium}
@@ -291,6 +298,7 @@ function QuestionView({
   number,
   pos,
   rivalName,
+  rivalAvatar,
   rival,
   locked,
   isPremium,
@@ -303,6 +311,7 @@ function QuestionView({
   number: number;
   pos: string;
   rivalName: string;
+  rivalAvatar: AvatarView | null;
   rival: RivalAnswer | null;
   locked: boolean;
   isPremium: boolean;
@@ -349,7 +358,7 @@ function QuestionView({
             <span className={cn(v.st, wordClass(youBlank, youRight))}>{word(youBlank, youRight)}</span>
           </span>
           <span className={v.wchip}>
-            <span className={v.ringT}><DuelAvatar size={22} /></span>
+            <span className={v.ringT}><DuelAvatar look={rivalAvatar} size={22} /></span>
             <b>{rivalName}</b>
             <span className={cn(v.st, locked ? v.stLk : wordClass(theyBlank, theyRight))}>{locked ? "Premium" : word(theyBlank, theyRight)}</span>
           </span>
@@ -392,7 +401,7 @@ function QuestionView({
                     )}
                     {isThem && (
                       <span className={v.tag}>
-                        <span className={v.ringT}><DuelAvatar size={18} /></span>{rivalName}&apos;s answer
+                        <span className={v.ringT}><DuelAvatar look={rivalAvatar} size={18} /></span>{rivalName}&apos;s answer
                       </span>
                     )}
                   </span>

@@ -107,6 +107,7 @@
 }
 
 .ringed {
+  display: grid;
   padding: 2px;
   border-radius: 50%;
 }

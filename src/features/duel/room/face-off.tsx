@@ -135,7 +135,7 @@ export function FaceOff({
         </div>
 
         <section className={cn(r.cand, r.rival, rivalReady && r.jolt)} aria-label="Your challenger">
-          <div className={r.ring}><DuelAvatar size={76} /></div>
+          <div className={r.ring}><DuelAvatar look={rival?.avatar} size={76} /></div>
           <div className={r.who}>
             <span className={r.tagline}><i />Challenger</span>
             <b>{shortName(rival?.fullName)}</b>

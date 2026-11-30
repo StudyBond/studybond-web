@@ -1,3 +1,4 @@
+import type { AvatarView } from "@/features/avatar/avatar-look";
 import { apiClient } from "@/lib/api/client";
 import type { Subject } from "@/lib/api/exams";
 import type {
@@ -205,14 +206,14 @@ export type IncomingChallenge = {
   isRematch: boolean;
   expiresAt: string | null;
   sentAt: string;
-  from: { userId: number; fullName: string; course: string | null };
+  from: { userId: number; fullName: string; course: string | null; avatar?: AvatarView };
   headToHead: HeadToHead;
 };
 
 export type DuelHome = {
   board: { id: number; code: string; name: string };
   record: DuelRecord;
-  rivals: Array<HeadToHead & { opponentName: string }>;
+  rivals: Array<HeadToHead & { opponentName: string; opponentAvatar?: AvatarView }>;
   recent: Array<{
     sessionId: number;
     result: DuelResultLetter;
@@ -221,6 +222,8 @@ export type DuelHome = {
     /** The rival deleted their account or is waiting for it to be deleted: no Rematch. */
     opponentGone: boolean;
     opponentName: string;
+    /** Null once the rival's account is gone: draw a silhouette. Older servers leave it out. */
+    opponentAvatar?: AvatarView | null;
     myScore: number;
     opponentScore: number;
     isTaster: boolean;
@@ -248,7 +251,7 @@ export type DuelHome = {
 export type TasterRequest = {
   requestId: number;
   askedAt: string;
-  from: { userId: number; fullName: string; course: string | null };
+  from: { userId: number; fullName: string; course: string | null; avatar?: AvatarView };
 };
 
 export type FaceOffPlayer = {
@@ -277,7 +280,7 @@ export type RivalAnswer = {
 export type RivalAnswers = {
   sessionId: number;
   /** userId is null once the rival deleted their account. */
-  rival: { userId: number | null; fullName: string };
+  rival: { userId: number | null; fullName: string; avatar?: AvatarView | null };
   rivalScore: number;
   rivalTimeTakenSeconds: number | null;
   rivalSubmitted: boolean;
@@ -444,7 +447,7 @@ export type DuelInvite = {
   durationSeconds: number | null;
   expiresAt: string | null;
   board: { code: string; name: string; trackName: string | null };
-  host: { firstName: string; shortName: string; course: string | null; weeklyRank: number | null };
+  host: { firstName: string; shortName: string; course: string | null; weeklyRank: number | null; avatar?: AvatarView | null };
 };
 
 export async function getDuelInvite(code: string) {

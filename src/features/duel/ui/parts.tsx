@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import { SubjectIcon, subjectPalette } from "@/components/ui/subject-icon";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import type { AvatarView } from "@/features/avatar/avatar-look";
+import { Avatar } from "@/features/avatar/components/avatar";
 import type { DuelResultLetter } from "@/lib/api/duel";
 import { cn } from "@/lib/utils/cn";
 
@@ -27,18 +29,27 @@ export function firstName(fullName: string | null | undefined): string {
 }
 
 /**
- * Avatars on duel screens. Until the account avatar ships on the web (the
- * Leaderboard session's Avatar component), only your own avatar can be drawn:
- * the old one lives in this browser. Everyone else gets a quiet silhouette.
- * Swap this one file when the status board says AVATAR API PUSHED.
+ * Avatars on duel screens, drawn at exactly `size` px so they fill the
+ * coloured rings around them. `self` draws your own; `look` draws the other
+ * player's (the duel replies send it). With neither (a player who deleted
+ * their account, or an older server), a quiet silhouette.
  */
-export function DuelAvatar({ self = false, size = 44, className }: { self?: boolean; size?: number; className?: string }) {
+export function DuelAvatar({
+  self = false,
+  look,
+  size = 44,
+  className,
+}: {
+  self?: boolean;
+  look?: AvatarView | null;
+  size?: number;
+  className?: string;
+}) {
   if (self) {
-    return (
-      <span className={cn("inline-flex shrink-0", className)} style={{ width: size, height: size }}>
-        <UserAvatar size={size >= 56 ? "xl" : size >= 44 ? "lg" : size >= 36 ? "md" : size >= 28 ? "sm" : "xs"} showRing={false} />
-      </span>
-    );
+    return <UserAvatar px={size} className={className} />;
+  }
+  if (look) {
+    return <Avatar look={look} size={size} className={className} />;
   }
   return (
     <span

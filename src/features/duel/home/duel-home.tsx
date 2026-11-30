@@ -192,7 +192,7 @@ function TasterRequests({ requests }: { requests: TasterRequest[] }) {
         const href = `/dashboard/duel/new?to=${request.from.userId}&name=${encodeURIComponent(who)}&taster=1`;
         return (
           <div key={request.requestId} className={s.invite}>
-            <DuelAvatar size={44} />
+            <DuelAvatar look={request.from.avatar} size={44} />
             <div className={s.inviteText}>
               <b>{who} wants a taster</b>
               <span>
@@ -437,7 +437,7 @@ function MatchmakingCard({ board }: { board: string }) {
       {found && view?.match && (
         <>
           <div className={s.found}>
-            <DuelAvatar size={52} />
+            <DuelAvatar look={view.match.opponentAvatar} size={52} />
             <div>
               <b>{view.match.opponentFirstName} is in</b>
               <span>
@@ -494,7 +494,7 @@ function IncomingChallenges({
           : null;
         return (
           <div key={challenge.sessionId} className={s.invite}>
-            <DuelAvatar size={44} />
+            <DuelAvatar look={challenge.from.avatar} size={44} />
             <div className={s.inviteText}>
               <b>
                 {challenge.isRematch
@@ -638,7 +638,7 @@ function Rivals({ data }: { data: DuelHomeData }) {
             const isSent = Boolean(sent[rival.opponentId]);
             return (
               <div key={rival.opponentId} className={s.rival}>
-                <DuelAvatar size={44} />
+                <DuelAvatar look={rival.opponentAvatar} size={44} />
                 <div className={s.rvText}>
                   <div className={s.rvName}>
                     <span>{shortName(rival.opponentName)}</span>
@@ -667,6 +667,7 @@ function Rivals({ data }: { data: DuelHomeData }) {
       {sheet ? (
         <RematchSheet
           rivalShort={shortName(sheet.rival.opponentName)}
+          rivalAvatar={sheet.rival.opponentAvatar ?? null}
           rivalFirst={firstName(sheet.rival.opponentName)}
           lastLine={lastDuelLine(sheet.rival.lastDuel, firstName(sheet.rival.opponentName))}
           h2hLine={headToHeadLine(sheet.rival.wins, sheet.rival.losses, firstName(sheet.rival.opponentName))}

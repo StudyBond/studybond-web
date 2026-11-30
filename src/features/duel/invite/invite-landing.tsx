@@ -71,7 +71,7 @@ export function InviteLanding({ code, invite }: { code: string; invite: DuelInvi
                 <span>{invite.isTaster ? "Taster duel" : "Duel slip"}</span>
               </div>
               <div className={v.from}>
-                <DuelAvatar size={44} />
+                <DuelAvatar look={invite.host.avatar} size={44} />
                 <div>
                   <b>{invite.host.shortName}</b>
                   <small>

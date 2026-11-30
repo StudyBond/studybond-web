@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import type { AvatarView } from "@/features/avatar/avatar-look";
 import type { DuelSessionFull } from "@/lib/api/duel";
 import { cn } from "@/lib/utils/cn";
 
@@ -41,7 +42,7 @@ export function SlipView({
   duel: DuelSessionFull;
   hostName: string;
   boardName: string;
-  rival: { fullName: string } | null;
+  rival: { fullName: string; avatar?: AvatarView | null } | null;
   rivalLine: string;
   onGo: () => void;
 }) {
@@ -83,7 +84,7 @@ export function SlipView({
       {rival ? (
         <>
           <div className={r.joined}>
-            <DuelAvatar size={52} />
+            <DuelAvatar look={rival.avatar} size={52} />
             <div>
               <b>{shortName(rival.fullName)} joined</b>
               {rivalLine && <span>{rivalLine}</span>}

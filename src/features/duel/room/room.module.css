@@ -242,6 +242,7 @@
 }
 
 .ring {
+  display: grid;
   padding: 3px;
   border-radius: 50%;
 }

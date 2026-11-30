@@ -1,3 +1,4 @@
+import type { AvatarView } from "@/features/avatar/avatar-look";
 import { apiClient } from "@/lib/api/client";
 import type { SuccessEnvelope } from "@/lib/api/types";
 
@@ -28,6 +29,8 @@ export type DuelMatchmakingView = {
   match: {
     subject: string;
     opponentFirstName: string;
+    /** Missing on older servers: draw a silhouette. */
+    opponentAvatar?: AvatarView | null;
     iAmReady: boolean;
     opponentReady: boolean;
     secondsLeft: number;

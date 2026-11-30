@@ -80,6 +80,7 @@ function GhostResult({ examId, profile }: { examId: number; profile: UserProfile
         <Marking
           title={`You v the ${ghostName}`}
           rival="Ghost"
+          rivalAvatar={null}
           waiting={false}
           rivalIn
           rivalQuestion={null}

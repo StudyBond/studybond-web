@@ -79,7 +79,7 @@ export function DuelSlip({
       <div className={s.mini}>
         <div className={s.head}><b>StudyBond</b><span>{kind}</span></div>
         <div className={s.from}>
-          <DuelAvatar size={40} />
+          <DuelAvatar look={duel.participants.find((p) => p.userId === duel.hostUserId)?.avatar} size={40} />
           <div>
             <b>{shortName(hostName)} challenged you</b>
             {hostLine && <span>{hostLine}</span>}

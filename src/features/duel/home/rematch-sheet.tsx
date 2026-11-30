@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { Route } from "next";
+import type { AvatarView } from "@/features/avatar/avatar-look";
 import Link from "next/link";
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -29,6 +30,7 @@ function endedOn(iso: string) {
  */
 export function RematchSheet({
   rivalShort,
+  rivalAvatar,
   rivalFirst,
   lastLine,
   h2hLine,
@@ -40,6 +42,7 @@ export function RematchSheet({
   onClose,
 }: {
   rivalShort: string;
+  rivalAvatar: AvatarView | null;
   rivalFirst: string;
   lastLine: string;
   h2hLine: string;
@@ -94,7 +97,7 @@ export function RematchSheet({
       <div className={s.sheet} role="dialog" aria-label={`Rematch ${rivalShort}`} onClick={(event) => event.stopPropagation()}>
         <div className={s.grab} aria-hidden="true" />
         <div className={r.head}>
-          <DuelAvatar size={44} />
+          <DuelAvatar look={rivalAvatar} size={44} />
           <div>
             <h2>Rematch {rivalShort}</h2>
             <p>{[lastLine, h2hLine].filter(Boolean).map((line) => `${line}.`).join(" ")}</p>

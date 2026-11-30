@@ -8,6 +8,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { useDuelFull, useRematch } from "@/features/duel/hooks/use-duel-play";
+import type { AvatarView } from "@/features/avatar/avatar-look";
 import type { DuelHome, DuelSessionFull, HeadToHead } from "@/lib/api/duel";
 import { getSubscriptionStatus } from "@/lib/api/subscriptions";
 import { cn } from "@/lib/utils/cn";
@@ -61,6 +62,7 @@ function h2hTitle(rival: string, h2h: HeadToHead | null) {
 export function DuelResult({
   duel,
   rival,
+  rivalAvatar,
   kick,
   outcome,
   myScore,
@@ -78,6 +80,8 @@ export function DuelResult({
 }: {
   duel: DuelSessionFull;
   rival: string;
+  /** Null for a player who left StudyBond: a silhouette. */
+  rivalAvatar: AvatarView | null;
   kick: string;
   outcome: Outcome;
   myScore: number;
@@ -181,7 +185,7 @@ export function DuelResult({
               </div>
               <span className={m.slDash} aria-hidden="true">–</span>
               <div className={cn(m.slSide, rivalScore < myScore && m.lose)}>
-                <div className={m.ringR}><DuelAvatar size={52} /></div>
+                <div className={m.ringR}><DuelAvatar look={rivalAvatar} size={52} /></div>
                 <b>{rivalScore}</b>
                 <span>{rival}</span>
               </div>
@@ -265,7 +269,7 @@ export function DuelResult({
               rematchAccepted ? (
                 <>
                   <div className={m.rematch}>
-                    <DuelAvatar size={40} />
+                    <DuelAvatar look={rivalAvatar} size={40} />
                     <div><b>{rival} said yes</b><span>Same subjects, same time</span></div>
                   </div>
                   <Link className={cn(s.btn, s.ink, s.wide)} href={`/dashboard/duel/${rematchCode}` as Route}>
@@ -274,7 +278,7 @@ export function DuelResult({
                 </>
               ) : (
                 <div className={m.rematch} aria-live="polite">
-                  <DuelAvatar size={40} />
+                  <DuelAvatar look={rivalAvatar} size={40} />
                   <div><b>Rematch sent</b><span>Waiting for {rival} to say yes</span></div>
                   <div className={m.dots} aria-hidden="true" style={{ flex: "none" }}><i /><i /><i /></div>
                 </div>

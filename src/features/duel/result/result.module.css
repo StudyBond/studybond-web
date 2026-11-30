@@ -54,6 +54,7 @@
 
 .ringY,
 .ringR {
+  display: grid;
   flex: none;
   padding: 2px;
   border-radius: 50%;

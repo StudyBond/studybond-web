@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils/cn";
 
 import s from "../ui/duel.module.css";
+import type { AvatarView } from "@/features/avatar/avatar-look";
 import { DuelAvatar } from "../ui/parts";
 import { playDuelSound } from "../ui/sfx";
 import type { Outcome, SubjectRow } from "./outcome-data";
@@ -20,6 +21,7 @@ const SUBJECT_GAP_MS = 2100;
 export function Marking({
   title,
   rival,
+  rivalAvatar,
   waiting,
   rivalIn,
   rivalQuestion,
@@ -32,6 +34,8 @@ export function Marking({
 }: {
   title: string;
   rival: string;
+  /** Null for a player who left StudyBond: a silhouette. */
+  rivalAvatar: AvatarView | null;
   /** The rival is still writing. */
   waiting: boolean;
   /** The rival has submitted but the duel isn't marked yet. */
@@ -122,7 +126,7 @@ export function Marking({
           </div>
           <div className={cn(m.side, m.sideR)}>
             <b>{rival}</b>
-            <div className={m.ringR}><DuelAvatar size={36} /></div>
+            <div className={m.ringR}><DuelAvatar look={rivalAvatar} size={36} /></div>
           </div>
         </div>
         <div className={m.tug} aria-hidden="true">
