@@ -21,6 +21,15 @@ export function login(payload: LoginPayload) {
   });
 }
 
+/* "Keep my account": cancels a pending account deletion, then logs in.
+   Same body and reply as login (a premium device may still need a code). */
+export function keepAccount(payload: LoginPayload) {
+  return apiClient<AuthResponse>("/api/auth/keep-account", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export function signup(payload: SignupPayload) {
   return apiClient<AuthResponse>("/api/auth/signup", {
     method: "POST",

@@ -117,7 +117,7 @@ export function SettingsPageClient() {
         </div>
       }
     >
-      <div className={cn("sb-ui", s.wrap)}>
+      <div className={cn("sb-ui", s.wrap, section === "danger" && !waitingForRole && s.wrapWide)}>
         <Link href={"/dashboard/me" as Route} className={s.back}><ChevronLeft />Me</Link>
         <h1 className={s.title}>{title}</h1>
         {body}

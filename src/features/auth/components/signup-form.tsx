@@ -10,12 +10,15 @@ import { useStudentBoards } from "@/features/institution/hooks/use-student-board
 import { ApiError } from "@/lib/api/client";
 import type { StudentBoard } from "@/lib/api/institutions";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { Route } from "next";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { AuthFrame, AuthHead } from "./auth-frame";
-import { ArrowIcon, AuthAlert, AuthField, AuthSubmit, CheckIcon, PasswordField } from "./auth-fields";
+import { ArrowIcon, AuthAlert, AuthField, AuthSubmit, CalendarIcon, CheckIcon, PasswordField } from "./auth-fields";
+import { deletionPendingDate } from "./deletion-card";
 import { CandidateSlip, MiniSlip, type SlipValues } from "./candidate-slip";
 
 /*
@@ -151,6 +154,13 @@ export function SignupForm() {
   const asksDepartment = activeBoard?.signupAsksDepartment ?? false;
   const openBoards = boards.filter((board) => board.status === "OPEN");
   const errors = form.formState.errors;
+  /* This email's account is waiting to be deleted (409 ACCOUNT_DELETION_PENDING).
+     The note shows under the email field until the email is changed. No date:
+     anyone can type any email here, so the date stays in the student's inbox. */
+  const emailWaiting =
+    mutation.isError &&
+    deletionPendingDate(mutation.error) !== null &&
+    (mutation.variables?.email ?? "").trim().toLowerCase() === (email ?? "").trim().toLowerCase();
 
   /* If the chosen board is not open, move to the first one that is.
      Wait for the real board list first: the fallback list only knows UI, so
@@ -210,6 +220,8 @@ export function SignupForm() {
       }
       const target = values.targetScore ? Number(values.targetScore) : undefined;
       const device = buildWebDeviceContext();
+      /* A refusal shows from the mutation state (the alert above the form, or
+         the waiting-to-be-deleted note under the email). */
       const response = await mutation.mutateAsync({
         email: values.email,
         fullName: values.fullName,
@@ -221,7 +233,8 @@ export function SignupForm() {
         targetScore: Number.isFinite(target) ? target : undefined,
         deviceName: device.deviceName,
         device,
-      });
+      }).catch(() => null);
+      if (!response) return;
 
       if (response.requiresOTP) {
         router.push(buildVerifyOtpUrl(values.email, response, next));
@@ -290,7 +303,7 @@ export function SignupForm() {
       </div>
 
       <form className="au-form" onSubmit={onSubmit} noValidate>
-        {mutation.isError ? <AuthAlert>{safeErrorMessage(mutation.error)}</AuthAlert> : null}
+        {mutation.isError && deletionPendingDate(mutation.error) === null ? <AuthAlert>{safeErrorMessage(mutation.error)}</AuthAlert> : null}
 
         <div className={stepClass(1)} ref={stepBoxes[1]}>
           <fieldset className="au-field">
@@ -431,6 +444,25 @@ export function SignupForm() {
             error={errors.email?.message}
             {...form.register("email")}
           />
+          {emailWaiting ? (
+            <div className="au-note" role="alert">
+              <div className="au-note-band">
+                <CalendarIcon />
+                <span>Email already used</span>
+              </div>
+              <div className="au-note-main">
+                <h2>This email has an account waiting to be deleted</h2>
+                <p>Want it back? Log in and tap Keep my account. Your papers and plan are still there.</p>
+                <p>Or start fresh: once the old account is deleted, you can make a new one with this email. We emailed you the date.</p>
+                <Link
+                  className="au-btn au-btn-s"
+                  href={`/login?email=${encodeURIComponent(email ?? "")}${next ? `&next=${encodeURIComponent(next)}` : ""}` as Route}
+                >
+                  Log in to keep it
+                </Link>
+              </div>
+            </div>
+          ) : null}
           <PasswordField
             label="Password"
             autoComplete="new-password"

@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils/cn";
 
 import s from "../ui/duel.module.css";
 import { BackIcon, ChevronRight } from "../ui/icons";
-import { DuelAvatar, FormGuide, apiErrorMessage, formatLeft, useNow } from "../ui/parts";
+import { DuelAvatar, FormGuide, LEFT_PLAYER_NAME, apiErrorMessage, formatLeft, useNow } from "../ui/parts";
 import { playDuelSound } from "../ui/sfx";
 import { headline, type Outcome, type SubjectRow } from "./outcome-data";
 import m from "./result.module.css";
@@ -73,6 +73,7 @@ export function DuelResult({
   h2h,
   weeklyRank,
   isPremium,
+  rivalGone,
   onShare,
 }: {
   duel: DuelSessionFull;
@@ -89,6 +90,8 @@ export function DuelResult({
   h2h: HeadToHead | null;
   weeklyRank: number | null;
   isPremium: boolean;
+  /** The rival deleted their account (or is waiting for it to go): no rematch. */
+  rivalGone: boolean;
   onShare: () => void;
 }) {
   const router = useRouter();
@@ -244,7 +247,9 @@ export function DuelResult({
           </section>
 
           <div className={m.actions}>
-            {!isPremium && free ? (
+            {rivalGone ? (
+              <p className={m.nudge}>{rival === LEFT_PLAYER_NAME ? "This student" : rival} has left StudyBond, so there&apos;s no rematch.</p>
+            ) : !isPremium && free ? (
               <div className={m.freebox}>
                 <b>{freeCopy.head(rival)}</b>
                 <p>{freeCopy.text(rival)}</p>

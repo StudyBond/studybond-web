@@ -1,6 +1,6 @@
 "use client";
 
-import { useLoginMutation } from "@/features/auth/hooks/use-auth-mutations";
+import { useKeepAccountMutation, useLoginMutation } from "@/features/auth/hooks/use-auth-mutations";
 import { buildWebDeviceContext } from "@/features/auth/lib/device-context";
 import { buildVerifyOtpUrl } from "@/features/auth/lib/build-verify-otp-url";
 import { safeNext } from "@/features/auth/lib/safe-next";
@@ -9,10 +9,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthFrame, AuthHead, PhoneClaim } from "./auth-frame";
 import { AuthAlert, AuthField, AuthSubmit, CheckIcon, PasswordField, PhoneIcon, SignOutIcon } from "./auth-fields";
+import { DeletionCard, deletionPendingDate } from "./deletion-card";
+import { longDay } from "@/features/auth/lib/deletion-days";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email."),
@@ -54,30 +57,96 @@ export function LoginForm() {
   const next = searchParams.get("next");
   const note = NOTES[searchParams.get("reason") ?? ""] ?? null;
   const mutation = useLoginMutation();
+  const keep = useKeepAccountMutation();
+  /* The right password, on an account waiting to be deleted (409
+     ACCOUNT_DELETION_PENDING): offer "Keep my account" with the same details. */
+  const [pending, setPending] = useState<{ values: LoginFormValues; scheduledFor: string } | null>(null);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "", password: "" },
+    /* Sign-up's "Log in to keep it" passes the email along. */
+    defaultValues: { email: searchParams.get("email") ?? "", password: "" },
   });
   const errors = form.formState.errors;
   const tooManyDevices = mutation.isError && errorCode(mutation.error) === "MAX_DEVICES_REACHED";
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  function loginBody(values: LoginFormValues) {
     const device = buildWebDeviceContext();
-    const response = await mutation.mutateAsync({
-      ...values,
-      deviceName: device.deviceName,
-      device,
-    });
+    return { ...values, deviceName: device.deviceName, device };
+  }
 
+  function carryOn(email: string, response: Awaited<ReturnType<typeof mutation.mutateAsync>>) {
     if (response.requiresOTP) {
-      router.push(buildVerifyOtpUrl(values.email, response, next));
+      router.push(buildVerifyOtpUrl(email, response, next));
       return;
     }
-
     router.push(safeNext(next));
+  }
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    try {
+      carryOn(values.email, await mutation.mutateAsync(loginBody(values)));
+    } catch (error) {
+      const scheduledFor = deletionPendingDate(error);
+      if (scheduledFor) {
+        mutation.reset();
+        setPending({ values, scheduledFor });
+      }
+      /* Anything else shows above the form from the mutation state. */
+    }
   });
 
+  async function keepMyAccount() {
+    if (!pending) return;
+    try {
+      carryOn(pending.values.email, await keep.mutateAsync(loginBody(pending.values)));
+    } catch {
+      /* Shown under the button from the mutation state. */
+    }
+  }
+
+  function useAnotherAccount() {
+    setPending(null);
+    keep.reset();
+    form.reset({ email: "", password: "" });
+  }
+
   const signupHref = next ? `/signup?next=${encodeURIComponent(next)}` : "/signup";
+
+  if (pending) {
+    const keepDevices = keep.isError && errorCode(keep.error) === "MAX_DEVICES_REACHED";
+    return (
+      <AuthFrame topQuestion="Not you?" topLabel="Use another account" topHref="/login" onTopClick={useAnotherAccount}>
+        <PhoneClaim />
+        <AuthHead title="Your account is set to be deleted">
+          <p>
+            On <b>{longDay(pending.scheduledFor)}</b>. Until then, nothing is gone.
+          </p>
+        </AuthHead>
+
+        <DeletionCard scheduledFor={pending.scheduledFor} showLeft>
+          <p>Keep it and you&apos;re back to your papers, report card, saved questions and plan, as you left them.</p>
+        </DeletionCard>
+
+        <div className="au-stack">
+          {keep.isError ? (
+            <AuthAlert>
+              {keepDevices
+                ? "Your premium account already has 2 devices. Log in on one of them and remove one in Settings, under Security. Then try here again."
+                : safeErrorMessage(keep.error)}
+            </AuthAlert>
+          ) : null}
+          <button type="button" className="au-btn" onClick={() => void keepMyAccount()} disabled={keep.isPending} aria-busy={keep.isPending || undefined}>
+            Keep my account
+            {keep.isPending ? <span className="au-spin" aria-hidden="true" /> : null}
+          </button>
+          <Link className="au-btn au-btn-s" href="/">
+            No, delete it as planned
+          </Link>
+          <p className="au-small-note">On a new device we may send a code to your email first.</p>
+        </div>
+      </AuthFrame>
+    );
+  }
 
   return (
     <AuthFrame topQuestion="New here?" topLabel="Create a free account" topHref={signupHref}>

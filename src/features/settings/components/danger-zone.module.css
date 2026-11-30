@@ -1,0 +1,73 @@
+/* Delete account (canvas YDsh5rjsoB41sybZzEtemq, board 1). Phone: one
+   column of dated rows, the premium box, then the password. Laptop (from
+   1100px of window, when the app's content column is wide enough): the
+   7-day strip across the top with the three stages under it, then "What
+   goes" beside the confirm card. */
+
+.phone { display: block; }
+.laptop { display: none; }
+
+.lead { margin: 0 4px 14px; font-size: 15px; line-height: 1.55; color: var(--ui-ink-2); }
+
+/* Phone: three dated rows, like a notice */
+.rows { border-radius: 14px; background: var(--ui-sheet); box-shadow: inset 0 0 0 1px var(--ui-rule); }
+.row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding: 16px 14px; border-bottom: 1px dashed rgba(255, 255, 255, 0.14); }
+.row:last-child { border-bottom: 0; }
+.when { display: grid; align-content: start; gap: 3px; padding-top: 1px; }
+.when b { font: 700 17px/1.1 var(--ui-head); letter-spacing: -0.01em; color: var(--ui-ink); }
+.when small { font-size: 13px; line-height: 1.3; color: var(--ui-ink-3); }
+.now .when b { color: var(--ui-mark-ink); }
+.end .when b { color: #fca5a5; }
+.what { display: grid; gap: 4px; min-width: 0; }
+.what b { font: 700 16px/1.3 var(--ui-head); color: var(--ui-ink); }
+.what p { margin: 0; font-size: 14.5px; line-height: 1.55; color: #c9c9cf; }
+
+.loss { margin-top: 12px; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding: 14px; border-radius: 14px; background: rgba(212, 161, 33, 0.08); box-shadow: inset 0 0 0 1px rgba(212, 161, 33, 0.4); }
+.loss svg { width: 20px; height: 20px; margin-top: 1px; color: #f0d27a; }
+.loss b { display: block; font: 700 16px/1.3 var(--ui-head); color: #f0d27a; }
+.loss p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.55; color: #d6d6db; }
+.loss p strong { font-weight: 700; color: var(--ui-ink); }
+
+.fine { margin: 12px 4px 0; font-size: 13px; line-height: 1.55; color: var(--ui-ink-3); }
+
+/* Laptop */
+.week { padding: 18px 20px 20px; border-radius: 16px; background: var(--ui-sheet); box-shadow: inset 0 0 0 1px var(--ui-rule); }
+.weekHead { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.weekHead b { font: 700 18px/1.2 var(--ui-head); color: var(--ui-ink); }
+.weekHead span { font-size: 14px; color: var(--ui-ink-3); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 18px; }
+.step { display: grid; gap: 6px; align-content: start; }
+.step i { display: block; height: 4px; margin-bottom: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0 8px, transparent 8px 14px); }
+.step b { font: 700 16px/1.3 var(--ui-head); color: var(--ui-ink); }
+.step p { margin: 0; font-size: 14.5px; line-height: 1.55; color: #c9c9cf; }
+.stepNow i { background: #e09040; }
+.stepNow b { color: var(--ui-mark-ink); }
+.stepEnd i { background: #f87171; }
+.stepEnd b { color: #fca5a5; }
+
+.h { margin: 0 0 12px; font: 700 18px/1.2 var(--ui-head); color: var(--ui-ink); }
+.lose { margin: 0; padding: 0; list-style: none; border-radius: 14px; background: var(--ui-sheet); box-shadow: inset 0 0 0 1px var(--ui-rule); overflow: hidden; }
+.lose li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 16px; border-bottom: 1px solid var(--ui-rule); }
+.lose li:last-child { border-bottom: 0; }
+.lose li > span { display: grid; gap: 2px; min-width: 0; }
+.lose li b { font: 600 15px/1.3 var(--ui-body); color: var(--ui-ink); }
+.lose li small { font-size: 13px; line-height: 1.4; color: var(--ui-ink-3); }
+.lose li em { flex: none; font: 700 16px/1 var(--ui-num); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
+.gold { background: rgba(212, 161, 33, 0.08); box-shadow: inset 3px 0 0 #d4a121; }
+.lose .gold b, .lose .gold em { color: #f0d27a; }
+.lose .gold small { color: #d6d6db; }
+/* The confirm part is one piece of markup: a plain block under the rows on a
+   phone, a card beside "What goes" on a laptop. */
+.confirmH { margin: 26px 4px 8px; font: 700 13px/1.2 var(--ui-body); color: var(--ui-ink-3); }
+.pwBox { padding: 14px; border-radius: 14px; background: var(--ui-sheet); box-shadow: inset 0 0 0 1px var(--ui-rule); }
+
+@media (min-width: 1100px) {
+  .phone { display: none; }
+  .laptop { display: block; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "intro intro" "goes confirm"; gap: 24px; align-items: start; }
+  .intro { grid-area: intro; }
+  .goes { grid-area: goes; }
+  .confirm { grid-area: confirm; position: sticky; top: 24px; padding: 18px; border-radius: 16px; background: var(--ui-sheet); box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.28); }
+  .confirmH { margin: 0 0 12px; font: 700 18px/1.2 var(--ui-head); color: var(--ui-ink); }
+  .pwBox { padding: 0; background: none; box-shadow: none; }
+}

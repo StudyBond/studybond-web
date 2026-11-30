@@ -124,6 +124,8 @@ export function boardLabel(board: { code: string; examName: string }): string {
 
 /** "Adaeze O." */
 export function shortName(fullName: string | null | undefined): string {
+  /* A duel rival who deleted their account. */
+  if (fullName?.trim() === "A student") return "A student";
   const parts = (fullName ?? "").trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "";
   return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];

@@ -74,15 +74,32 @@ function extractBackendCode(payload: unknown): string | null {
   return typeof code === "string" && /^[A-Z][A-Z0-9_]{0,63}$/.test(code) ? code : null;
 }
 
+/**
+ * The few error details a screen needs, picked by code. Everything else in
+ * error.details stays on the server. ACCOUNT_DELETION_PENDING (login while
+ * the account waits to be deleted) carries the date for the "Keep my
+ * account" screen.
+ */
+function extractSafeDetails(payload: unknown, code: string | null): Record<string, string> | null {
+  if (code !== "ACCOUNT_DELETION_PENDING" || !payload || typeof payload !== "object") return null;
+  const error = (payload as Record<string, unknown>).error;
+  const details = error && typeof error === "object" ? (error as Record<string, unknown>).details : undefined;
+  const scheduledFor = details && typeof details === "object" ? (details as Record<string, unknown>).scheduledFor : undefined;
+  if (typeof scheduledFor !== "string" || Number.isNaN(Date.parse(scheduledFor))) return null;
+  return { scheduledFor: new Date(scheduledFor).toISOString() };
+}
+
 export function createSafeJsonResponse(payload: unknown, status: number) {
   if (status >= 400) {
     const backendMessage = extractBackendMessage(payload);
     const backendCode = extractBackendCode(payload);
+    const details = extractSafeDetails(payload, backendCode);
     return NextResponse.json(
       {
         success: false,
         message: backendMessage || safeMessageForStatus(status),
         ...(backendCode ? { code: backendCode } : {}),
+        ...(details ? { details } : {}),
       },
       { status },
     );

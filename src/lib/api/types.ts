@@ -288,7 +288,8 @@ export type DuelParticipantState =
   | "FINISHED";
 
 export type DuelParticipant = {
-  userId: number;
+  /** Null once this player deleted their account; fullName is then "A student". */
+  userId: number | null;
   fullName: string;
   participantState: DuelParticipantState;
   joinedAt: string;
@@ -634,6 +635,9 @@ export type PasswordChangeResult = {
 export type AccountDeleteResult = {
   success: true;
   message: string;
+  /** When the account really goes: 7 days after the ask. */
+  scheduledFor: string;
+  /** Old name for scheduledFor. */
   deletedAt: string;
 };
 

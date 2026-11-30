@@ -148,6 +148,10 @@ export function DuelOutcome({ result, code, profile }: { result: ExamResult; cod
         h2h={faceOff.data?.headToHead ?? null}
         weeklyRank={meCard?.weeklyRank ?? null}
         isPremium={home.data?.freeDuel.isPremium ?? profile.isPremium}
+        rivalGone={
+          rivalParticipant?.userId === null ||
+          Boolean(home.data?.recent.find((recent) => recent.sessionId === duel.id)?.opponentGone)
+        }
         onShare={share}
       />
       <ShareSheet examId={result.examId} open={shareOpen} onClose={() => setShareOpen(false)} rivalFirstName={rival} />

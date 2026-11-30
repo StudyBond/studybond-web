@@ -670,6 +670,343 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/keep-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep my account
+         * @description For a login that answered ACCOUNT_DELETION_PENDING: the same body as login. A right password cancels the account deletion, then logs in as usual (a premium device may still need a code).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                        password: string;
+                        deviceId?: string;
+                        deviceName?: string;
+                        device?: {
+                            installationId?: string;
+                            deviceId?: string;
+                            deviceName?: string;
+                            platform?: string;
+                            platformVersion?: string;
+                            osName?: string;
+                            osVersion?: string;
+                            browserName?: string;
+                            browserVersion?: string;
+                            model?: string;
+                            manufacturer?: string;
+                            appVersion?: string;
+                            language?: string;
+                            timezone?: string;
+                            vendor?: string;
+                            fingerprintSeed?: string;
+                            userAgent?: string;
+                            screenWidth?: number;
+                            screenHeight?: number;
+                            colorDepth?: number;
+                            pixelRatio?: number;
+                            deviceMemory?: number;
+                            hardwareConcurrency?: number;
+                            maxTouchPoints?: number;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            user: {
+                                id: number;
+                                /** Format: email */
+                                email: string;
+                                fullName: string;
+                                isPremium: boolean;
+                                role: string;
+                            };
+                            accessToken: string;
+                            refreshToken: string;
+                            /** @enum {boolean} */
+                            requiresOTP: false;
+                            message?: string;
+                        } | {
+                            /** @enum {boolean} */
+                            requiresOTP: true;
+                            /** @enum {string} */
+                            verificationType: "EMAIL_VERIFICATION" | "DEVICE_REGISTRATION";
+                            message: string;
+                            otpExpiresAt?: string;
+                            resendAvailableAt?: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            error: {
+                                message: string;
+                                statusCode: number;
+                                code: string;
+                                hint?: string;
+                                details?: unknown;
+                                stack?: string;
+                            };
+                            requestId: string;
+                            correlationId: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            error: {
+                                message: string;
+                                statusCode: number;
+                                code: string;
+                                hint?: string;
+                                details?: unknown;
+                                stack?: string;
+                            };
+                            requestId: string;
+                            correlationId: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            error: {
+                                message: string;
+                                statusCode: number;
+                                code: string;
+                                hint?: string;
+                                details?: unknown;
+                                stack?: string;
+                            };
+                            requestId: string;
+                            correlationId: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            error: {
+                                message: string;
+                                statusCode: number;
+                                code: string;
+                                hint?: string;
+                                details?: unknown;
+                                stack?: string;
+                            };
+                            requestId: string;
+                            correlationId: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            error: {
+                                message: string;
+                                statusCode: number;
+                                code: string;
+                                hint?: string;
+                                details?: unknown;
+                                stack?: string;
+                            };
+                            requestId: string;
+                            correlationId: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            error: {
+                                message: string;
+                                statusCode: number;
+                                code: string;
+                                hint?: string;
+                                details?: unknown;
+                                stack?: string;
+                            };
+                            requestId: string;
+                            correlationId: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            error: {
+                                message: string;
+                                statusCode: number;
+                                code: string;
+                                hint?: string;
+                                details?: unknown;
+                                stack?: string;
+                            };
+                            requestId: string;
+                            correlationId: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            error: {
+                                message: string;
+                                statusCode: number;
+                                code: string;
+                                hint?: string;
+                                details?: unknown;
+                                stack?: string;
+                            };
+                            requestId: string;
+                            correlationId: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            error: {
+                                message: string;
+                                statusCode: number;
+                                code: string;
+                                hint?: string;
+                                details?: unknown;
+                                stack?: string;
+                            };
+                            requestId: string;
+                            correlationId: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: false;
+                            error: {
+                                message: string;
+                                statusCode: number;
+                                code: string;
+                                hint?: string;
+                                details?: unknown;
+                                stack?: string;
+                            };
+                            requestId: string;
+                            correlationId: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/verify-otp": {
         parameters: {
             query?: never;
@@ -15993,6 +16330,11 @@ export interface paths {
                                 /** Format: date-time */
                                 bannedAt: string | null;
                                 bannedReason: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description Set while the student waits for their account to be deleted (7 days after they asked).
+                                 */
+                                deletionScheduledFor: string | null;
                                 aspiringCourse: string | null;
                                 targetScore: number | null;
                                 emailUnsubscribed: boolean;
@@ -17078,6 +17420,11 @@ export interface paths {
                                 role: string;
                                 isBanned: boolean;
                                 isPremium: boolean;
+                                /**
+                                 * Format: date-time
+                                 * @description Set while the student waits for their account to be deleted.
+                                 */
+                                deletionScheduledFor?: string | null;
                                 /** Format: date-time */
                                 createdAt: string;
                                 deviceCount: number;
@@ -26566,7 +26913,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete the authenticated user account */
+        /** Ask to delete the account: it is locked and hidden now, and deleted for good after 7 days */
         delete: {
             parameters: {
                 query?: never;
@@ -26595,7 +26942,15 @@ export interface paths {
                                 /** @enum {boolean} */
                                 success: true;
                                 message: string;
-                                /** Format: date-time */
+                                /**
+                                 * Format: date-time
+                                 * @description When the account will really be deleted (7 days after the ask). Logging in before then offers "Keep my account".
+                                 */
+                                scheduledFor: string;
+                                /**
+                                 * Format: date-time
+                                 * @description Old name for scheduledFor, kept for screens built before the grace period.
+                                 */
                                 deletedAt: string;
                             };
                         };
@@ -39124,7 +39479,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -39749,7 +40105,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -40090,7 +40447,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -40429,7 +40787,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -40793,7 +41152,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -41134,7 +41494,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -41473,7 +41834,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -41822,7 +42184,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -42167,7 +42530,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -43101,8 +43465,11 @@ export interface paths {
                                     sessionId: number;
                                     /** @enum {string} */
                                     result: "W" | "L" | "D";
-                                    opponentId: number;
+                                    /** @description Null once the opponent deleted their account; opponentName is then "A student". No rematch then. */
+                                    opponentId: number | null;
                                     opponentName: string;
+                                    /** @description The opponent deleted their account or is waiting for it to be deleted: hide Rematch. */
+                                    opponentGone: boolean;
                                     myScore: number;
                                     opponentScore: number;
                                     isTaster: boolean;
@@ -43495,7 +43862,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -43810,7 +44178,8 @@ export interface paths {
                             data: {
                                 sessionId: number;
                                 players: {
-                                    userId: number;
+                                    /** @description Null once this player deleted their account; fullName is then "A student". */
+                                    userId: number | null;
                                     fullName: string;
                                     course: string | null;
                                     weeklyRank: number | null;
@@ -44128,7 +44497,8 @@ export interface paths {
                             data: {
                                 sessionId: number;
                                 rival: {
-                                    userId: number;
+                                    /** @description Null once the rival deleted their account. */
+                                    userId: number | null;
                                     fullName: string;
                                 };
                                 rivalScore: number;
@@ -44463,7 +44833,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -44820,7 +45191,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";
@@ -45477,7 +45849,8 @@ export interface paths {
                                     /** Format: date-time */
                                     endedAt: string | null;
                                     participants: {
-                                        userId: number;
+                                        /** @description Null on an old duel once this player deleted their account; fullName is then "A student". */
+                                        userId: number | null;
                                         fullName: string;
                                         /** @enum {string} */
                                         participantState: "JOINED" | "READY" | "DISCONNECTED" | "FINISHED";

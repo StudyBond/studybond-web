@@ -10,7 +10,11 @@ import { cn } from "@/lib/utils/cn";
 import s from "./duel.module.css";
 
 /** "Tobi Adeyemi" -> "Tobi A.", the way the duel screens name people. */
+/* The backend's name for a player who deleted their account. Never shortened. */
+export const LEFT_PLAYER_NAME = "A student";
+
 export function shortName(fullName: string | null | undefined): string {
+  if (fullName?.trim() === LEFT_PLAYER_NAME) return LEFT_PLAYER_NAME;
   const parts = (fullName ?? "").trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "Someone";
   if (parts.length === 1) return parts[0];
@@ -18,6 +22,7 @@ export function shortName(fullName: string | null | undefined): string {
 }
 
 export function firstName(fullName: string | null | undefined): string {
+  if (fullName?.trim() === LEFT_PLAYER_NAME) return LEFT_PLAYER_NAME;
   return (fullName ?? "").trim().split(/\s+/)[0] || "Someone";
 }
 

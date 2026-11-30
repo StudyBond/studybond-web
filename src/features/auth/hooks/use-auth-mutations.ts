@@ -2,6 +2,7 @@
 
 import {
   forgotPassword,
+  keepAccount,
   login,
   logout,
   signup,
@@ -15,6 +16,17 @@ export function useLoginMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: login,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["auth"] });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+}
+
+export function useKeepAccountMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: keepAccount,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["auth"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });

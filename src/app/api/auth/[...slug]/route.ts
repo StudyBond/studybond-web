@@ -149,6 +149,8 @@ async function forwardAuthRequest(
     [
       "signup",
       "login",
+      // "Keep my account": the login body, and the login reply (cookies included).
+      "keep-account",
       "verify-otp",
       "resend-verification-otp",
       "forgot-password",

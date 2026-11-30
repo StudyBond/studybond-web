@@ -183,3 +183,12 @@ export function SignOutIcon() {
     </svg>
   );
 }
+
+export function CalendarIcon() {
+  return (
+    <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4.5" width="18" height="17" rx="2.5" />
+      <path d="M3 9.5h18M8 2.5v4M16 2.5v4" />
+    </svg>
+  );
+}

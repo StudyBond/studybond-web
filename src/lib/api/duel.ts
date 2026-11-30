@@ -216,7 +216,10 @@ export type DuelHome = {
   recent: Array<{
     sessionId: number;
     result: DuelResultLetter;
-    opponentId: number;
+    /** Null once the rival deleted their account; opponentName is then "A student". */
+    opponentId: number | null;
+    /** The rival deleted their account or is waiting for it to be deleted: no Rematch. */
+    opponentGone: boolean;
     opponentName: string;
     myScore: number;
     opponentScore: number;
@@ -249,7 +252,8 @@ export type TasterRequest = {
 };
 
 export type FaceOffPlayer = {
-  userId: number;
+  /** Null once this player deleted their account. */
+  userId: number | null;
   fullName: string;
   course: string | null;
   weeklyRank: number | null;
@@ -272,7 +276,8 @@ export type RivalAnswer = {
 
 export type RivalAnswers = {
   sessionId: number;
-  rival: { userId: number; fullName: string };
+  /** userId is null once the rival deleted their account. */
+  rival: { userId: number | null; fullName: string };
   rivalScore: number;
   rivalTimeTakenSeconds: number | null;
   rivalSubmitted: boolean;

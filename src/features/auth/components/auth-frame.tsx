@@ -12,6 +12,7 @@ export function AuthFrame({
   topQuestion,
   topLabel,
   topHref,
+  onTopClick,
   side,
   sideLabel,
   children,
@@ -19,6 +20,8 @@ export function AuthFrame({
   topQuestion?: string;
   topLabel: string;
   topHref: string;
+  /* For a top link that changes the page in place (login's "Use another account"). */
+  onTopClick?: () => void;
   side?: ReactNode;
   /* Read out for a side that carries information; a decorative side is hidden. */
   sideLabel?: string;
@@ -36,7 +39,19 @@ export function AuthFrame({
           </Link>
           <p className="au-top-link">
             {topQuestion ? <span className="au-top-q">{topQuestion}</span> : null}
-            <Link href={topHref as Route}>{topLabel}</Link>
+            <Link
+              href={topHref as Route}
+              onClick={
+                onTopClick
+                  ? (event) => {
+                      event.preventDefault();
+                      onTopClick();
+                    }
+                  : undefined
+              }
+            >
+              {topLabel}
+            </Link>
           </p>
         </header>
         <div className="au-body">{children}</div>
