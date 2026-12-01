@@ -84,6 +84,9 @@ export async function getAchievements() {
 /** How big the reading text is in the exam, the review and Study Mode. */
 export type TextSize = "normal" | "large" | "larger";
 
+/** How Study Mode notes open: one card at a time (the default) or one long page. */
+export type NoteView = "cards" | "scroll";
+
 /** Paper colour, the auto-advance default and text size, saved on the account. */
 export type ExamPreferences = {
   paperColour: boolean;
@@ -91,6 +94,8 @@ export type ExamPreferences = {
   /** Home's report card shows WAEC grades (A1 to F9). Off = percent only. Missing on older servers. */
   waecGrades?: boolean;
   textSize: TextSize;
+  /** Missing from an older server: treat as "cards". */
+  noteView?: NoteView;
 };
 
 export async function getExamPreferences() {

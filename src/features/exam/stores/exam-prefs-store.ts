@@ -5,10 +5,11 @@ import { toast } from "sonner";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import { getExamPreferences, updateExamPreferences, type ExamPreferences, type TextSize } from "@/lib/api/users";
+import { getExamPreferences, updateExamPreferences, type ExamPreferences, type NoteView, type TextSize } from "@/lib/api/users";
 
 const TEXT_SIZES: readonly TextSize[] = ["normal", "large", "larger"];
 const isTextSize = (v: unknown): v is TextSize => TEXT_SIZES.includes(v as TextSize);
+const isNoteView = (v: unknown): v is NoteView => v === "cards" || v === "scroll";
 
 /**
  * The student's exam preferences, set at /dashboard/settings (Exam tab).
@@ -23,6 +24,8 @@ const isTextSize = (v: unknown): v is TextSize => TEXT_SIZES.includes(v as TextS
  * Auto-advance here is only the default. The exam's ... menu can flip it for
  * one sitting without touching this value. Text size is the same setting
  * everywhere: changing it from the exam menu or the review saves it too.
+ * Note view is the Scroll / Cards switch at the top of a Study Mode note:
+ * the last choice is kept for every note.
  */
 type ExamPrefsState = ExamPreferences & {
   /** Changes made on this device that the account doesn't have yet. */
@@ -31,6 +34,7 @@ type ExamPrefsState = ExamPreferences & {
   setAutoAdvance: (on: boolean) => void;
   setTextSize: (size: TextSize) => void;
   setWaecGrades: (on: boolean) => void;
+  setNoteView: (view: NoteView) => void;
   /** Brings this device and the account into line (see useSyncExamPrefs). */
   syncWithAccount: () => Promise<ExamPreferences>;
 };
@@ -78,6 +82,7 @@ export const useExamPrefs = create<ExamPrefsState>()(
         autoAdvance: false,
         textSize: "normal",
         waecGrades: true,
+        noteView: "cards",
         unsynced: {},
         setPaperColour: (on) => {
           set({ paperColour: on });
@@ -90,6 +95,11 @@ export const useExamPrefs = create<ExamPrefsState>()(
         setWaecGrades: (on) => {
           set({ waecGrades: on });
           void send({ waecGrades: on });
+        },
+        setNoteView: (view) => {
+          if (view === get().noteView) return;
+          set({ noteView: view });
+          void send({ noteView: view });
         },
         setTextSize: (size) => {
           if (size === get().textSize) return;
@@ -117,6 +127,7 @@ export const useExamPrefs = create<ExamPrefsState>()(
               // An older server doesn't send it; keep this device's choice.
               ...(isTextSize(prefs.textSize) ? { textSize: prefs.textSize } : {}),
               ...(typeof prefs.waecGrades === "boolean" ? { waecGrades: prefs.waecGrades } : {}),
+              ...(isNoteView(prefs.noteView) ? { noteView: prefs.noteView } : {}),
             });
           }
           return prefs;
@@ -132,6 +143,7 @@ export const useExamPrefs = create<ExamPrefsState>()(
         autoAdvance: s.autoAdvance,
         textSize: s.textSize,
         waecGrades: s.waecGrades,
+        noteView: s.noteView,
         unsynced: s.unsynced,
       }),
     },

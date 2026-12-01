@@ -7,6 +7,7 @@ import { useStudyStore } from "@/features/study/stores/study-store";
 import { StudyArena } from "@/features/study/components/study-arena";
 import { StudyTopicSelector } from "@/features/study/components/study-topic-selector";
 import { StudyModeGate } from "@/features/study/components/study-mode-gate";
+import { StudyNotesSection } from "@/features/study/notes/study-notes-section";
 import { LearnerShell } from "@/features/dashboard/components/learner-shell";
 import { useDashboardCriticalData, useDashboardPremiumData } from "@/features/dashboard/hooks/use-dashboard-data";
 import { Button } from "@/components/ui/button";
@@ -189,6 +190,9 @@ function StudySetupContent() {
           </div>
         )}
       </div>
+
+      {/* Study notes: one topic taught from the start, then real past questions */}
+      <StudyNotesSection />
 
       {/* Study Mode Selector Switcher (Random vs Topic) */}
       <div className="space-y-3">

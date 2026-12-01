@@ -11,3 +11,8 @@ export async function GET(request: NextRequest, context: OptionalSlugRouteContex
 export async function POST(request: NextRequest, context: OptionalSlugRouteContext) {
   return forwardAuthorizedRoute(request, context, "study", "POST");
 }
+
+/* Saving the card a student is on in a note: PUT /study/notes/<slug>/progress. */
+export async function PUT(request: NextRequest, context: OptionalSlugRouteContext) {
+  return forwardAuthorizedRoute(request, context, "study", "PUT");
+}
