@@ -8,8 +8,24 @@ import type {
   PasswordChangeResult,
   AccountDeleteResult,
   Achievement,
+  ParentConsentStatus,
   SuccessEnvelope,
 } from "@/lib/api/types";
+
+/** Whether this student still has to tick the parent or guardian box. */
+export async function getParentConsent() {
+  const response = await apiClient<SuccessEnvelope<ParentConsentStatus>>("/api/users/parent-consent");
+  return response.data;
+}
+
+/** Record the tick from the one-time card. */
+export async function recordParentConsent(version: string) {
+  const response = await apiClient<SuccessEnvelope<ParentConsentStatus>>("/api/users/parent-consent", {
+    method: "POST",
+    body: JSON.stringify({ version }),
+  });
+  return response.data;
+}
 
 /** Fetch authenticated user's profile. */
 export async function getProfile() {

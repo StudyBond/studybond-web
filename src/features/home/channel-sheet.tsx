@@ -1,8 +1,11 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { parentConsentKey } from "@/features/auth/components/parent-consent-card";
+import { getParentConsent } from "@/lib/api/users";
 import { cn } from "@/lib/utils/cn";
 
 import {
@@ -33,6 +36,11 @@ export function ChannelPrompt() {
   const community = useCommunity();
   const [due, setDue] = useState(false);
   const [closed, setClosed] = useState(false);
+  /* The parent or guardian card comes first. A student who gets that card on
+     this visit sees the WhatsApp ask on a later one, never two in a row. */
+  const consent = useQuery({ queryKey: parentConsentKey, queryFn: getParentConsent, staleTime: Infinity, retry: false });
+  const [askedConsent, setAskedConsent] = useState(false);
+  if (consent.data?.needed && !askedConsent) setAskedConsent(true);
 
   /* Wait a moment so the page loads first. */
   useEffect(() => {
@@ -42,6 +50,7 @@ export function ChannelPrompt() {
 
   const c = community.data;
   if (!due || closed || !c?.channelUrl) return null;
+  if (consent.isPending || askedConsent) return null;
   if (hasJoinedChannel(c.boardCode) || wasDismissedThisSession()) return null;
 
   const label = boardLabel({ code: c.boardCode, examName: c.examName });

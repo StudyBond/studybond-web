@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ParentConsentCard } from "@/features/auth/components/parent-consent-card";
 import { DuelSearchDock } from "@/features/duel-matchmaking/components/duel-search-dock";
 import { AlertsBridge } from "@/features/notifications/alerts-bridge";
 
@@ -23,6 +24,8 @@ export default function AppLayout({
       <DuelSearchDock />
       {/* Alerts: the service worker, in-page banners, taps on alerts. */}
       <AlertsBridge />
+      {/* Students who signed up before the parent or guardian box tick it once. */}
+      <ParentConsentCard />
     </>
   );
 }

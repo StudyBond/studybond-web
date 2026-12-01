@@ -93,9 +93,19 @@ export type SignupPayload = {
   targetScore?: number;
   /** Required by boards that ask for it instead of the course (JAMB). */
   department?: Department;
+  /** The version of the parent or guardian sentence the student ticked. */
+  parentConsentVersion: string;
   deviceId?: string;
   deviceName?: string;
   device?: DeviceFingerprintPayload;
+};
+
+/** GET/POST /api/users/parent-consent: the one-time card for students who
+ *  signed up before the box. */
+export type ParentConsentStatus = {
+  needed: boolean;
+  version: string;
+  statement: string;
 };
 
 export type VerifyOtpPayload = {
