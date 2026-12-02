@@ -6,11 +6,13 @@ import { toast } from "sonner";
 
 import { getDashboardHome, homeKeys } from "@/features/home/api";
 import { boardLabel, dayMonth, lagosKey, priceLine, thousands } from "@/features/home/format";
+import { verifySubscription } from "@/lib/api/subscriptions";
 import { resumePaystackTransaction } from "@/lib/payments/paystack-inline";
 import { cn } from "@/lib/utils/cn";
 
 import {
   PAYMENT_SUPPORT_EMAIL,
+  STILL_CLEARING,
   useInitiateSubscription,
   useRefreshPremium,
   useVerifySubscription,
@@ -40,6 +42,9 @@ function endDate(iso: string): string {
 }
 
 type Phase = "idle" | "loading" | "checkout" | "verifying";
+
+const CLOSED_NOTE =
+  "If you paid by bank transfer, premium switches on by itself within a few minutes once Paystack confirms it. If you didn't pay, nothing was charged.";
 
 /** Plan: premium on this board, days left, renew; or the free plan and going premium. */
 export function SubscriptionTab() {
@@ -84,6 +89,10 @@ export function SubscriptionTab() {
                           description: `${result.message} Questions? Email ${PAYMENT_SUPPORT_EMAIL}.`,
                           duration: 20000,
                         });
+                      } else if (result.paymentStatus === "PENDING") {
+                        /* A transfer still clearing. The server keeps asking
+                           Paystack and switches premium on when it clears. */
+                        toast.info("Payment still clearing", { description: STILL_CLEARING, duration: 20000 });
                       } else {
                         toast.error("The payment didn't go through", {
                           description: `${result.message} If money left your account, email ${PAYMENT_SUPPORT_EMAIL}.`,
@@ -97,7 +106,18 @@ export function SubscriptionTab() {
               },
               onCancel: () => {
                 setPhase("idle");
-                toast.info("Checkout closed", { description: "You didn't pay anything." });
+                /* Closing the popup does not mean nothing was paid: a bank
+                   transfer can still be clearing. Ask once, quietly. */
+                verifySubscription({ reference: data.reference })
+                  .then(async (result) => {
+                    if (result.activated) {
+                      await refreshPremium();
+                      toast.success("Premium is on", { description: result.message });
+                    } else {
+                      toast.info("Checkout closed", { description: CLOSED_NOTE, duration: 12000 });
+                    }
+                  })
+                  .catch(() => toast.info("Checkout closed", { description: CLOSED_NOTE, duration: 12000 }));
               },
               onError: (error) => {
                 setPhase("idle");

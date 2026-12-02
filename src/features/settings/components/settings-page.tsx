@@ -19,7 +19,7 @@ import { ProfileTab } from "@/features/settings/components/profile-tab";
 import { SecurityTab } from "@/features/settings/components/security-tab";
 import { SubscriptionTab } from "@/features/settings/components/subscription-tab";
 import { useProfile } from "@/features/settings/hooks/use-settings";
-import { PAYMENT_SUPPORT_EMAIL, useRefreshPremium, useVerifySubscription } from "@/features/settings/hooks/use-subscription";
+import { PAYMENT_SUPPORT_EMAIL, STILL_CLEARING, useRefreshPremium, useVerifySubscription } from "@/features/settings/hooks/use-subscription";
 import { cn } from "@/lib/utils/cn";
 
 import { Loading } from "./settings-ui";
@@ -87,6 +87,8 @@ export function SettingsPageClient() {
             }
             await refreshPremium();
             router.replace("/dashboard/settings?tab=subscription" as Route);
+          } else if (data.paymentStatus === "PENDING") {
+            toast.info("Payment still clearing", { description: STILL_CLEARING, duration: 20000 });
           } else {
             toast.error("The payment didn't go through", { description: data.message });
           }

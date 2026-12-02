@@ -9,6 +9,11 @@ import type { InitiateSubscriptionPayload, VerifySubscriptionPayload } from "@/l
 
 export const PAYMENT_SUPPORT_EMAIL = "studybondapp@gmail.com";
 
+/* A payment Paystack has not confirmed yet (a transfer still clearing). The
+   server keeps asking Paystack and switches premium on once it clears. */
+export const STILL_CLEARING =
+  `Paystack hasn't confirmed it yet. Premium switches on by itself within a few minutes once it does. Questions? Email ${PAYMENT_SUPPORT_EMAIL}.`;
+
 export function useInitiateSubscription() {
   return useMutation({
     mutationFn: (payload: InitiateSubscriptionPayload) => initiateSubscription(payload),
