@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { motion, useReducedMotion } from "framer-motion";
@@ -159,6 +159,150 @@ function StandingWave() {
   );
 }
 
+/* ---------- Biology pictures ---------- */
+
+/* Drawings are our own SVG files in public/notes/figures. They are put in
+   the page (not in an <img>) so their labels use the note's own font. Only
+   that folder is read, and anything that could run is stripped first. */
+const FIGURE_SRC = /^\/notes\/figures\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/;
+const figureCache = new Map<string, Promise<string | null>>();
+
+function loadFigure(src: string): Promise<string | null> {
+  if (!FIGURE_SRC.test(src)) return Promise.resolve(null);
+  let found = figureCache.get(src);
+  if (!found) {
+    found = fetch(src)
+      .then((res) => (res.ok ? res.text() : null))
+      .then((svg) => {
+        if (!svg) return null;
+        const clean = svg
+          .replace(/<\?xml[^>]*>/g, "")
+          .replace(/<script[\s\S]*?<\/script>/gi, "")
+          .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, "")
+          .trim();
+        return clean.startsWith("<svg") ? clean : null;
+      })
+      .catch(() => null);
+    figureCache.set(src, found);
+  }
+  return found;
+}
+
+function Figure({ block }: { block: Extract<NoteBlock, { type: "figure" }> }) {
+  const [svg, setSvg] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    void loadFigure(block.src).then((found) => { if (live) setSvg(found); });
+    return () => { live = false; };
+  }, [block.src]);
+
+  return (
+    <figure className={s.fig}>
+      {svg === undefined ? (
+        <div className={s.figWait} aria-hidden />
+      ) : svg === null ? (
+        <p className={cn(s.muted, s.small)}>{block.alt}</p>
+      ) : (
+        // Our own drawing, cleaned above.
+        <div role="img" aria-label={block.alt} dangerouslySetInnerHTML={{ __html: svg }} />
+      )}
+      {block.caption ? <figcaption className={s.figCap}><NoteText text={block.caption} /></figcaption> : null}
+    </figure>
+  );
+}
+
+/* Superscript capitals (ᴬ, ᴴ) count as capitals, so Xᴴ goes before Xʰ. */
+const capitals = (gene: string) => [...gene].filter((ch) => /[A-Z]/.test(ch) || (ch >= "ᴬ" && ch <= "ᵂ")).length;
+
+/** One box of a Punnett square: the more dominant gamete first, and Y always last. */
+export function crossBox(side: string, top: string): string {
+  if (side === "Y") return top + side;
+  if (top === "Y") return side + top;
+  return capitals(top) > capitals(side) ? top + side : side + top;
+}
+
+function Punnett({ block }: { block: Extract<NoteBlock, { type: "punnett" }> }) {
+  const still = useReducedMotion();
+  const shade = new Set(block.shade ?? []);
+  const cols = block.top.length;
+  return (
+    <div>
+      <p className={s.punName}>
+        {block.topName} across the top, {block.sideName.toLowerCase()} down the side
+      </p>
+      <div
+        className={s.pun}
+        style={{ gridTemplateColumns: `40px repeat(${cols}, minmax(0, 1fr))` }}
+        role="table"
+        aria-label={`Punnett square. ${block.topName}: ${block.top.join(", ")}. ${block.sideName}: ${block.side.join(", ")}.`}
+      >
+        <span aria-hidden />
+        {block.top.map((g, j) => <span key={`t${j}`} className={s.punHead} role="columnheader"><Symbols text={g} /></span>)}
+        {block.side.map((sg, r) => (
+          <Fragment key={`r${r}`}>
+            <span className={s.punHead} role="rowheader"><Symbols text={sg} /></span>
+            {block.top.map((tg, j) => {
+              const box = crossBox(sg, tg);
+              return (
+                <motion.span
+                  key={`c${r}-${j}`}
+                  role="cell"
+                  className={cn(s.punCell, shade.has(box) && s.punShade)}
+                  initial={still ? false : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.25 + 0.2 * (r * cols + j), duration: 0.3 }}
+                >
+                  <Symbols text={box} />
+                </motion.span>
+              );
+            })}
+          </Fragment>
+        ))}
+      </div>
+      {block.caption ? <p className={s.figCap}><NoteText text={block.caption} /></p> : null}
+    </div>
+  );
+}
+
+function DownArrow() {
+  return (
+    <svg width="14" height="20" viewBox="0 0 14 20" aria-hidden>
+      <path d="M7 2v14M2 11l5 6 5-6" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Flow({ block, i }: { block: Extract<NoteBlock, { type: "flow" }>; i: number }) {
+  const still = useReducedMotion();
+  const at = (k: number) => (still ? {} : {
+    initial: { opacity: 0, y: -4 },
+    animate: { opacity: 1, y: 0 },
+    transition: { delay: 0.1 + 0.25 * i + 0.3 * k, duration: 0.3 },
+  });
+  return (
+    <div>
+      {block.label ? <p className={cn(s.mlK, s.small)} style={{ marginBottom: 6 }}>{block.label}</p> : null}
+      <div className={s.flow} role="list" aria-label={block.steps.join(", then ")}>
+        {block.steps.map((step, k) => (
+          <Fragment key={k}>
+            {k > 0 ? <motion.span className={s.flowArrow} aria-hidden {...at(k - 0.5)}><DownArrow /></motion.span> : null}
+            <motion.div role="listitem" className={s.flowStep} {...at(k)}><NoteText text={step} /></motion.div>
+          </Fragment>
+        ))}
+      </div>
+      {block.loop ? (
+        <motion.p className={s.flowBack} {...at(block.steps.length)}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+            <path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          and back to {block.steps[0].replace(/\*\*/g, "").toLowerCase()}
+        </motion.p>
+      ) : null}
+      {block.caption ? <p className={s.figCap}><NoteText text={block.caption} /></p> : null}
+    </div>
+  );
+}
+
 export function NoteBlockView({ block, i = 0 }: { block: NoteBlock; i?: number }) {
   switch (block.type) {
     case "text":
@@ -187,7 +331,16 @@ export function NoteBlockView({ block, i = 0 }: { block: NoteBlock; i?: number }
       return <Loops rows={block.rows} />;
     case "standingWave":
       return <StandingWave />;
+    case "figure":
+      return <Reveal i={i}><Figure block={block} /></Reveal>;
+    case "punnett":
+      return <Punnett block={block} />;
+    case "flow":
+      return <Flow block={block} i={i} />;
     case "split":
+      return null;
+    default:
+      // A part this version does not know yet (a newer note): skip it.
       return null;
   }
 }

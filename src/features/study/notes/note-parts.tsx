@@ -141,6 +141,7 @@ export function FactBody({
   return (
     <div>
       <p style={large ? { fontSize: "calc(16px * var(--ts))" } : undefined}><NoteText text={fact.text} /></p>
+      {fact.blocks ? <div style={{ marginTop: 12 }}><NoteBlocks blocks={fact.blocks} /></div> : null}
       {fact.example ? (
         <div className={s.ex}>
           <p className={s.exLabel}>Example · {fact.example.from}</p>

@@ -26,11 +26,24 @@ export type NoteBlock =
   | { type: "ladder"; label: string; bars: Array<{ value: number; label: string }> }
   | { type: "loops"; rows: Array<{ loops: number; side: string; caption: string }> }
   | { type: "standingWave" }
+  | { type: "figure"; src: string; alt: string; caption?: string }
+  | {
+      type: "punnett";
+      topName: string;
+      sideName: string;
+      top: string[];
+      side: string[];
+      shade?: string[];
+      caption?: string;
+    }
+  | { type: "flow"; label?: string; steps: string[]; loop?: boolean; caption?: string }
   | { type: "split"; title: string };
 
 export type NoteFact = {
   title: string;
   text: string;
+  /** Pictures drawn under the text (a life cycle, a labelled drawing). */
+  blocks?: NoteBlock[];
   example?: { from: string; question: string; steps: string[] };
   refs: NoteRef[];
 };
