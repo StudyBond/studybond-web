@@ -162,7 +162,6 @@
 /* Biology pictures: a labelled drawing, a Punnett square, an arrow chain */
 .fig { margin: 4px 0; }
 .fig svg { display: block; width: 100%; height: auto; max-height: 420px; }
-.figWait { aspect-ratio: 4 / 3; border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
 .figCap { margin-top: 6px; font-size: calc(13px * var(--ts)); color: var(--ui-ink-3); text-align: center; }
 
 .pun { display: grid; gap: 4px; margin: 4px auto 0; max-width: 300px; }

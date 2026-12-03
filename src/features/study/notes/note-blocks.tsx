@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useMemo } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { motion, useReducedMotion } from "framer-motion";
@@ -161,46 +161,26 @@ function StandingWave() {
 
 /* ---------- Biology pictures ---------- */
 
-/* Drawings are our own SVG files in public/notes/figures. They are put in
-   the page (not in an <img>) so their labels use the note's own font. Only
-   that folder is read, and anything that could run is stripped first. */
-const FIGURE_SRC = /^\/notes\/figures\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/;
-const figureCache = new Map<string, Promise<string | null>>();
-
-function loadFigure(src: string): Promise<string | null> {
-  if (!FIGURE_SRC.test(src)) return Promise.resolve(null);
-  let found = figureCache.get(src);
-  if (!found) {
-    found = fetch(src)
-      .then((res) => (res.ok ? res.text() : null))
-      .then((svg) => {
-        if (!svg) return null;
-        const clean = svg
-          .replace(/<\?xml[^>]*>/g, "")
-          .replace(/<script[\s\S]*?<\/script>/gi, "")
-          .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, "")
-          .trim();
-        return clean.startsWith("<svg") ? clean : null;
-      })
-      .catch(() => null);
-    figureCache.set(src, found);
-  }
-  return found;
+/* Drawings come inside the note: the loader checked each one and stored it
+   in the figure block (backend note-figures.ts), so there is nothing to
+   fetch and a saved note keeps its drawings. They are put in the page (not
+   in an <img>) so their labels use the note's own font. As a second guard,
+   anything that could run is stripped again here. */
+function safeSvg(svg: string | undefined): string | null {
+  if (!svg) return null;
+  const clean = svg
+    .replace(/<\?xml[^>]*>/g, "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, "")
+    .trim();
+  return clean.startsWith("<svg") ? clean : null;
 }
 
 function Figure({ block }: { block: Extract<NoteBlock, { type: "figure" }> }) {
-  const [svg, setSvg] = useState<string | null | undefined>(undefined);
-  useEffect(() => {
-    let live = true;
-    void loadFigure(block.src).then((found) => { if (live) setSvg(found); });
-    return () => { live = false; };
-  }, [block.src]);
-
+  const svg = useMemo(() => safeSvg(block.svg), [block.svg]);
   return (
     <figure className={s.fig}>
-      {svg === undefined ? (
-        <div className={s.figWait} aria-hidden />
-      ) : svg === null ? (
+      {svg === null ? (
         <p className={cn(s.muted, s.small)}>{block.alt}</p>
       ) : (
         // Our own drawing, cleaned above.

@@ -26,7 +26,8 @@ export type NoteBlock =
   | { type: "ladder"; label: string; bars: Array<{ value: number; label: string }> }
   | { type: "loops"; rows: Array<{ loops: number; side: string; caption: string }> }
   | { type: "standingWave" }
-  | { type: "figure"; src: string; alt: string; caption?: string }
+  /** A labelled drawing. The backend stores the SVG in the note, so it comes with it. */
+  | { type: "figure"; name: string; alt: string; caption?: string; svg?: string }
   | {
       type: "punnett";
       topName: string;
