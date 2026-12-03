@@ -48,10 +48,12 @@ function isRouteActive(pathname: string, href: string) {
 
 type NavItem = { label: string; href: string; icon: typeof Home; match?: string[] };
 
+const STUDY_MODE = "/dashboard/study";
+
 const studyNav: NavItem[] = [
   { label: "Home", href: "/dashboard", icon: Home },
   { label: "Practice", href: "/dashboard/practice", icon: BookOpen },
-  { label: "Study mode", href: "/dashboard/study", icon: GraduationCap },
+  { label: "Study mode", href: STUDY_MODE, icon: GraduationCap },
   { label: "Past papers", href: "/dashboard/history", icon: Clock },
   { label: "Study vault", href: "/dashboard/bookmarks", icon: Bookmark },
 ];
@@ -118,6 +120,8 @@ export function LearnerShell({
   const avatar = useMyAvatar();
   const examProfile = useExamProfile();
   const [boardsOpen, setBoardsOpen] = useState(false);
+  /* Study mode is switched on per board; hidden until we know it is on. */
+  const studyLinks = studyNav.filter((item) => item.href !== STUDY_MODE || examProfile.data?.studyModeEnabled);
 
   const subscription = useQuery({
     queryKey: ["dashboard", "subscription-status"],
@@ -159,7 +163,7 @@ export function LearnerShell({
         </button>
         <nav className={s.grp} aria-label="Study">
           <small>Study</small>
-          {studyNav.map((item) => (
+          {studyLinks.map((item) => (
             <SideLink key={item.href} item={item} active={isActive(pathname, item)} />
           ))}
         </nav>

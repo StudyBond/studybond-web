@@ -31,6 +31,8 @@ export function AdminTab() {
       setEnabledOverride(enabled);
       toast.success(enabled ? `Study mode is on for ${institution?.name}` : `Study mode is off for ${institution?.name}`);
       void queryClient.invalidateQueries({ queryKey: ["dashboard", "stats"] });
+      /* The sidebar, Practice and the Study mode page read the switch from here. */
+      void queryClient.invalidateQueries({ queryKey: ["institution", "exam-profile"] });
     },
     onError: (error) => {
       toast.error("Couldn't change Study mode", { description: errorText(error, "Something went wrong.") });

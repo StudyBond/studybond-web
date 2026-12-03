@@ -6,6 +6,7 @@ import { useStartStudySession, useStudyTopics } from "@/features/study/hooks/use
 import { useStudyStore } from "@/features/study/stores/study-store";
 import { StudyArena } from "@/features/study/components/study-arena";
 import { StudyTopicSelector } from "@/features/study/components/study-topic-selector";
+import { StudyModeGate } from "@/features/study/components/study-mode-gate";
 import { LearnerShell } from "@/features/dashboard/components/learner-shell";
 import { useDashboardCriticalData, useDashboardPremiumData } from "@/features/dashboard/hooks/use-dashboard-data";
 import { Button } from "@/components/ui/button";
@@ -495,7 +496,9 @@ export default function StudySetupPage() {
           <p className="text-sm text-white/40">Loading study session configuration...</p>
         </div>
       }>
-        <StudySetupContent />
+        <StudyModeGate>
+          <StudySetupContent />
+        </StudyModeGate>
       </Suspense>
     </LearnerShell>
   );
