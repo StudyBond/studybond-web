@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 
 import { LearnerShell } from "@/features/dashboard/components/learner-shell";
 import { useDashboardCriticalData, useDashboardPremiumData } from "@/features/dashboard/hooks/use-dashboard-data";
+import { StudyModeGate } from "@/features/study/components/study-mode-gate";
 import { NoteReader } from "@/features/study/notes/note-reader";
 
 /* A Study Mode note: /dashboard/study/notes/<slug>. */
@@ -16,7 +17,9 @@ export default function StudyNotePage() {
 
   return (
     <LearnerShell profile={profile} subscriptionData={subscription.data ?? undefined} isPremium={isPremium}>
-      <NoteReader slug={params.slug} />
+      <StudyModeGate>
+        <NoteReader slug={params.slug} />
+      </StudyModeGate>
     </LearnerShell>
   );
 }
