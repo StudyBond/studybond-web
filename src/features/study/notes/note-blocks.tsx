@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import type { NoteBlock } from "@/lib/api/study-notes";
 import { cn } from "@/lib/utils/cn";
+import { MoleculeView } from "./note-molecule";
 import s from "./note.module.css";
 
 /* Satoshi has no Greek letters and few maths signs, so Ω, λ, μ, √ and ∝
@@ -355,6 +356,8 @@ export function NoteBlockView({ block, i = 0 }: { block: NoteBlock; i?: number }
       return <Punnett block={block} />;
     case "flow":
       return <Flow block={block} i={i} />;
+    case "molecule":
+      return <Reveal i={i}><MoleculeView block={block} /></Reveal>;
     case "split":
       return null;
     default:

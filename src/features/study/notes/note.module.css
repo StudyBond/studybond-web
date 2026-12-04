@@ -195,6 +195,20 @@
 .flowBackLeft { justify-content: flex-start; }
 .flowBack { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; font-size: calc(13px * var(--ts)); color: var(--ui-mark-ink); }
 
+/* Chemistry: a molecule drawn from its atoms, with the count along its chain */
+.mol { margin: 4px 0; display: flex; flex-direction: column; align-items: center; }
+.mol svg { display: block; height: auto; }
+.molText { font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; font-weight: 500; }
+.molName { margin-top: 2px; font-family: var(--ui-num); font-size: calc(17px * var(--ts)); font-weight: 600; color: #f0a24e; text-align: center; }
+.molWhy { margin-top: 4px; font-size: calc(13.5px * var(--ts)); color: #fca5a5; text-align: center; max-width: 340px; }
+.molBtns { display: flex; justify-content: center; min-height: 0; }
+.molBtns .qbtn { margin-top: 6px; padding: 0 14px; }
+.molLink {
+  margin-top: 4px; min-height: 40px; padding: 0 10px; border-radius: 10px;
+  font-size: 14px; font-weight: 600; color: var(--ui-mark-ink);
+}
+.molLink:hover { background: var(--ui-hover); }
+
 @media (min-width: 768px) {
   .root { padding-top: 24px; }
   .spk { right: max(0px, calc(50vw - 380px)); }

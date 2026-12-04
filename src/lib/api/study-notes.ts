@@ -38,6 +38,22 @@ export type NoteBlock =
       caption?: string;
     }
   | { type: "flow"; label?: string; steps: string[]; loop?: boolean; caption?: string }
+  /** A molecule drawn from its atoms; see note-molecule.tsx. */
+  | {
+      type: "molecule";
+      atoms: Array<{ t: string; x: number; y: number; mark?: "chain" | "branch" | "group" }>;
+      /** [from, to] or [from, to, 2 | 3], by place in atoms. */
+      bonds: number[][];
+      /** The main chain in the right order, carbon 1 first. */
+      number?: number[];
+      /** The same chain counted from the wrong end, shown with why. */
+      other?: number[];
+      tap?: boolean;
+      name?: string;
+      why?: string;
+      alt: string;
+      caption?: string;
+    }
   | { type: "split"; title: string };
 
 export type NoteFact = {
