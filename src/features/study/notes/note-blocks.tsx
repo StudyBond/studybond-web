@@ -201,6 +201,15 @@ export function crossBox(side: string, top: string): string {
   return capitals(top) > capitals(side) ? top + side : side + top;
 }
 
+/**
+ * "Mother" → "mother" in the middle of a sentence. Only an ordinary word's
+ * first letter is lowered: "F1 plant (Tt)" and "DNA" stay as written, so a
+ * genotype is never changed.
+ */
+export function lowerFirst(text: string): string {
+  return /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
+}
+
 function Punnett({ block }: { block: Extract<NoteBlock, { type: "punnett" }> }) {
   const still = useReducedMotion();
   const shade = new Set(block.shade ?? []);
@@ -208,7 +217,7 @@ function Punnett({ block }: { block: Extract<NoteBlock, { type: "punnett" }> }) 
   return (
     <div>
       <p className={s.punName}>
-        {block.topName} across the top, {block.sideName.toLowerCase()} down the side
+        {block.topName} across the top, {lowerFirst(block.sideName)} down the side
       </p>
       <div
         className={s.pun}
@@ -304,7 +313,7 @@ function Flow({ block, i }: { block: Extract<NoteBlock, { type: "flow" }>; i: nu
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
             <path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          and back to {block.steps[0].replace(/\*\*/g, "").toLowerCase()}
+          and back to {lowerFirst(block.steps[0].replace(/\*\*/g, ""))}
         </motion.p>
       ) : null}
       {block.caption ? <p className={s.figCap}><NoteText text={block.caption} /></p> : null}
