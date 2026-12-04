@@ -62,6 +62,8 @@ export type NoteFact = {
   /** Pictures drawn under the text (a life cycle, a labelled drawing). */
   blocks?: NoteBlock[];
   example?: { from: string; question: string; steps: string[] };
+  /** In the card view, the example (and the past-questions button) gets a card of its own. */
+  exampleCard?: boolean;
   refs: NoteRef[];
 };
 

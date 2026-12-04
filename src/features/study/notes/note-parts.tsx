@@ -131,17 +131,34 @@ export function FactBody({
   index,
   onQuestions,
   large,
+  part,
 }: {
   content: NoteContent;
   index: number;
   onQuestions: (index: number) => void;
   large?: boolean;
+  /** Only the rule (text and pictures), or only the example and the questions. Both when left out. */
+  part?: "rule" | "example";
 }) {
   const fact = content.facts[index];
+  if (part === "rule") {
+    return (
+      <div>
+        <p style={large ? { fontSize: "calc(16px * var(--ts))" } : undefined}><NoteText text={fact.text} /></p>
+        {fact.blocks ? <div style={{ marginTop: 12 }}><NoteBlocks blocks={fact.blocks} /></div> : null}
+      </div>
+    );
+  }
   return (
     <div>
-      <p style={large ? { fontSize: "calc(16px * var(--ts))" } : undefined}><NoteText text={fact.text} /></p>
-      {fact.blocks ? <div style={{ marginTop: 12 }}><NoteBlocks blocks={fact.blocks} /></div> : null}
+      {part === "example" ? (
+        <h2 className={s.h2}><NoteText text={fact.title} /></h2>
+      ) : (
+        <>
+          <p style={large ? { fontSize: "calc(16px * var(--ts))" } : undefined}><NoteText text={fact.text} /></p>
+          {fact.blocks ? <div style={{ marginTop: 12 }}><NoteBlocks blocks={fact.blocks} /></div> : null}
+        </>
+      )}
       {fact.example ? (
         <div className={s.ex}>
           <p className={s.exLabel}>Example · {fact.example.from}</p>

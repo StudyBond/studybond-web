@@ -65,9 +65,9 @@ function CardBody({
     case "fact":
       return (
         <>
-          <p className={s.kick}>Fact {card.index + 1} of {content.facts.length}</p>
+          <p className={s.kick}>Fact {card.index + 1} of {content.facts.length}{card.part === "example" ? " · Example" : ""}</p>
           <div style={{ marginTop: 8 }}>
-            <FactBody content={content} index={card.index} onQuestions={onQuestions} large />
+            <FactBody content={content} index={card.index} onQuestions={onQuestions} large part={card.part} />
           </div>
         </>
       );

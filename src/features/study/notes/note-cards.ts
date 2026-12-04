@@ -4,6 +4,7 @@ import type { NoteBlock, NoteContent } from "@/lib/api/study-notes";
    design uses: about → start here → words (at most 5 a card) → the "after"
    card when it has a title → what JAMB keeps asking → one card per fact →
    the worked example (split where it says) → one card per slip → check.
+   A fact marked exampleCard takes two cards: the rule, then its example.
    The scroll view shows the same parts as one page.
 
    Saved places are card numbers in this list, so changing this order or
@@ -16,7 +17,8 @@ export type NoteCard =
   | { kind: "words"; name: string; from: number; to: number; after?: NoteBlock[] }
   | { kind: "after"; name: string; blocks: NoteBlock[] }
   | { kind: "kinds"; name: string }
-  | { kind: "fact"; name: string; index: number }
+  /** part: a fact with exampleCard is shown as two cards, the rule and then its example. */
+  | { kind: "fact"; name: string; index: number; part?: "rule" | "example" }
   | { kind: "worked"; name: string; blocks: NoteBlock[]; first: boolean }
   | { kind: "slip"; name: string; index: number }
   | { kind: "check"; name: string };
@@ -54,8 +56,14 @@ export function buildCards(content: NoteContent): NoteCard[] {
   if (after?.title) cards.push({ kind: "after", name: after.title, blocks: after.blocks });
 
   cards.push({ kind: "kinds", name: "What JAMB keeps asking" });
-  content.facts.forEach((_, index) => {
-    cards.push({ kind: "fact", name: `Fact ${index + 1} of ${content.facts.length}`, index });
+  content.facts.forEach((fact, index) => {
+    const name = `Fact ${index + 1} of ${content.facts.length}`;
+    if (fact.exampleCard && fact.example) {
+      cards.push({ kind: "fact", name, index, part: "rule" });
+      cards.push({ kind: "fact", name: `${name}, example`, index, part: "example" });
+    } else {
+      cards.push({ kind: "fact", name, index });
+    }
   });
   splitBlocks(content.worked.blocks).forEach((part, i) => {
     cards.push({ kind: "worked", name: part.title ?? "Worked example", blocks: part.blocks, first: i === 0 });
