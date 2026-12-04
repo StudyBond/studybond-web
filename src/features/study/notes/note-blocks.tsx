@@ -252,6 +252,24 @@ function DownArrow() {
   );
 }
 
+function RightArrow() {
+  return (
+    <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden>
+      <path d="M2 6h11M9 2l4 4-4 4" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/**
+ * A long chain of short steps (a blood route) reads as a wrapping row of
+ * chips, about two to a row; the rest stack, one step under another.
+ */
+export function flowAsChips(steps: string[]): boolean {
+  const lengths = steps.map((step) => step.replace(/\*\*/g, "").length);
+  const average = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+  return steps.length >= 5 && lengths.every((n) => n <= 28) && average <= 18;
+}
+
 function Flow({ block, i }: { block: Extract<NoteBlock, { type: "flow" }>; i: number }) {
   const still = useReducedMotion();
   const at = (k: number) => (still ? {} : {
@@ -262,16 +280,27 @@ function Flow({ block, i }: { block: Extract<NoteBlock, { type: "flow" }>; i: nu
   return (
     <div>
       {block.label ? <p className={cn(s.mlK, s.small)} style={{ marginBottom: 6 }}>{block.label}</p> : null}
-      <div className={s.flow} role="list" aria-label={block.steps.join(", then ")}>
-        {block.steps.map((step, k) => (
-          <Fragment key={k}>
-            {k > 0 ? <motion.span className={s.flowArrow} aria-hidden {...at(k - 0.5)}><DownArrow /></motion.span> : null}
-            <motion.div role="listitem" className={s.flowStep} {...at(k)}><NoteText text={step} /></motion.div>
-          </Fragment>
-        ))}
-      </div>
+      {flowAsChips(block.steps) ? (
+        <div className={s.flowRow} role="list" aria-label={block.steps.join(", then ")}>
+          {block.steps.map((step, k) => (
+            <motion.span key={k} role="listitem" className={s.flowUnit} {...at(k * 0.6)}>
+              <span className={s.flowChip}><NoteText text={step} /></span>
+              {k < block.steps.length - 1 ? <span className={s.flowSide} aria-hidden><RightArrow /></span> : null}
+            </motion.span>
+          ))}
+        </div>
+      ) : (
+        <div className={s.flow} role="list" aria-label={block.steps.join(", then ")}>
+          {block.steps.map((step, k) => (
+            <Fragment key={k}>
+              {k > 0 ? <motion.span className={s.flowArrow} aria-hidden {...at(k - 0.5)}><DownArrow /></motion.span> : null}
+              <motion.div role="listitem" className={s.flowStep} {...at(k)}><NoteText text={step} /></motion.div>
+            </Fragment>
+          ))}
+        </div>
+      )}
       {block.loop ? (
-        <motion.p className={s.flowBack} {...at(block.steps.length)}>
+        <motion.p className={cn(s.flowBack, flowAsChips(block.steps) && s.flowBackLeft)} {...at(block.steps.length * (flowAsChips(block.steps) ? 0.6 : 1))}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
             <path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
