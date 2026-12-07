@@ -74,6 +74,8 @@
 .nTime { font: 500 12px/1 var(--ui-num); color: var(--ui-ink-3); white-space: nowrap; }
 .nT p { margin: 0; font-size: 13.5px; line-height: 1.42; color: var(--ui-ink-2); overflow-wrap: anywhere; }
 .dim .nHead b, .dim .nT p { color: var(--ui-ink-3); }
+.nT p a, .notice p a { color: var(--ui-mark-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.nT p a:hover, .notice p a:hover { color: var(--ui-ink); }
 .nMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
 .nActs { display: flex; gap: 8px; margin-top: 10px; }
 .quote { margin-top: 4px; padding: 8px 10px; border-radius: 10px; background: var(--ui-sheet-2); font-size: 13.5px; line-height: 1.45; color: var(--ui-ink-2); white-space: pre-line; overflow-wrap: anywhere; }

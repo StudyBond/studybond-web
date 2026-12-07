@@ -17,6 +17,7 @@ import { refreshNotifications, useInbox, useInboxActions, useThisDevice } from "
 import {
   BellIcon, BellOffIcon, CardIcon, ChevronDown, ChevronRight, ChevronUp, CloseIcon, PinIcon, SwordsIcon, TickIcon,
 } from "./icons";
+import { LinkedText } from "./linked-text";
 import { deviceWord } from "./push";
 import s from "./notifications.module.css";
 
@@ -249,7 +250,15 @@ function NoticeCard({
         {notice.expiresAt ? <span className={s.until}>{untilLabel(notice.expiresAt)}</span> : null}
       </div>
       <h3>{notice.title}</h3>
-      {notice.body ? <p>{notice.body}</p> : null}
+      {notice.body ? (
+        <LinkedText
+          text={notice.body}
+          onLinkClick={(outside) => {
+            onOpen(notice);
+            if (!outside) onLeave?.();
+          }}
+        />
+      ) : null}
       <div className={s.nFoot}>
         <div className={s.sign}>The StudyBond team</div>
         <NoticeLink
@@ -276,7 +285,15 @@ function ClosedNoticeRow({ notice, variant, pickedId, onLeave }: RowProps & { no
       <span className={cn(s.nIc, s.icAmber)}><PinIcon /></span>
       <div className={s.nT}>
         <div className={s.nHead}><b>Notice: {notice.title}</b><span className={s.nTime}>{noteTime(notice.createdAt)}</span></div>
-        {notice.body && variant === "page" ? <p>{notice.body}</p> : null}
+        {notice.body && variant === "page" ? (
+          <LinkedText
+            text={notice.body}
+            onLinkClick={(outside) => {
+              if (!notice.isRead) readNotice.mutate(notice.id);
+              if (!outside) onLeave?.();
+            }}
+          />
+        ) : null}
         {notice.url ? (
           <div>
             <NoticeLink
