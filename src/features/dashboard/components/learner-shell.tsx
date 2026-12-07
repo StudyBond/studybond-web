@@ -25,6 +25,7 @@ import { useMyAvatar } from "@/features/avatar/hooks/use-my-avatar";
 import { BoardSheet } from "@/features/home/board-sheet";
 import { ChannelPrompt } from "@/features/home/channel-sheet";
 import { boardLabel, shortName } from "@/features/home/format";
+import { SignupSourceCard } from "@/features/home/signup-source-card";
 import { useExamProfile } from "@/features/institution/hooks/use-exam-profile";
 import { NewDeviceAsk } from "@/features/notifications/asks";
 import { NotificationBell } from "@/features/notifications/bell";
@@ -215,6 +216,9 @@ export function LearnerShell({
           <PageTransition key={pathname}>{children}</PageTransition>
         </div>
       </main>
+
+      {/* New students, once, on Home: "How did you hear about StudyBond?" */}
+      <SignupSourceCard />
 
       {/* The board's WhatsApp channel, asked once per board (links set in admin). */}
       <ChannelPrompt />

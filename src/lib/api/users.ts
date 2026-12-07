@@ -9,6 +9,8 @@ import type {
   AccountDeleteResult,
   Achievement,
   ParentConsentStatus,
+  SignupSourcePayload,
+  SignupSourceStatus,
   SuccessEnvelope,
 } from "@/lib/api/types";
 
@@ -23,6 +25,21 @@ export async function recordParentConsent(version: string) {
   const response = await apiClient<SuccessEnvelope<ParentConsentStatus>>("/api/users/parent-consent", {
     method: "POST",
     body: JSON.stringify({ version }),
+  });
+  return response.data;
+}
+
+/** Whether this new student still gets the "How did you hear about StudyBond?" card. */
+export async function getSignupSource() {
+  const response = await apiClient<SuccessEnvelope<SignupSourceStatus>>("/api/users/signup-source");
+  return response.data;
+}
+
+/** Save the answer from that card, or the skip. */
+export async function recordSignupSource(payload: SignupSourcePayload) {
+  const response = await apiClient<SuccessEnvelope<SignupSourceStatus>>("/api/users/signup-source", {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
   return response.data;
 }

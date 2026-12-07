@@ -108,6 +108,26 @@ export type ParentConsentStatus = {
   statement: string;
 };
 
+/** "How did you hear about StudyBond?" (new students only, asked once). */
+export type SignupSourceAnswer =
+  | "TIKTOK"
+  | "YOUTUBE"
+  | "WHATSAPP"
+  | "INSTAGRAM"
+  | "FACEBOOK"
+  | "X"
+  | "GOOGLE"
+  | "FRIEND"
+  | "SCHOOL"
+  | "OTHER";
+
+/** GET/POST /api/users/signup-source: whether to show the one-time card. */
+export type SignupSourceStatus = {
+  needed: boolean;
+};
+
+export type SignupSourcePayload = { answer: SignupSourceAnswer; otherText?: string } | { skip: true };
+
 export type VerifyOtpPayload = {
   email: string;
   otp: string;

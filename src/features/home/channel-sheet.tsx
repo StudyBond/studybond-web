@@ -16,6 +16,7 @@ import {
   wasDismissedThisSession,
 } from "./community";
 import { boardLabel } from "./format";
+import { useSignupSourceStatus } from "./signup-source-card";
 import s from "./home.module.css";
 
 export function WhatsAppGlyph({ className }: { className?: string }) {
@@ -41,6 +42,10 @@ export function ChannelPrompt() {
   const consent = useQuery({ queryKey: parentConsentKey, queryFn: getParentConsent, staleTime: Infinity, retry: false });
   const [askedConsent, setAskedConsent] = useState(false);
   if (consent.data?.needed && !askedConsent) setAskedConsent(true);
+  /* Same for "How did you hear about StudyBond?" on a new student's first visit. */
+  const source = useSignupSourceStatus();
+  const [askedSource, setAskedSource] = useState(false);
+  if (source.data?.needed && !askedSource) setAskedSource(true);
 
   /* Wait a moment so the page loads first. */
   useEffect(() => {
@@ -51,6 +56,7 @@ export function ChannelPrompt() {
   const c = community.data;
   if (!due || closed || !c?.channelUrl) return null;
   if (consent.isPending || askedConsent) return null;
+  if (source.isPending || askedSource) return null;
   if (hasJoinedChannel(c.boardCode) || wasDismissedThisSession()) return null;
 
   const label = boardLabel({ code: c.boardCode, examName: c.examName });
