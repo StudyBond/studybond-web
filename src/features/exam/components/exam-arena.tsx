@@ -38,6 +38,7 @@ import { offlineSendDeadline } from "@/features/exam/lib/offline-window";
 import { ExamSecurityOverlay } from "@/features/exam/components/exam-security-overlay";
 import { ExamCalculator } from "@/features/exam/components/exam-calculator";
 import { useExamGuard } from "@/features/exam/hooks/use-exam-guard";
+import { useKeepScreenOn } from "@/features/exam/hooks/use-keep-screen-on";
 import { useExamSession } from "@/features/exam/hooks/use-exam-session";
 import {
   useSubmitExamMutation,
@@ -409,6 +410,10 @@ export function ExamArena({ examId }: ExamArenaProps) {
   }, []);
 
   const autoSubmitRef = useRef<() => void>(() => {});
+
+  // The screen stays on for the whole paper, so a screen timeout never hides
+  // the page and never counts as leaving the exam.
+  useKeepScreenOn(!!session && storeExamId === examId && !saved);
 
   const { guardState, dismissViolation } = useExamGuard({
     mode: "exam",
