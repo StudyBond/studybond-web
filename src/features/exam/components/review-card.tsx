@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MathMarkdown } from "@/components/ui/math-markdown";
 import { ImageLightbox } from "@/components/ui/image-lightbox";
 import { ExplanationView } from "@/features/exam/components/explanation-view";
+import { ExplanationVideos } from "@/features/videos/explanation-videos";
 import { ReportQuestionModal } from "@/features/exam/components/report-question-modal";
 import { splitNote } from "@/features/exam/lib/notes";
 import { optionsOf } from "@/features/exam/lib/options";
@@ -35,6 +36,8 @@ function swipeBlocked(target: EventTarget | null, card: HTMLElement): boolean {
   if ((window.visualViewport?.scale ?? 1) > 1.01) return true;
   if (!(target instanceof Element) || !card.contains(target)) return true;
   for (let el: Element | null = target; el && el !== card; el = el.parentElement) {
+    // The video player: its seek bar is dragged sideways.
+    if (el.hasAttribute("data-no-swipe")) return true;
     if (el.scrollWidth > el.clientWidth + 1) {
       const ox = getComputedStyle(el).overflowX;
       if (ox === "auto" || ox === "scroll") return true;
@@ -199,6 +202,8 @@ export const ReviewCard = forwardRef<HTMLElement, ReviewCardProps>(function Revi
         remark={note.remark}
         onZoom={setZoom}
       />
+
+      <ExplanationVideos videos={q.videos} questionId={q.id} />
 
       {/* "JAMB UTME 2000 · you spent 34s here", as the mockup draws it. */}
       <div className={s.foot}>

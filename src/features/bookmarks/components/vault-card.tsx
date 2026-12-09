@@ -14,6 +14,7 @@ import type { Bookmark, BookmarkQuestion } from "@/lib/api/types";
 import { cn } from "@/lib/utils/cn";
 
 import s from "../vault.module.css";
+import { ExplanationVideos } from "@/features/videos/explanation-videos";
 
 const LETTERS = ["A", "B", "C", "D", "E"] as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -99,6 +100,7 @@ export function Explanation({ q }: { q: BookmarkQuestion }) {
           <button type="button" className={s.linkBtn} onClick={() => setAll(!all)}>{all ? "Show less" : "Read the whole explanation"}</button>
         </>
       ) : null}
+      <ExplanationVideos videos={q.videos} questionId={q.id} />
     </div>
   );
 }

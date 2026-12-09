@@ -39,6 +39,7 @@ export async function forwardAuthorizedRoute(
     | "admin"
     | "word-of-the-day"
     | "word-book"
+    | "videos"
     | "dashboard",
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
 ) {

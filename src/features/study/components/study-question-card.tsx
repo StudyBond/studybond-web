@@ -12,6 +12,7 @@ import { displayImageUrl } from "@/lib/utils/image-url";
 import { useExamPrefs, useSyncExamPrefs } from "@/features/exam/stores/exam-prefs-store";
 import { textScale } from "@/features/exam/lib/text-size";
 import st from "./study-text.module.css";
+import { ExplanationVideos } from "@/features/videos/explanation-videos";
 
 type StudyQuestionCardProps = {
   question: any;
@@ -198,6 +199,8 @@ export function StudyQuestionCard({ question, questionIndex, totalQuestions, onE
                 </p>
               </div>
             )}
+
+            <ExplanationVideos videos={question.videos} questionId={question.id} className="!mt-5" />
 
             {!isPremiumSession && (
               <div className="mt-4 pt-3.5 border-t border-amber-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-amber-500/[0.06] -mx-5 -mb-5 md:-mx-6 md:-mb-6 p-4 rounded-b-2xl">

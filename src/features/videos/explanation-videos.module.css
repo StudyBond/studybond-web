@@ -1,0 +1,199 @@
+/* "Watch it explained": the video card under the written explanation, and
+   its player. Works on any screen: the house colours are the fallbacks,
+   and a screen's own tokens (exam-tokens .tokens) win where they exist. */
+
+.videos {
+  --v-bg: var(--s1, #0f0f12);
+  --v-hover: var(--s2, #131316);
+  --v-btn: var(--s3, #1c1c21);
+  --v-text: var(--text, #fafafa);
+  --v-t2: var(--t2, #a1a1aa);
+  --v-t3: var(--t3, #848486);
+  --v-line: var(--line2, rgba(255, 255, 255, 0.12));
+  --v-amber: var(--amber, #e09040);
+  margin-top: 18px;
+  font-family: var(--f-ui, inherit);
+  color: var(--v-text);
+}
+
+.heading {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--v-t3);
+}
+
+.videos button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+.videos button:disabled { cursor: default; opacity: 0.45; }
+.videos :focus-visible { outline: 2px solid var(--v-amber); outline-offset: 2px; border-radius: 6px; }
+
+/* The closed card: a still from the video and its title. */
+.videos .slip {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--v-line);
+  border-radius: 12px;
+  background: var(--v-bg);
+}
+.videos .slip + .slip,
+.slip + .shell,
+.shell + .slip,
+.shell + .shell { margin-top: 8px; }
+.videos .slip:hover { background: var(--v-hover); }
+.thumb {
+  position: relative;
+  display: block;
+  width: 112px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.playMark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+}
+.playMark svg { width: 15px; height: 15px; margin-left: 2px; fill: currentColor; }
+.info { display: grid; gap: 3px; min-width: 0; }
+.title { font-size: 14.5px; font-weight: 600; line-height: 1.3; color: var(--v-text); }
+.sub { font-size: 12.5px; color: var(--v-t3); }
+.note { margin: 8px 0 0; font-size: 13px; color: var(--v-t2); }
+
+/* The open player. */
+.shell {
+  overflow: hidden;
+  border: 1px solid var(--v-line);
+  border-radius: 12px;
+  background: var(--v-bg);
+}
+.full { background: #000; }
+.frame { position: relative; background: #000; }
+.wide { width: 100%; aspect-ratio: 16 / 9; }
+/* Upright Shorts: as tall as the screen allows (68% of it, 560px at most),
+   centred. The width sets the size; the height follows from 9:16. */
+.upright {
+  width: min(100%, calc(min(68vh, 560px) * 9 / 16));
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+}
+.mount, .mount :global(iframe), .mount > div {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.wait, .failed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--v-t2);
+  pointer-events: none;
+}
+.failed { pointer-events: auto; background: var(--v-bg); }
+.failed p { margin: 0; }
+.failed a { color: var(--v-amber); text-decoration: underline; text-underline-offset: 3px; }
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  background: var(--v-bg);
+  border-top: 1px solid var(--v-line);
+}
+.videos .ctl {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  color: var(--v-t2);
+}
+.videos .ctl:hover:not(:disabled) { background: var(--v-btn); color: var(--v-text); }
+.ctl svg { width: 18px; height: 18px; }
+.videos .back { position: relative; }
+.back span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -42%);
+  font-size: 7.5px;
+  font-weight: 700;
+}
+.videos .rate { min-width: 46px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.videos .on { color: var(--v-amber); }
+
+.bar {
+  flex: 1;
+  min-width: 60px;
+  height: 40px;
+  margin: 0 6px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.bar:disabled { cursor: default; }
+.bar::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--v-amber) var(--done, 0%), rgba(255, 255, 255, 0.16) var(--done, 0%));
+}
+.bar::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
+.bar::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--v-amber); }
+.bar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--v-text);
+  border: 0;
+}
+.bar::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--v-text); border: 0; }
+.time {
+  flex: none;
+  font-size: 12px;
+  color: var(--v-t3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+
+/* Full screen: the video fills the screen, our buttons stay under it. */
+.full { display: flex; flex-direction: column; border: 0; border-radius: 0; width: 100%; height: 100%; }
+.full .frame { flex: 1; width: 100%; height: auto; max-width: none; aspect-ratio: auto; }
+
+/* Narrow phones: keep every button; the time gives way first. */
+@media (max-width: 380px) {
+  .time { display: none; }
+  .videos .ctl { min-width: 36px; }
+}
