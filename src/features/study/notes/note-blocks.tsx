@@ -358,6 +358,17 @@ export function NoteBlockView({ block, i = 0 }: { block: NoteBlock; i?: number }
       return <Flow block={block} i={i} />;
     case "molecule":
       return <Reveal i={i}><MoleculeView block={block} /></Reveal>;
+    case "examples":
+      return (
+        <Reveal i={i} className={s.egs}>
+          {block.label ? <p className={s.egsLabel}>{block.label}</p> : null}
+          <ul className={s.egsList}>
+            {block.items.map((item, k) => (
+              <li key={k}><NoteText text={item} /></li>
+            ))}
+          </ul>
+        </Reveal>
+      );
     case "split":
       return null;
     default:

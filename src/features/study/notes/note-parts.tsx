@@ -42,7 +42,7 @@ export function YearGrid({ note }: { note: StudyNote }) {
       </div>
       <div className={s.legend}>
         <span><i style={{ background: "#e09040" }} />Asked that year</span>
-        <span><i style={{ border: "1px solid rgba(255,255,255,0.25)" }} />Not asked</span>
+        <span><i style={{ border: "1px solid rgba(255,255,255,0.25)" }} />Not in our paper</span>
       </div>
     </>
   );
@@ -57,6 +57,10 @@ export function AboutPart({ note }: { note: StudyNote }) {
         Asked in <b>{note.askedYears.length} of our {note.papersRead} past papers</b>. Last asked in {Math.max(...note.askedYears)}.
       </p>
       <YearGrid note={note} />
+      <p className={cn(s.muted, s.small)} style={{ marginTop: 12 }}>
+        JAMB sets many different papers each year, and we have only some of them. So a topic may come up more often
+        than this shows: an empty box means it was not in our paper that year, not that JAMB never asked it.
+      </p>
     </>
   );
 }
@@ -179,11 +183,17 @@ export function FactBody({
   );
 }
 
-export function SlipBox({ slip }: { slip: { title: string; text: string } }) {
+export function SlipBox({ slip }: { slip: { title: string; text: string; examples?: string[]; asked?: string } }) {
   return (
     <div className={s.trap}>
       <p className={s.trapT}><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" /><NoteText text={slip.title} /></p>
       <p className={s.small}><NoteText text={slip.text} /></p>
+      {slip.examples ? (
+        <ul className={cn(s.egsList, s.egsSlip)}>
+          {slip.examples.map((item, k) => <li key={k}><NoteText text={item} /></li>)}
+        </ul>
+      ) : null}
+      {slip.asked ? <p className={cn(s.muted, s.tiny)} style={{ marginTop: 8 }}><NoteText text={slip.asked} /></p> : null}
     </div>
   );
 }

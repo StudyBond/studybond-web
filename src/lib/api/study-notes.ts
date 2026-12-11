@@ -54,6 +54,8 @@ export type NoteBlock =
       alt: string;
       caption?: string;
     }
+  /** Made-up examples of a rule, one per line, drawn as a list. */
+  | { type: "examples"; label?: string; items: string[] }
   | { type: "split"; title: string };
 
 export type NoteFact = {
@@ -81,7 +83,8 @@ export type NoteContent = {
   };
   facts: NoteFact[];
   worked: { title: string; intro: string; blocks: NoteBlock[] };
-  slips: Array<{ title: string; text: string }>;
+  /** examples: made-up sentences, drawn as a list under the text. asked: where JAMB set the trap, shown last. */
+  slips: Array<{ title: string; text: string; examples?: string[]; asked?: string }>;
   check: Array<NoteRef & { label: string }>;
 };
 
