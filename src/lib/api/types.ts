@@ -297,6 +297,12 @@ export type ExamSessionData = {
   timeAllowedSeconds: number;
   startedAt: string;
   expiresAt: string;
+  /** The server clock when the reply was sent (backend 2026-12-13). */
+  serverNow?: string;
+  /** Server clock minus this device's clock, worked out when the reply
+      arrived (withClockOffset in lib/api/exams.ts). The timer adds it to
+      Date.now(), so a wrong device clock doesn't change time left. */
+  clockOffsetMs?: number;
   questions: ExamQuestion[];
 };
 

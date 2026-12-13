@@ -117,6 +117,17 @@ function shouldClearSubmitIdempotencyKeyOnError(error: unknown) {
   return status > 0 && status < 500 && status !== 409 && status !== 429;
 }
 
+/**
+ * How far this device's clock is from the server's, measured the moment a
+ * timed paper's reply arrives. Done here, not when the exam screen opens,
+ * because the reply can sit in the query cache (or IndexedDB) for minutes
+ * first. 0 when the server sent no serverNow (an older backend).
+ */
+function withClockOffset(data: ExamSessionData): ExamSessionData {
+  const serverNow = data.serverNow ? Date.parse(data.serverNow) : NaN;
+  return Number.isFinite(serverNow) ? { ...data, clockOffsetMs: serverNow - Date.now() } : data;
+}
+
 // ─── API Functions ───
 
 /** Check user's exam limits and credits. */
@@ -144,7 +155,7 @@ export async function startExam(payload: StartExamPayload) {
       body: JSON.stringify(payload),
     },
   );
-  return response.data;
+  return withClockOffset(response.data);
 }
 
 /** Start a global daily challenge. */
@@ -156,7 +167,7 @@ export async function startDailyChallenge(payload: StartDailyChallengePayload) {
       body: JSON.stringify(payload),
     },
   );
-  return response.data;
+  return withClockOffset(response.data);
 }
 
 /** Get questions for an in-progress exam (resume after page refresh). */
@@ -164,7 +175,7 @@ export async function getExamQuestions(examId: number) {
   const response = await apiClient<SuccessEnvelope<ExamSessionData>>(
     `/api/exams/${examId}/questions`,
   );
-  return response.data;
+  return withClockOffset(response.data);
 }
 
 /** Submit exam answers and receive scored results. */
@@ -247,7 +258,7 @@ export async function retakeExam(examId: number) {
       },
     },
   );
-  return response.data;
+  return withClockOffset(response.data);
 }
 
 /** Start a bookmark exam from the user's saved questions. */
@@ -259,5 +270,5 @@ export async function startBookmarkExam(payload?: { subject?: string }) {
       body: JSON.stringify(payload ?? {}),
     },
   );
-  return response.data;
+  return withClockOffset(response.data);
 }

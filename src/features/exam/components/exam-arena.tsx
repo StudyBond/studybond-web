@@ -245,6 +245,7 @@ export function ExamArena({ examId }: ExamArenaProps) {
       session.timeAllowedSeconds,
       session.startedAt,
       questionSubjects,
+      session.clockOffsetMs ?? 0,
     );
 
     // After session init, attempt to restore any saved answer progress from IDB.
