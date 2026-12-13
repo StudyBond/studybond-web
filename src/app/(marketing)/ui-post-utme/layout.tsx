@@ -1,5 +1,10 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import type { Route } from "next";
+
+import { articlesForExam } from "@/lib/seo/blog-content";
+import { EXAM_HUBS } from "@/lib/seo/exams";
+import { UI_PAST_QUESTION_YEARS, UI_YEARS_COMING_SOON } from "@/lib/seo/public-pages";
 
 const subjects = [
   { slug: "english", label: "English" },
@@ -9,18 +14,7 @@ const subjects = [
   { slug: "biology", label: "Biology" },
 ] as const;
 
-const years = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019] as const;
-
-const guides = [
-  { slug: "how-to-pass-ui-post-utme", label: "How to Pass UI Post-UTME" },
-  { slug: "ui-post-utme-cut-off-mark", label: "Cut-Off Marks" },
-  { slug: "ui-post-utme-exam-format", label: "Exam Format" },
-  { slug: "ui-post-utme-score-calculator", label: "Score Calculator" },
-  { slug: "best-ui-post-utme-practice", label: "Best Practice Sites" },
-  { slug: "ui-post-utme-registration", label: "Registration Guide" },
-  { slug: "ui-mbbs-post-utme", label: "MBBS Guide" },
-  { slug: "ui-engineering-post-utme", label: "Engineering Guide" },
-] as const;
+const years = [...UI_PAST_QUESTION_YEARS].reverse();
 
 /**
  * Shared layout for all /ui-post-utme/* pages.
@@ -96,7 +90,7 @@ export default function UIPostUtmeLayout({
                       href={`/ui-post-utme/past-questions/${y}`}
                       className="block rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-[#e09040] transition-colors"
                     >
-                      {y} Past Questions
+                      {y} Past Questions{UI_YEARS_COMING_SOON.includes(y) ? " (soon)" : ""}
                     </Link>
                   </li>
                 ))}
@@ -109,16 +103,24 @@ export default function UIPostUtmeLayout({
                 Guides & Resources
               </h3>
               <ul className="space-y-1.5">
-                {guides.map((g) => (
+                {articlesForExam("UI").map((g) => (
                   <li key={g.slug}>
                     <Link
-                      href={`/blog/${g.slug}`}
+                      href={`/blog/${g.slug}` as Route}
                       className="block rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-[#e09040] transition-colors"
                     >
-                      {g.label}
+                      {g.title}
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    href={EXAM_HUBS.UI.guides as Route}
+                    className="block rounded-lg px-3 py-2 text-sm text-[#e09040]/70 hover:bg-white/5 hover:text-[#e09040] transition-colors"
+                  >
+                    All UI guides →
+                  </Link>
+                </li>
               </ul>
             </div>
 

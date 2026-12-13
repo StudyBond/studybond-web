@@ -193,6 +193,8 @@ export function quizJsonLd(params: {
   name: string;
   description: string;
   url: string;
+  /** What the questions are about. Defaults to the UI Post-UTME, which this was first written for. */
+  about?: string;
   questions: ReadonlyArray<{
     q?: string; // support both q and question keys
     question?: string;
@@ -209,7 +211,7 @@ export function quizJsonLd(params: {
     url: params.url,
     about: {
       "@type": "Thing",
-      name: "University of Ibadan Post-UTME Past Questions",
+      name: params.about ?? "University of Ibadan Post-UTME Past Questions",
     },
     hasPart: params.questions.map((quest) => {
       const questionText = quest.q || quest.question || "";

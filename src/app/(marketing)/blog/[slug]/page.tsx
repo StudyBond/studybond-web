@@ -7,6 +7,9 @@ import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { articleJsonLd, faqJsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { articleUsesPremiumPrices, getArticle, getAllSlugs, withPremiumPrices } from "@/lib/seo/blog-content";
 import { getPremiumPlans } from "@/lib/premium/get-premium-plans";
+import { articlesForExam } from "@/lib/seo/blog-content";
+import { EXAM_HUBS } from "@/lib/seo/exams";
+import type { Route } from "next";
 
 /* Articles may quote a board's premium price ({{premium:UI}}). Rebuilt when
    an admin saves a price, and at least hourly (see getPremiumPlans). */
@@ -76,6 +79,8 @@ export default async function BlogPage({ params }: BlogPageProps) {
     : stored;
 
   const appUrl = getPublicAppUrl();
+  const hub = EXAM_HUBS[article.exam];
+  const sameExam = articlesForExam(article.exam).filter((other) => other.slug !== article.slug).slice(0, 4);
 
   // Calculate estimated read time
   const totalWords = article.sections.reduce((sum, s) => sum + s.content.split(/\s+/).length, 0);
@@ -98,7 +103,8 @@ export default async function BlogPage({ params }: BlogPageProps) {
       <JsonLdScript
         data={breadcrumbJsonLd([
           { name: "Home", url: appUrl },
-          { name: "Blog", url: `${appUrl}/blog` },
+          { name: "Guides", url: `${appUrl}/blog` },
+          { name: `${hub.name} guides`, url: `${appUrl}${hub.guides}` },
           { name: article.title, url: `${appUrl}/blog/${slug}` },
         ])}
       />
@@ -108,7 +114,9 @@ export default async function BlogPage({ params }: BlogPageProps) {
         <ol className="flex items-center gap-1.5 text-xs text-white/40 flex-wrap">
           <li><Link href="/" className="hover:text-[#e09040] transition-colors">Home</Link></li>
           <li><ArrowRight className="h-3 w-3" /></li>
-          <li><Link href={"/ui-post-utme" as any} className="hover:text-[#e09040] transition-colors">UI Post-UTME</Link></li>
+          <li><Link href={hub.pillar as Route} className="hover:text-[#e09040] transition-colors">{hub.name}</Link></li>
+          <li><ArrowRight className="h-3 w-3" /></li>
+          <li><Link href={hub.guides as Route} className="hover:text-[#e09040] transition-colors">Guides</Link></li>
           <li><ArrowRight className="h-3 w-3" /></li>
           <li className="text-white/60 truncate max-w-48">{article.title}</li>
         </ol>
@@ -228,10 +236,10 @@ export default async function BlogPage({ params }: BlogPageProps) {
             Ready to start practicing?
           </p>
           <p className="text-xs text-white/40 mb-4">
-            Your first full UI Post-UTME exam is free — 100 real questions, 90-minute CBT, instant scoring.
+            {hub.freePaper}
           </p>
           <Link
-            href="/signup"
+            href={`/signup?board=${article.exam}` as Route}
             className="inline-flex items-center gap-2 rounded-lg bg-[#e09040] px-5 py-2.5 text-sm font-semibold text-[#09090b] hover:bg-[#e09040]/90 transition-colors"
           >
             Start practicing free <ArrowRight className="h-4 w-4" />
@@ -258,20 +266,16 @@ export default async function BlogPage({ params }: BlogPageProps) {
 
         {/* Related Links */}
         <section className="mb-10">
-          <h2 className="text-xl font-bold tracking-tight mb-4">Related Resources</h2>
+          <h2 className="text-xl font-bold tracking-tight mb-4">More for {hub.name} candidates</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Link href={"/ui-post-utme" as any} className="group flex items-center gap-2 rounded-lg border border-white/6 bg-white/2 px-4 py-3 text-sm text-white/60 hover:border-[#e09040]/20 hover:text-[#e09040] transition-colors">
-              <ArrowRight className="h-3.5 w-3.5 text-white/20 group-hover:text-[#e09040]" /> UI Post-UTME Past Questions
-            </Link>
-            <Link href={"/ui-post-utme/english" as any} className="group flex items-center gap-2 rounded-lg border border-white/6 bg-white/2 px-4 py-3 text-sm text-white/60 hover:border-[#e09040]/20 hover:text-[#e09040] transition-colors">
-              <ArrowRight className="h-3.5 w-3.5 text-white/20 group-hover:text-[#e09040]" /> English Past Questions
-            </Link>
-            <Link href={"/ui-post-utme/chemistry" as any} className="group flex items-center gap-2 rounded-lg border border-white/6 bg-white/2 px-4 py-3 text-sm text-white/60 hover:border-[#e09040]/20 hover:text-[#e09040] transition-colors">
-              <ArrowRight className="h-3.5 w-3.5 text-white/20 group-hover:text-[#e09040]" /> Chemistry Past Questions
-            </Link>
-            <Link href={"/blog/how-to-pass-ui-post-utme" as any} className="group flex items-center gap-2 rounded-lg border border-white/6 bg-white/2 px-4 py-3 text-sm text-white/60 hover:border-[#e09040]/20 hover:text-[#e09040] transition-colors">
-              <ArrowRight className="h-3.5 w-3.5 text-white/20 group-hover:text-[#e09040]" /> How to Pass UI Post-UTME
-            </Link>
+            {[
+              { href: hub.pillar, label: `${hub.name} past questions and practice` },
+              ...sameExam.map((other) => ({ href: `/blog/${other.slug}`, label: other.title })),
+            ].map((link) => (
+              <Link key={link.href} href={link.href as Route} className="group flex items-center gap-2 rounded-lg border border-white/6 bg-white/2 px-4 py-3 text-sm text-white/60 hover:border-[#e09040]/20 hover:text-[#e09040] transition-colors">
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-white/20 group-hover:text-[#e09040]" /> {link.label}
+              </Link>
+            ))}
           </div>
         </section>
 
@@ -281,10 +285,10 @@ export default async function BlogPage({ params }: BlogPageProps) {
             Practice makes admission.
           </h2>
           <p className="text-sm text-white/40 mb-5">
-            Join thousands of students preparing for UI Post-UTME on StudyBond. Free to start.
+            {hub.freePaper}
           </p>
           <Link
-            href="/signup"
+            href={`/signup?board=${article.exam}` as Route}
             className="inline-flex items-center gap-2 rounded-xl bg-[#e09040] px-6 py-3 text-sm font-semibold text-[#09090b] hover:bg-[#e09040]/90 transition-colors"
           >
             Create free account <ArrowRight className="h-4 w-4" />
@@ -293,8 +297,8 @@ export default async function BlogPage({ params }: BlogPageProps) {
 
         {/* Back link */}
         <div className="mt-8">
-          <Link href={"/ui-post-utme" as any} className="inline-flex items-center gap-2 text-sm text-white/40 hover:text-[#e09040] transition-colors">
-            <ArrowLeft className="h-4 w-4" /> Back to UI Post-UTME
+          <Link href={hub.guides as Route} className="inline-flex items-center gap-2 text-sm text-white/40 hover:text-[#e09040] transition-colors">
+            <ArrowLeft className="h-4 w-4" /> All {hub.name} guides
           </Link>
         </div>
       </article>

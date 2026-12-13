@@ -5,53 +5,56 @@ import { notFound } from "next/navigation";
 import { getPublicAppUrl } from "@/lib/env/server";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo/json-ld";
-import { UI_PAST_QUESTION_YEARS } from "@/lib/seo/public-pages";
+import { UI_NEWEST_LIVE_YEAR, UI_PAST_QUESTION_YEARS, UI_YEARS_COMING_SOON } from "@/lib/seo/public-pages";
 
 /* ── Valid years ── */
 const validYears = UI_PAST_QUESTION_YEARS;
 type ValidYear = (typeof validYears)[number];
 
-const currentYear = 2026;
-
 /* ── Year-specific content ── */
 function getYearContent(year: number) {
-  const isCurrent = year >= currentYear;
+  const comingSoon = UI_YEARS_COMING_SOON.includes(year);
+
   if (year === 2026) {
     return {
-      intro: `The University of Ibadan (UI) Post-UTME 2026/2027 registration form is officially OUT! The admissions portal opens on Monday, 22 June 2026 and closes on Sunday, 19 July 2026. The CBT screening exams will take place from Monday, 27 July 2026 to Wednesday, 29 July, 2026. UI Registrar G. O. Saliu has stated there will be no extension of the registration period. Start preparing immediately by practicing with real UI past questions. StudyBond's exact CBT simulation (100 questions, 90 minutes) is designed to help you score high and secure admission.`,
+      comingSoon,
+      intro: comingSoon
+        ? "The University of Ibadan's 2026 Post-UTME, for the 2026/2027 session, was written as a computer-based test from 27 to 29 July 2026, and the results came out at the end of July. We're adding the 2026 questions to StudyBond soon. Until then, practise with real questions from UI's earlier screening exams, on the same 100-question, 90-minute clock."
+        : "Practise the real questions from the University of Ibadan's 2026 Post-UTME, written as a computer-based test from 27 to 29 July 2026. Sit them on the same 100-question, 90-minute clock, with every answer explained.",
       faq: [
         {
-          question: "Is the UI Post-UTME 2026 registration form out?",
-          answer: "Yes! The University of Ibadan has officially released the Post-UTME form for the 2026/2027 academic session. Registration starts Monday, June 22, 2026, and closes Sunday, July 19, 2026. Register only on admissions.ui.edu.ng before the deadline.",
+          question: "When was the UI Post-UTME 2026?",
+          answer: "The CBT screening ran from Monday 27 to Wednesday 29 July 2026, for admission into the 2026/2027 session. Registration ran from 22 June to 19 July 2026 on admissions.ui.edu.ng, and results came out at the end of July.",
         },
         {
-          question: "When is the UI Post-UTME 2026 exam date?",
-          answer: "The computer-based (CBT) screening exam is scheduled to run from Monday, July 27, 2026, to Wednesday, July 29, 2026. Start practicing now with [StudyBond's timed exams](/signup) to build speed and accuracy.",
+          question: "Are the UI Post-UTME 2026 questions on StudyBond?",
+          answer: comingSoon
+            ? "Not yet. We're adding them soon, and this page will say so when they're in. Until then, you can practise UI's earlier screening exams."
+            : "Yes. The 2026 questions are on StudyBond, in the same timed format as the real screening, with every answer explained. Your first full paper is free.",
         },
         {
-          question: "What is the registration deadline for UI Post-UTME 2026?",
-          answer: "The registration portal closes on Sunday, July 19, 2026. The Registrar has confirmed that there will be no extensions to this registration period.",
+          question: "When is the next UI Post-UTME?",
+          answer: "UI hasn't announced its 2027/2028 screening yet. It comes some months after the UTME, and JAMB has set the 2027 UTME for 15 to 25 March 2027. Watch admissions.ui.edu.ng for the form. As of December 2026.",
         },
       ],
     };
   }
 
   return {
-    intro: isCurrent
-      ? `The University of Ibadan Post-UTME ${year} screening exam is ${year === currentYear ? "expected later this year" : "upcoming"}. Start preparing now with real past questions from previous years on StudyBond. Our CBT simulation mirrors the exact format — 100 questions, 90 minutes, 4 subjects. Students who practice consistently on StudyBond score significantly higher.`
-      : `Practice with real UI Post-UTME ${year} past questions on StudyBond. These are verified questions from the ${year} University of Ibadan screening exam, presented in timed CBT format. Use these to understand the exam pattern, identify frequently tested topics, and benchmark your performance against the actual difficulty level of that year's exam.`,
+    comingSoon,
+    intro: `Practise with real UI Post-UTME ${year} past questions on StudyBond. These are questions from the ${year} University of Ibadan screening exam, in a timed CBT, with every answer explained. Use them to learn the exam pattern, see which topics come up, and measure yourself against the real difficulty of that year's exam.`,
     faq: [
       {
         question: `Where can I find UI Post-UTME ${year} past questions?`,
-        answer: `StudyBond provides real UI Post-UTME ${year} past questions in CBT simulation format. Practice with timed exams, get instant scoring, and track your performance by subject. Your first exam is free.`,
+        answer: `StudyBond has real UI Post-UTME ${year} past questions in a timed CBT, with every answer explained and your score broken down by subject. Your first full paper is free.`,
       },
       {
         question: `How many questions were in the UI Post-UTME ${year}?`,
-        answer: `The UI Post-UTME ${year} consisted of 100 multiple-choice questions across 4 subjects (English, Chemistry, Physics, Biology) to be completed in 90 minutes. StudyBond simulates this exact format.`,
+        answer: `The UI Post-UTME ${year} had 100 multiple-choice questions across 4 subjects, to be answered in 90 minutes. StudyBond uses the same format.`,
       },
       {
         question: `What was the UI Post-UTME ${year} cut-off mark?`,
-        answer: `Cut-off marks vary by course. Competitive courses like Medicine and Law typically require higher aggregate scores. Check our cut-off marks guide for department-specific details.`,
+        answer: `Cut-off marks vary by course. Competitive courses like Medicine and Law need higher aggregate scores. See our cut-off marks guide for each department.`,
       },
     ],
   };
@@ -120,7 +123,6 @@ export default async function YearPage({ params }: YearPageProps) {
   const appUrl = getPublicAppUrl();
   const content = getYearContent(year);
   const adjacentYears = validYears.filter((y) => y !== year);
-  const isCurrent = year >= currentYear;
 
   return (
     <article>
@@ -141,11 +143,11 @@ export default async function YearPage({ params }: YearPageProps) {
         </div>
 
         {/* Banner for old years pointing to current */}
-        {!isCurrent && (
+        {year !== UI_NEWEST_LIVE_YEAR && (
           <div className="mb-4 rounded-lg border border-[#e09040]/15 bg-[#e09040]/5 px-4 py-3 text-sm text-white/60">
-            Looking for the latest? →{" "}
-            <Link href={`/ui-post-utme/past-questions/${currentYear}`} className="font-medium text-[#e09040] hover:underline">
-              UI Post-UTME {currentYear} Past Questions
+            {content.comingSoon ? "The newest year you can practise now →" : "Looking for the latest? →"}{" "}
+            <Link href={`/ui-post-utme/past-questions/${UI_NEWEST_LIVE_YEAR}`} className="font-medium text-[#e09040] hover:underline">
+              UI Post-UTME {UI_NEWEST_LIVE_YEAR} Past Questions
             </Link>
           </div>
         )}
@@ -162,7 +164,7 @@ export default async function YearPage({ params }: YearPageProps) {
             href="/signup"
             className="inline-flex items-center gap-2 rounded-xl bg-[#e09040] px-6 py-3 text-sm font-semibold text-[#09090b] hover:bg-[#e09040]/90 transition-colors"
           >
-            Practice {year} questions free <ArrowRight className="h-4 w-4" />
+            {content.comingSoon ? "Practise UI past questions free" : `Practise ${year} questions free`} <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
             href="/ui-post-utme"
@@ -173,37 +175,22 @@ export default async function YearPage({ params }: YearPageProps) {
         </div>
       </header>
 
-      {/* 2026 Official Schedule Info Box */}
+      {/* How the 2026 screening ran */}
       {year === 2026 && (
         <section className="mb-10 rounded-2xl border border-[#e09040]/30 bg-[#e09040]/5 p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <span className="flex h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />
-            <h2 className="text-lg font-bold text-white/95">Official UI Post-UTME 2026/2027 Timeline & Schedule</h2>
-          </div>
-          <p className="text-sm text-white/50 leading-relaxed mb-4">
-            The University of Ibadan has officially announced the registration schedule and exam dates for the 2026/2027 academic session, signed by Registrar <strong>G. O. Saliu</strong>:
-          </p>
+          <h2 className="text-lg font-bold text-white/95 mb-4">How the UI Post-UTME 2026 ran</h2>
           <div className="space-y-3">
-            <div className="flex justify-between border-b border-white/5 pb-2 text-sm">
-              <span className="text-white/40">Registration Opens</span>
-              <span className="font-semibold text-white/80">Monday, 22 June 2026</span>
-            </div>
-            <div className="flex justify-between border-b border-white/5 pb-2 text-sm">
-              <span className="text-white/40">Registration Closes (Deadline)</span>
-              <span className="font-bold text-[#e09040]">Sunday, 19 July 2026 (No Extension)</span>
-            </div>
-            <div className="flex justify-between border-b border-white/5 pb-2 text-sm">
-              <span className="text-white/40">Post-UTME Exam Date (CBT)</span>
-              <span className="font-semibold text-white/80">Monday, 27 July – Wednesday, 29 July 2026</span>
-            </div>
-            <div className="flex justify-between pb-2 text-sm">
-              <span className="text-white/40">Registration Portal</span>
-              <span className="font-semibold text-white/80">
-                <a href="https://admissions.ui.edu.ng" target="_blank" rel="noopener noreferrer" className="text-[#e09040] hover:underline font-semibold">
-                  admissions.ui.edu.ng
-                </a>
-              </span>
-            </div>
+            {[
+              ["Registration", "22 June to 19 July 2026"],
+              ["CBT screening", "Monday 27 to Wednesday 29 July 2026"],
+              ["Results", "End of July 2026, on the admissions portal"],
+              ["Questions on StudyBond", content.comingSoon ? "Coming soon" : "Live now"],
+            ].map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4 border-b border-white/5 pb-2 text-sm last:border-b-0">
+                <span className="text-white/40">{label}</span>
+                <span className="text-right font-semibold text-white/80">{value}</span>
+              </div>
+            ))}
           </div>
         </section>
       )}
@@ -255,7 +242,8 @@ export default async function YearPage({ params }: YearPageProps) {
         </div>
       </section>
 
-      {/* Preparation Tips for This Year */}
+      {/* Preparation Tips for This Year (once its questions are live) */}
+      {!content.comingSoon && (
       <section className="mb-10">
         <h2 className="text-xl font-bold tracking-tight mb-4">
           How to Prepare with {year} Past Questions
@@ -273,6 +261,7 @@ export default async function YearPage({ params }: YearPageProps) {
           </ol>
         </div>
       </section>
+      )}
 
       {/* Other Years */}
       <section className="mb-10">
@@ -313,7 +302,7 @@ export default async function YearPage({ params }: YearPageProps) {
       {/* CTA */}
       <section className="rounded-2xl border border-[#e09040]/20 bg-gradient-to-br from-[#e09040]/8 to-transparent p-8 text-center">
         <h2 className="text-xl font-bold tracking-tight mb-2">
-          Start practicing UI Post-UTME {year} questions
+          {content.comingSoon ? "Practise for the UI Post-UTME" : `Practise UI Post-UTME ${year} questions`}
         </h2>
         <p className="text-sm text-white/40 mb-5">
           Free first exam. Real past questions. Timed CBT. Instant scoring.

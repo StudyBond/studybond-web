@@ -24,7 +24,7 @@ export function SiteNav() {
         <nav className="nav" aria-label="Main">
           <Logo />
           <div className="nav-links">
-            <Link href="/#exams">JAMB</Link>
+            <Link href={"/jamb" as Route}>JAMB</Link>
             <Link href="/ui-post-utme">UI Post-UTME</Link>
             <Link href="/#duel">Duel</Link>
             <Link href="/#pricing">Pricing</Link>
@@ -60,7 +60,8 @@ export function SiteFooter() {
             <div className="foot-cols">
               <div className="foot-col">
                 <h3>Exams</h3>
-                <Link href="/#exams">JAMB UTME</Link>
+                <Link href={"/jamb" as Route}>JAMB UTME</Link>
+                <Link href={"/jamb#subjects" as Route}>JAMB subjects</Link>
                 <Link href="/ui-post-utme">UI Post-UTME</Link>
                 <Link href="/blog/ui-post-utme-cut-off-mark">UI cut-off marks</Link>
               </div>

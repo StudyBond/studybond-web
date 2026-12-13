@@ -8,9 +8,12 @@
  */
 
 import { describePlan, planForBoard, type BoardPremiumPlan } from "@/lib/premium/plans";
+import type { GuideExam } from "@/lib/seo/exams";
 
 export type BlogArticle = {
   slug: string;
+  /** The exam this guide is for. It is listed and linked only with that exam's pages. */
+  exam: GuideExam;
   title: string;
   metaTitle: string;
   metaDescription: string;
@@ -24,6 +27,7 @@ export type BlogArticle = {
 export const blogArticles: Record<string, BlogArticle> = {
   "how-to-pass-ui-post-utme": {
     slug: "how-to-pass-ui-post-utme",
+    exam: "UI",
     title: "How to Pass UI Post-UTME: Complete Preparation Guide [2026]",
     metaTitle: "How to Pass UI Post-UTME 2026 — Complete Guide",
     metaDescription: "Learn how to pass the University of Ibadan Post-UTME with proven strategies. Study plans, subject tips, CBT practice techniques, and score optimization. Free guide from StudyBond.",
@@ -49,6 +53,7 @@ export const blogArticles: Record<string, BlogArticle> = {
 
   "ui-post-utme-cut-off-mark": {
     slug: "ui-post-utme-cut-off-mark",
+    exam: "UI",
     title: "UI Post-UTME Cut-Off Marks by Department [2025 Updated]",
     metaTitle: "UI Post-UTME Cut-Off Marks 2025 by Department",
     metaDescription: "Complete list of University of Ibadan Post-UTME cut-off marks by department and course. Aggregate score requirements and admission criteria. Updated with real 2025/2026 data.",
@@ -68,6 +73,7 @@ export const blogArticles: Record<string, BlogArticle> = {
 
   "ui-post-utme-exam-format": {
     slug: "ui-post-utme-exam-format",
+    exam: "UI",
     title: "UI Post-UTME Exam Format & Structure — What to Expect",
     metaTitle: "UI Post-UTME Exam Format & Structure 2025",
     metaDescription: "Complete breakdown of the University of Ibadan Post-UTME exam format. Number of questions, time limit, subjects, scoring, CBT interface, and what to expect on exam day.",
@@ -89,6 +95,7 @@ export const blogArticles: Record<string, BlogArticle> = {
 
   "ui-post-utme-score-calculator": {
     slug: "ui-post-utme-score-calculator",
+    exam: "UI",
     title: "UI Post-UTME Score Calculator — Calculate Your Aggregate",
     metaTitle: "UI Post-UTME Score Calculator — Aggregate Score",
     metaDescription: "Calculate your University of Ibadan Post-UTME aggregate score. Enter your JAMB score and Post-UTME score to see your admission chances. Simple formula: (JAMB/8) + (Post-UTME/2).",
@@ -108,6 +115,7 @@ export const blogArticles: Record<string, BlogArticle> = {
 
   "best-ui-post-utme-practice": {
     slug: "best-ui-post-utme-practice",
+    exam: "UI",
     title: "Best Site for UI Post-UTME Practice in 2026",
     metaTitle: "Best Site for UI Post-UTME Practice 2026",
     metaDescription: "Compare the best platforms for University of Ibadan Post-UTME practice. Real past questions, CBT simulation, score analytics. Find the right prep tool.",
@@ -127,6 +135,7 @@ export const blogArticles: Record<string, BlogArticle> = {
 
   "ui-post-utme-registration": {
     slug: "ui-post-utme-registration",
+    exam: "UI",
     title: "UI Post-UTME Registration Guide 2026 — Form, Dates & Process",
     metaTitle: "UI Post-UTME Form 2026 Out — Registration Dates & Deadline",
     metaDescription: "The University of Ibadan (UI) Post-UTME 2026/2027 screening form is officially out! Registration runs June 22 to July 19, 2026. Get official dates, requirements, fee, and step-by-step registration instructions.",
@@ -161,6 +170,7 @@ export const blogArticles: Record<string, BlogArticle> = {
   },
   "ui-mbbs-post-utme": {
     slug: "ui-mbbs-post-utme",
+    exam: "UI",
     title: "UI MBBS Post-UTME Guide — Medicine Admission Preparation",
     metaTitle: "UI MBBS Post-UTME Guide — Medicine Preparation",
     metaDescription: "Complete guide for UI Medicine (MBBS) Post-UTME preparation. Cut-off marks, subject focus, practice strategies, and how to maximize your aggregate score for medical school admission.",
@@ -180,6 +190,7 @@ export const blogArticles: Record<string, BlogArticle> = {
 
   "ui-engineering-post-utme": {
     slug: "ui-engineering-post-utme",
+    exam: "UI",
     title: "UI Engineering Post-UTME Guide — Preparation & Cut-Off Marks",
     metaTitle: "UI Engineering Post-UTME Guide 2025",
     metaDescription: "Complete guide for University of Ibadan Engineering Post-UTME. Cut-off marks by department, subject focus areas, practice strategies, and aggregate score targets.",
@@ -218,6 +229,13 @@ export function withPremiumPrices(article: BlogArticle, plans: BoardPremiumPlan[
     sections: article.sections.map((section) => ({ ...section, content: fill(section.content) })),
     faq: article.faq.map((item) => ({ ...item, answer: fill(item.answer) })),
   };
+}
+
+/** One exam's guides, newest change first. */
+export function articlesForExam(exam: GuideExam): BlogArticle[] {
+  return Object.values(blogArticles)
+    .filter((article) => article.exam === exam)
+    .sort((a, b) => b.dateModified.localeCompare(a.dateModified));
 }
 
 export function getAllSlugs(): string[] {

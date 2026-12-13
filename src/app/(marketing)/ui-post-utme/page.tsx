@@ -6,6 +6,9 @@ import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { courseJsonLd, faqJsonLd, breadcrumbJsonLd, quizJsonLd, aggregateRatingJsonLd } from "@/lib/seo/json-ld";
 import { getPremiumPlans } from "@/lib/premium/get-premium-plans";
 import { describePlan, planForBoard, type PremiumPlan } from "@/lib/premium/plans";
+import { articlesForExam } from "@/lib/seo/blog-content";
+import { UI_PAST_QUESTION_YEARS, UI_YEARS_COMING_SOON } from "@/lib/seo/public-pages";
+import type { Route } from "next";
 
 /* The FAQ quotes UI's admin-set premium price. Rebuilt when an admin saves
    a price, and at least hourly (see getPremiumPlans). */
@@ -106,9 +109,9 @@ const buildPillarFaq = (uiPremium: PremiumPlan) => [
       "To pass the UI Post-UTME: (1) Practice with real past questions regularly — StudyBond provides verified CBT practice. (2) Focus on your weak subjects using analytics. (3) Time yourself — the real exam is 90 minutes. (4) Build consistency with daily practice streaks. (5) Read our complete [UI Post-UTME preparation guide](/blog/how-to-pass-ui-post-utme) for step-by-step tips. Students who practice on StudyBond consistently score significantly higher.",
   },
   {
-    question: "When is the UI Post-UTME 2026/2027?",
+    question: "When is the next UI Post-UTME?",
     answer:
-      "The University of Ibadan has officially released the Post-UTME screening form for the 2026/2027 academic session. Registration opens on Monday, June 22, 2026, and closes on Sunday, July 19, 2026. The CBT screening examination will take place from Monday, July 27, 2026, to Wednesday, July 29, 2026. Candidates are advised to register early as there will be no extension. Read our comprehensive [UI Post-UTME 2026 registration guide](/blog/ui-post-utme-registration) for details.",
+      "The 2026 screening (for the 2026/2027 session) was held as a CBT from 27 to 29 July 2026, and results came out at the end of July. UI hasn't announced its 2027/2028 screening yet. It comes some months after the UTME, and JAMB has set the 2027 UTME for 15 to 25 March 2027. Watch admissions.ui.edu.ng for the form. As of December 2026.",
   },
   {
     question: "How is the UI Post-UTME aggregate score calculated?",
@@ -249,34 +252,32 @@ export default async function UIPostUtmePage() {
         ))}
       </div>
 
-      {/* ── UI Post-UTME 2026 Official Registration Dates & CBT Schedule ── */}
+      {/* ── Where the UI screening stands (dated: update each cycle) ── */}
       <section className="mb-12 rounded-2xl border border-[#e09040]/30 bg-[#e09040]/5 p-6 md:p-8">
-        <div className="flex items-center gap-2 mb-4">
-          <span className="flex h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />
-          <h2 className="text-xl md:text-2xl font-bold tracking-tight text-white/95">
-            UI Post-UTME 2026 Registration Dates & CBT Exam Schedule
-          </h2>
-        </div>
-        <p className="text-sm md:text-base text-white/60 leading-relaxed mb-6">
-          The University of Ibadan has officially released the registration timeline and CBT screening dates for the <strong className="text-white/80">UI Post-UTME 2026/2027 admission exercise</strong>. Registrar <strong className="text-white/80">G. O. Saliu</strong> has explicitly stated there will be no extension of the registration period. Candidates are urged to register within the stipulated dates via the official portal <strong className="text-white/80">admissions.ui.edu.ng</strong>.
-        </p>
+        <h2 className="text-xl md:text-2xl font-bold tracking-tight text-white/95 mb-4">
+          UI Post-UTME: the 2026 screening and what comes next
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="rounded-xl border border-white/5 bg-white/2 p-4">
-            <span className="text-xs text-white/40 block mb-1">Registration Portal Opens</span>
-            <span className="text-sm md:text-base font-semibold text-white/80">Monday, 22 June 2026</span>
-          </div>
-          <div className="rounded-xl border border-[#e09040]/20 bg-[#e09040]/5 p-4">
-            <span className="text-xs text-white/40 block mb-1">Registration Closes (Deadline)</span>
-            <span className="text-sm md:text-base font-bold text-[#e09040]">Sunday, 19 July 2026</span>
+            <span className="text-xs text-white/40 block mb-1">2026 screening (2026/2027 session)</span>
+            <span className="text-sm md:text-base font-semibold text-white/80">Held 27 to 29 July 2026</span>
           </div>
           <div className="rounded-xl border border-white/5 bg-white/2 p-4">
-            <span className="text-xs text-white/40 block mb-1">Post-UTME CBT Exam Date</span>
-            <span className="text-sm md:text-base font-semibold text-white/80">Monday, 27 July – Wednesday, 29 July 2026</span>
+            <span className="text-xs text-white/40 block mb-1">2026 questions on StudyBond</span>
+            <span className="text-sm md:text-base font-semibold text-white/80">
+              {UI_YEARS_COMING_SOON.includes(2026) ? "Coming soon" : "Live now"}
+            </span>
+          </div>
+          <div className="rounded-xl border border-[#e09040]/20 bg-[#e09040]/5 p-4">
+            <span className="text-xs text-white/40 block mb-1">Next screening (2027/2028)</span>
+            <span className="text-sm md:text-base font-bold text-[#e09040]">Not announced yet</span>
           </div>
         </div>
-        <div className="mt-6 text-xs text-white/45">
-          * Admission aggregate is computed as (JAMB Score / 8) + (Post-UTME Score / 2). Prepare with real exam materials to meet your department&apos;s cut-off. Take a timed <Link href="/signup" className="text-[#e09040] hover:underline font-semibold">UI Post-UTME Mock CBT practice exam</Link> today.
-        </div>
+        <p className="mt-6 text-xs text-white/45 leading-relaxed">
+          UI&apos;s screening comes some months after the UTME, and JAMB has set the 2027 UTME for 15 to 25 March 2027. Watch
+          admissions.ui.edu.ng for the form. As of December 2026. Your aggregate is (JAMB score ÷ 8) + (Post-UTME score ÷ 2):
+          practise now with a timed <Link href="/signup?board=UI" className="text-[#e09040] hover:underline font-semibold">UI Post-UTME paper</Link>.
+        </p>
       </section>
 
       {/* ── What is the UI Post-UTME? ── */}
@@ -430,13 +431,13 @@ export default async function UIPostUtmePage() {
           exam pattern and difficulty level used by the University of Ibadan.
         </p>
         <div className="flex flex-wrap gap-3">
-          {[2025, 2024, 2023, 2022, 2021, 2020, 2019].map((year) => (
+          {[...UI_PAST_QUESTION_YEARS].reverse().map((year) => (
             <Link
               key={year}
               href={`/ui-post-utme/past-questions/${year}`}
               className="rounded-lg border border-white/8 bg-white/3 px-4 py-2.5 text-sm font-medium text-white/60 hover:border-[#e09040]/20 hover:text-[#e09040] transition-colors"
             >
-              {year} Past Questions
+              {year} Past Questions{UI_YEARS_COMING_SOON.includes(year) ? " (coming soon)" : ""}
             </Link>
           ))}
         </div>
@@ -471,19 +472,10 @@ export default async function UIPostUtmePage() {
           UI Post-UTME Guides & Resources
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {[
-            { href: "/blog/how-to-pass-ui-post-utme", label: "How to Pass UI Post-UTME — Complete Guide" },
-            { href: "/blog/ui-post-utme-cut-off-mark", label: "UI Post-UTME Cut-Off Marks by Department" },
-            { href: "/blog/ui-post-utme-exam-format", label: "UI Post-UTME Exam Format & Structure" },
-            { href: "/blog/ui-post-utme-score-calculator", label: "UI Post-UTME Score Calculator" },
-            { href: "/blog/ui-post-utme-registration", label: "UI Post-UTME Registration Guide" },
-            { href: "/blog/ui-mbbs-post-utme", label: "UI MBBS (Medicine) Post-UTME Guide" },
-            { href: "/blog/ui-engineering-post-utme", label: "UI Engineering Post-UTME Guide" },
-            { href: "/blog/best-ui-post-utme-practice", label: "Best Sites for UI Post-UTME Practice" },
-          ].map((link) => (
+          {articlesForExam("UI").map((article) => ({ href: `/blog/${article.slug}`, label: article.title })).map((link) => (
             <Link
               key={link.href}
-              href={link.href as any}
+              href={link.href as Route}
               className="group flex items-center gap-2 rounded-lg border border-white/6 bg-white/2 px-4 py-3 text-sm text-white/60 hover:border-[#e09040]/20 hover:text-[#e09040] transition-colors"
             >
               <ArrowRight className="h-3.5 w-3.5 text-white/20 group-hover:text-[#e09040] transition-colors" />

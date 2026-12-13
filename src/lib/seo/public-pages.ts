@@ -6,6 +6,16 @@ export const UI_SUBJECT_PAGES = ["english", "mathematics", "chemistry", "physics
 
 export const UI_PAST_QUESTION_YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026] as const;
 
+/** UI years whose page exists but whose questions are not on StudyBond yet.
+ *  Take a year out of this list once its questions are uploaded and
+ *  published: its page then invites students to practise that year. */
+export const UI_YEARS_COMING_SOON: readonly number[] = [2026];
+
+/** The newest UI year students can actually practise. */
+export const UI_NEWEST_LIVE_YEAR = Math.max(
+  ...UI_PAST_QUESTION_YEARS.filter((year) => !UI_YEARS_COMING_SOON.includes(year)),
+);
+
 /** Paths search engines and AI crawlers should keep out of. */
 export const PRIVATE_PATHS = [
   "/dashboard",

@@ -9,7 +9,9 @@
 
 import { LANDING_FAQ, faqPlainText } from "@/features/landing/faq";
 import { describePlan, planForBoard, type BoardPremiumPlan } from "@/lib/premium/plans";
-import { blogArticles } from "@/lib/seo/blog-content";
+import { articlesForExam } from "@/lib/seo/blog-content";
+import { EXAM_HUBS, GUIDE_EXAM_ORDER } from "@/lib/seo/exams";
+import { JAMB_CALENDAR, JAMB_SUBJECTS } from "@/lib/seo/jamb-content";
 import { UI_PAST_QUESTION_YEARS, UI_SUBJECT_PAGES } from "@/lib/seo/public-pages";
 
 export type RecentWord = {
@@ -45,7 +47,7 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
     "### JAMB UTME",
     "- The real format: 4 papers, 180 questions, 2 hours, one clock for all four papers, marked out of 400.",
     "- Use of English plus any three of Physics, Chemistry, Biology, Mathematics, Government, Christian Religious Studies and Economics. More subjects are being added.",
-    "- Questions come from real past UTME papers, many going back to the late 1970s. We check every answer ourselves and explain each one step by step.",
+    "- Every question comes from a real past UTME paper. We check every answer ourselves and explain each one step by step.",
     `- JAMB premium: ${jamb}.`,
     "",
     "### UI Post-UTME (University of Ibadan)",
@@ -74,9 +76,19 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
     "## Main pages",
     `- [Home](${url("/")}): what StudyBond is, both exams, duels, the league, pricing and FAQ`,
     `- [Word of the Day](${url("/word-of-the-day")}): today's word, idiom and phrasal verb from real JAMB English papers`,
+    `- [JAMB UTME](${url("/jamb")}): how the UTME works, the ${JAMB_CALENDAR.cycle} dates, cut-off marks, subject combinations, and a real past question from every subject`,
     `- [UI Post-UTME](${url("/ui-post-utme")}): the University of Ibadan screening exam and how to practise for it`,
-    `- [Guides](${url("/blog")}): articles on the UI Post-UTME`,
+    `- [Guides](${url("/blog")}): articles, grouped by exam`,
     `- [Sign up free](${url("/signup")})`,
+    "",
+    "## JAMB UTME by subject",
+    ...JAMB_SUBJECTS.map(
+      (subject) => `- [JAMB ${subject.fullName}](${url(`/jamb/${subject.slug}`)}): ${subject.questions} questions. ${subject.short}`,
+    ),
+    "",
+    `## ${JAMB_CALENDAR.cycle} dates (as of ${JAMB_CALENDAR.asOf})`,
+    ...JAMB_CALENDAR.dates.map((row) => `- ${row.label}: ${row.value}`),
+    `- ${JAMB_CALENDAR.datesNote}`,
     "",
     "## UI Post-UTME by subject",
     ...UI_SUBJECT_PAGES.map((subject) => `- [UI Post-UTME ${titleCase(subject)}](${url(`/ui-post-utme/${subject}`)})`),
@@ -86,9 +98,16 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
       .reverse()
       .map((year) => `- [UI Post-UTME ${year}](${url(`/ui-post-utme/past-questions/${year}`)})`),
     "",
-    "## Guides",
-    ...Object.values(blogArticles).map((article) => `- [${article.title}](${url(`/blog/${article.slug}`)})`),
-    "",
+    ...GUIDE_EXAM_ORDER.flatMap((exam) => {
+      const guides = articlesForExam(exam);
+      return guides.length > 0
+        ? [
+            `## ${EXAM_HUBS[exam].name} guides`,
+            ...guides.map((article) => `- [${article.title}](${url(`/blog/${article.slug}`)})`),
+            "",
+          ]
+        : [];
+    }),
   ];
 
   if (recentWords.length > 0) {
