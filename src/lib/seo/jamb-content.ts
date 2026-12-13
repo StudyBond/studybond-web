@@ -62,6 +62,8 @@ export type JambSample = {
 
 export type JambSubject = {
   slug: string;
+  /** The subject's colour in the app (tabs, dots). */
+  color: string;
   /** "Physics" */
   name: string;
   /** "Use of English" */
@@ -91,6 +93,7 @@ export const JAMB_BROCHURE_NOTE = BROCHURE_NOTE;
 export const JAMB_SUBJECTS: JambSubject[] = [
   {
     slug: "english",
+    color: "#fb7185",
     name: "English",
     fullName: "Use of English",
     questions: 60,
@@ -164,6 +167,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "mathematics",
+    color: "#60a5fa",
     name: "Mathematics",
     fullName: "Mathematics",
     questions: 40,
@@ -218,6 +222,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "physics",
+    color: "#a78bfa",
     name: "Physics",
     fullName: "Physics",
     questions: 40,
@@ -276,6 +281,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "chemistry",
+    color: "#2dd4bf",
     name: "Chemistry",
     fullName: "Chemistry",
     questions: 40,
@@ -327,6 +333,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "biology",
+    color: "#4ade80",
     name: "Biology",
     fullName: "Biology",
     questions: 40,
@@ -377,6 +384,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "government",
+    color: "#fbbf24",
     name: "Government",
     fullName: "Government",
     questions: 40,
@@ -425,6 +433,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "economics",
+    color: "#22d3ee",
     name: "Economics",
     fullName: "Economics",
     questions: 40,
@@ -474,6 +483,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "crs",
+    color: "#c084fc",
     name: "CRS",
     fullName: "Christian Religious Studies",
     questions: 40,

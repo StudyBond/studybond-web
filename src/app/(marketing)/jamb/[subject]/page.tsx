@@ -2,17 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Route } from "next";
 import { notFound } from "next/navigation";
-import { BookOpen, CheckCircle2 } from "lucide-react";
 
 import { JsonLdScript } from "@/components/seo/json-ld-script";
-import {
-  ClosingCta,
-  FaqList,
-  PrimaryLink,
-  SampleQuestion,
-  SecondaryLink,
-  SectionTitle,
-} from "@/features/exam-pages/parts";
+import { Close, Crumbs, Faq, SectionHead, Tick } from "@/features/exam-pages/parts";
+import { SampleScreen } from "@/features/exam-pages/sample-screen";
 import { getPublicAppUrl } from "@/lib/env/server";
 import { JAMB_BROCHURE_NOTE, JAMB_SUBJECTS, jambSubject, quizQuestion } from "@/lib/seo/jamb-content";
 import { breadcrumbJsonLd, courseJsonLd, faqJsonLd, quizJsonLd } from "@/lib/seo/json-ld";
@@ -64,15 +57,8 @@ export default async function JambSubjectPage({ params }: SubjectPageProps) {
   const url = `${appUrl}/jamb/${subject.slug}`;
   const others = JAMB_SUBJECTS.filter((other) => other.slug !== subject.slug);
 
-  const facts = [
-    { value: String(subject.questions), label: "Questions" },
-    { value: "100", label: "Marks" },
-    { value: "2 hrs", label: "Shared clock, 4 subjects" },
-    { value: subject.compulsory ? "Yes" : "By course", label: "Compulsory" },
-  ];
-
   return (
-    <article>
+    <>
       <JsonLdScript
         data={courseJsonLd({
           appUrl,
@@ -100,143 +86,186 @@ export default async function JambSubjectPage({ params }: SubjectPageProps) {
         })}
       />
 
-      {/* ── Hero ── */}
-      <header className="mb-10">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#e09040]/20 bg-[#e09040]/5 px-3 py-1 text-xs font-medium text-[#e09040]">
-          <BookOpen className="h-3.5 w-3.5" /> JAMB UTME · {subject.fullName}
-        </div>
-        <h1 className="mb-4 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
-          JAMB {subject.fullName} Past Questions
-        </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-white/50 md:text-base">{subject.intro}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <PrimaryLink href="/signup?board=JAMB">Practise JAMB {subject.name} free</PrimaryLink>
-          <SecondaryLink href="/jamb">← All JAMB subjects</SecondaryLink>
-        </div>
-      </header>
-
-      <div className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {facts.map((fact) => (
-          <div key={fact.label} className="rounded-xl border border-white/6 bg-white/2 p-4 text-center">
-            <span className="block font-mono text-xl font-bold text-[#e09040]">{fact.value}</span>
-            <span className="text-xs text-white/30">{fact.label}</span>
+      {/* ── Hero: the words, and this subject's paper ── */}
+      <div className="wrap">
+        <Crumbs trail={[{ href: "/", label: "Home" }, { href: "/jamb", label: "JAMB UTME" }, { label: subject.fullName }]} />
+        <header className="xp-hero">
+          <div>
+            <h1>
+              JAMB {subject.fullName} <em>past questions</em>
+            </h1>
+            <p className="xp-lede">{subject.intro}</p>
+            <div className="xp-cta">
+              <Link className="btn btn-p" href={"/signup?board=JAMB" as Route}>
+                Practise JAMB {subject.name} free
+              </Link>
+              <a className="btn btn-s" href="#try">
+                Try a real question
+              </a>
+            </div>
           </div>
-        ))}
+
+          <article className="slip">
+            <div className="slip-band">
+              <b>JAMB UTME paper</b>
+              <span className="seal" style={{ color: subject.color }}>
+                <span className="dot" style={{ background: subject.color }} />
+                {subject.name}
+              </span>
+            </div>
+            <div className="slip-main">
+              <h3>
+                {subject.fullName}
+                <small>{subject.compulsory ? "Every candidate writes it" : "Written by candidates whose course needs it"}</small>
+              </h3>
+              <div className="fields">
+                <div className="field">
+                  <span>Questions</span>
+                  <b>{subject.questions}</b>
+                </div>
+                <div className="field">
+                  <span>Marked out of</span>
+                  <b>100</b>
+                </div>
+                <div className="field">
+                  <span>Clock</span>
+                  <b>2 hours</b>
+                </div>
+                <div className="field">
+                  <span>Shared with</span>
+                  <b>3 papers</b>
+                </div>
+              </div>
+              <p className="subj">
+                The 2 hours cover all four of your UTME subjects, so plan your own time for {subject.name}.
+              </p>
+            </div>
+          </article>
+        </header>
       </div>
 
       {/* ── Syllabus ── */}
-      <section className="mb-10">
-        <SectionTitle lead="Grouped the way JAMB's own syllabus groups it.">
-          What the JAMB {subject.fullName} syllabus covers
-        </SectionTitle>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {subject.syllabus.map((part) => (
-            <div key={part.heading} className="rounded-xl border border-white/6 bg-white/2 p-5">
-              <h3 className="mb-3 text-sm font-semibold text-white/80">{part.heading}</h3>
-              <ul className="space-y-1.5">
-                {part.topics.map((topic) => (
-                  <li key={topic} className="flex items-start gap-2 text-sm text-white/55">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#e09040]/60" />
-                    {topic}
-                  </li>
+      <section className="sec">
+        <div className="wrap">
+          <SectionHead title={`What the JAMB ${subject.fullName} syllabus covers`}>
+            Grouped the way JAMB&apos;s own syllabus groups it.
+          </SectionHead>
+          <div className="xp-parts">
+            {subject.syllabus.map((part) => (
+              <div key={part.heading} className="xp-part">
+                <h3>{part.heading}</h3>
+                <ul className="ticks">
+                  {part.topics.map((topic) => (
+                    <li key={topic}>
+                      <Tick />
+                      <span>{topic}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* English: how the 60 questions are shared out */}
+          {subject.breakdown ? (
+            <div className="xp-notice" style={{ marginTop: 32, maxWidth: 620 }}>
+              <h3>
+                How the {subject.questions} questions are shared out<small>The current pattern</small>
+              </h3>
+              <div className="lines">
+                {subject.breakdown.map((row) => (
+                  <p key={row.part} className="ln">
+                    {row.part}
+                    <b>{row.questions}</b>
+                  </p>
                 ))}
-              </ul>
+              </div>
+              <div className="total">
+                <span>Total</span>
+                <b style={{ fontSize: 24 }}>{subject.questions}</b>
+              </div>
+              <p className="xp-note">Older papers were shared out a little differently.</p>
             </div>
-          ))}
+          ) : null}
         </div>
       </section>
 
-      {/* ── English: how the 60 questions are shared ── */}
-      {subject.breakdown ? (
-        <section className="mb-10">
-          <SectionTitle lead="The current pattern. Older papers were shared out a little differently.">
-            How the {subject.questions} questions are shared out
-          </SectionTitle>
-          <div className="overflow-hidden rounded-xl border border-white/6">
-            <table className="w-full text-left text-sm">
-              <tbody className="divide-y divide-white/6 text-white/60">
-                {subject.breakdown.map((row) => (
-                  <tr key={row.part}>
-                    <td className="px-4 py-3">{row.part}</td>
-                    <td className="px-4 py-3 text-right font-mono text-white/75">{row.questions}</td>
-                  </tr>
-                ))}
-                <tr className="bg-white/2 font-semibold text-white/80">
-                  <td className="px-4 py-3">Total</td>
-                  <td className="px-4 py-3 text-right font-mono">{subject.questions}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ) : null}
-
       {/* ── A real question ── */}
-      <section className="mb-10">
-        <SectionTitle lead="Try it, then open the answer to see how StudyBond explains it.">
-          A real JAMB {subject.fullName} question
-        </SectionTitle>
-        <SampleQuestion {...subject.sample} />
+      <section className="sec" id="try">
+        <div className="wrap">
+          <SectionHead title={`A real JAMB ${subject.fullName} question`}>
+            Pick an answer and submit it to see how StudyBond explains it.
+          </SectionHead>
+          <div style={{ maxWidth: 820 }}>
+            <SampleScreen items={[{ key: subject.slug, label: subject.name, color: subject.color, sample: subject.sample }]} />
+          </div>
+        </div>
       </section>
 
       {/* ── Tips ── */}
-      <section className="mb-10">
-        <SectionTitle>How to prepare for JAMB {subject.fullName}</SectionTitle>
-        <ol className="space-y-3">
-          {subject.tips.map((tip, i) => (
-            <li key={tip} className="flex gap-3 rounded-xl border border-white/6 bg-white/2 p-4 text-sm leading-relaxed text-white/55">
-              <span className="font-mono text-xs text-[#e09040]/60">{i + 1}.</span>
-              {tip}
-            </li>
-          ))}
-          <li className="flex gap-3 rounded-xl border border-white/6 bg-white/2 p-4 text-sm leading-relaxed text-white/55">
-            <span className="font-mono text-xs text-[#e09040]/60">{subject.tips.length + 1}.</span>
-            Practise with real past questions, and read the explanation of every one you get wrong. On StudyBond you can
-            sit {subject.fullName} on its own clock, or inside a full four-subject paper like the real UTME.
-          </li>
-        </ol>
-      </section>
-
-      {/* ── Who writes it ── */}
-      <section className="mb-10">
-        <SectionTitle lead={JAMB_BROCHURE_NOTE}>Who writes JAMB {subject.fullName}?</SectionTitle>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {subject.courses.map((course) => (
-            <li key={course} className="rounded-lg border border-white/6 bg-white/2 px-4 py-3 text-sm text-white/60">
-              {course}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* ── FAQ ── */}
-      <section className="mb-10">
-        <SectionTitle>JAMB {subject.fullName}: questions students ask</SectionTitle>
-        <FaqList items={subject.faq} />
-      </section>
-
-      {/* ── Other subjects ── */}
-      <section className="mb-10">
-        <SectionTitle>Other JAMB subjects</SectionTitle>
-        <div className="flex flex-wrap gap-2">
-          {others.map((other) => (
-            <Link
-              key={other.slug}
-              href={`/jamb/${other.slug}` as Route}
-              className="rounded-lg border border-white/8 bg-white/3 px-4 py-2 text-sm font-medium text-white/60 transition-colors hover:border-[#e09040]/20 hover:text-[#e09040]"
-            >
-              {other.fullName}
-            </Link>
-          ))}
+      <section className="sec">
+        <div className="wrap">
+          <SectionHead title={`How to prepare for JAMB ${subject.fullName}`} />
+          <ol className="xp-road">
+            {[
+              ...subject.tips,
+              `Practise with real past questions, and read the explanation of every one you get wrong. On StudyBond you can sit ${subject.fullName} on its own clock, or inside a full four-subject paper like the real UTME.`,
+            ].map((tip, i) => (
+              <li key={tip} className="step-t">
+                <i>{i + 1}</i>
+                <p style={{ gridColumn: 2, fontSize: 15.5, color: "var(--ink2)" }}>{tip}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <ClosingCta
-        title={`Practise JAMB ${subject.fullName} with real past questions`}
+      {/* ── Who writes it ── */}
+      <section className="sec">
+        <div className="wrap">
+          <SectionHead title={`Who writes JAMB ${subject.fullName}?`}>{JAMB_BROCHURE_NOTE}</SectionHead>
+          <ul className="ticks xp-ticks2">
+            {subject.courses.map((course) => (
+              <li key={course}>
+                <Tick />
+                <span>{course}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section className="sec">
+        <div className="wrap">
+          <SectionHead title={`JAMB ${subject.fullName}: questions students ask`} />
+          <Faq items={subject.faq} />
+        </div>
+      </section>
+
+      {/* ── Other subjects ── */}
+      <section className="sec">
+        <div className="wrap">
+          <SectionHead title="Other JAMB subjects" />
+          <nav className="xp-chips" aria-label="Other JAMB subjects">
+            {others.map((other) => (
+              <Link key={other.slug} href={`/jamb/${other.slug}` as Route}>
+                <span className="dot" style={{ background: other.color }} />
+                {other.fullName}
+              </Link>
+            ))}
+            <Link href="/jamb">All about the JAMB UTME</Link>
+          </nav>
+        </div>
+      </section>
+
+      <Close
+        title={`Practise JAMB ${subject.name}`}
+        accent="with real past questions."
         text="Your first full JAMB paper is free, with up to 3 tries. Every answer explained."
         href="/signup?board=JAMB"
         cta="Start free"
       />
-    </article>
+    </>
   );
 }
