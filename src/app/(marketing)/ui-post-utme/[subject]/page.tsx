@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, CheckCircle2, Clock, Target } from "lucide-react"
 import { notFound } from "next/navigation";
 import { getPublicAppUrl } from "@/lib/env/server";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
-import { courseJsonLd, faqJsonLd, breadcrumbJsonLd, quizJsonLd, aggregateRatingJsonLd } from "@/lib/seo/json-ld";
+import { courseJsonLd, faqJsonLd, breadcrumbJsonLd, quizJsonLd } from "@/lib/seo/json-ld";
 
 const parseMarkdown = (s: string) => {
   let html = s;
@@ -363,13 +363,6 @@ export default async function SubjectPage({ params }: SubjectPageProps) {
           description: `Real sample past questions from University of Ibadan screening tests in ${data.fullName}.`,
           url: `${appUrl}/ui-post-utme/${subject}`,
           questions: data.sampleQuestions,
-        })}
-      />
-      <JsonLdScript
-        data={aggregateRatingJsonLd({
-          appUrl,
-          ratingValue: subject === "english" || subject === "biology" ? 4.9 : 4.8,
-          ratingCount: subject === "english" ? 482 : subject === "biology" ? 412 : subject === "mathematics" ? 395 : subject === "physics" ? 382 : 374,
         })}
       />
 

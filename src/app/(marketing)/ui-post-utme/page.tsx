@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Clock, Trophy, Swords, BarChart3, Flame, CheckCircle2, Users } from "lucide-react";
 import { getPublicAppUrl } from "@/lib/env/server";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
-import { courseJsonLd, faqJsonLd, breadcrumbJsonLd, quizJsonLd, aggregateRatingJsonLd } from "@/lib/seo/json-ld";
+import { courseJsonLd, faqJsonLd, breadcrumbJsonLd, quizJsonLd } from "@/lib/seo/json-ld";
 import { getPremiumPlans } from "@/lib/premium/get-premium-plans";
 import { describePlan, planForBoard, type PremiumPlan } from "@/lib/premium/plans";
 import { articlesForExam } from "@/lib/seo/blog-content";
@@ -189,13 +189,6 @@ export default async function UIPostUtmePage() {
           description: "Sample real past questions from University of Ibadan screening tests in English, Mathematics, Chemistry, Physics, and Biology.",
           url: `${appUrl}/ui-post-utme`,
           questions: sampleQuestions,
-        })}
-      />
-      <JsonLdScript
-        data={aggregateRatingJsonLd({
-          appUrl,
-          ratingValue: 4.9,
-          ratingCount: 482,
         })}
       />
 

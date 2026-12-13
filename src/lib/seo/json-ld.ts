@@ -164,29 +164,6 @@ export function articleJsonLd(params: {
   };
 }
 
-// ─── AggregateRating ─────────────────────────────────────────────────
-
-export function aggregateRatingJsonLd(params: {
-  appUrl: string;
-  ratingValue: number;
-  ratingCount: number;
-  bestRating?: number;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    name: "StudyBond",
-    url: params.appUrl,
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: params.ratingValue,
-      ratingCount: params.ratingCount,
-      bestRating: params.bestRating ?? 5,
-      worstRating: 1,
-    },
-  };
-}
-
 // ─── Quiz / Practice Problems ────────────────────────────────────────
 
 export function quizJsonLd(params: {
