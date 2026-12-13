@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
 
 import { fetchWordSitemap } from "@/features/words/server";
+import { UI_PAST_QUESTION_YEARS, UI_SUBJECT_PAGES } from "@/lib/seo/public-pages";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://studybond.app";
 
-const subjects = ["english", "mathematics", "chemistry", "physics", "biology"] as const;
-const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026] as const;
 
 const blogSlugs = [
   "how-to-pass-ui-post-utme",
@@ -46,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Subject cluster pages
-  const subjectPages: MetadataRoute.Sitemap = subjects.map((subject) => ({
+  const subjectPages: MetadataRoute.Sitemap = UI_SUBJECT_PAGES.map((subject) => ({
     url: `${appUrl}/ui-post-utme/${subject}`,
     lastModified: now,
     changeFrequency: "weekly" as const,
@@ -54,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // Year-specific past question pages
-  const yearPages: MetadataRoute.Sitemap = years.map((year) => ({
+  const yearPages: MetadataRoute.Sitemap = UI_PAST_QUESTION_YEARS.map((year) => ({
     url: `${appUrl}/ui-post-utme/past-questions/${year}`,
     lastModified: now,
     changeFrequency: "monthly" as const,

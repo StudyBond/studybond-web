@@ -40,5 +40,10 @@ export const fetchWordPage = cache(async (slug: string) => {
   return publicRead<WordPage>(`/api/word-of-the-day/cards/${clean}`);
 });
 
+/** The last 14 days' cards, for /llms.txt. Kept an hour, like that file. */
+export const fetchRecentWords = cache(async () =>
+  publicRead<WordArchive>("/api/word-of-the-day/archive?limit=14", 3600),
+);
+
 /** Every card that has had its day. Changes once a day at most. */
 export const fetchWordSitemap = cache(async () => publicRead<WordSitemap>("/api/word-of-the-day/sitemap", 3600));

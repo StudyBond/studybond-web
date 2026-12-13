@@ -5,9 +5,10 @@ import { notFound } from "next/navigation";
 import { getPublicAppUrl } from "@/lib/env/server";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo/json-ld";
+import { UI_PAST_QUESTION_YEARS } from "@/lib/seo/public-pages";
 
 /* ── Valid years ── */
-const validYears = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026] as const;
+const validYears = UI_PAST_QUESTION_YEARS;
 type ValidYear = (typeof validYears)[number];
 
 const currentYear = 2026;
