@@ -16,7 +16,7 @@ import type { Route } from "next";
 export const revalidate = 3600;
 
 /* ── Markdown Parser Helper ── */
-export const parseMarkdown = (s: string) => {
+const parseMarkdown = (s: string) => {
   let html = s;
   html = html.replace(/\*\*(.+?)\*\*/g, "<strong class='text-white/70 font-semibold'>$1</strong>");
   html = html.replace(/\[(.+?)\]\((.+?)\)/g, (match, text, url) => {
