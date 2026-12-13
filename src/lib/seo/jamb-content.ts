@@ -531,6 +531,61 @@ export const JAMB_SUBJECTS: JambSubject[] = [
       },
     ],
   },
+  {
+    slug: "irs",
+    color: "#a3e635",
+    name: "IRS",
+    fullName: "Islamic Religious Studies",
+    questions: 40,
+    compulsory: false,
+    short: "The Qur'an and Hadith, Tawhid and Fiqh, and Islamic history.",
+    intro:
+      "Islamic Religious Studies (IRS) is taken by many arts and social science candidates, including for Law and Mass Communication. The UTME paper has 40 questions from three parts: the Qur'an and Hadith, Tawhid and Fiqh (belief, worship and Islamic law), and Islamic history and civilization, down to Islam in West Africa.",
+    courses: [
+      "Law, Mass Communication and other arts courses",
+      "Islamic Studies and Religious Studies",
+      "Many social science courses",
+    ],
+    syllabus: [
+      { heading: "The Qur'an and Hadith", topics: ["Revelation, preservation and importance of the Qur'an", "Tafsir and Tajwid", "Al-Fatihah and Suwar 87 to 114, with selected ayat such as Ayatul-Kursiyy", "Hadith and the set ahadith of an-Nawawi", "Moral lessons in the Qur'an and Hadith"] },
+      { heading: "Tawhid and worship", topics: ["Tawhid and the Shahadah", "Shirk and practices against Tawhid", "The articles of faith", "Ibadah and Taharah (purification)", "Salah, Zakah, Sawm and Hajj", "Jihad"] },
+      { heading: "Fiqh: family, law and society", topics: ["Marriage and divorce", "Inheritance", "Sources and schools of Islamic law", "The Islamic economic system", "The Islamic political system"] },
+      { heading: "Islamic history and civilization", topics: ["Pre-Islamic Arabia", "The life of Prophet Muhammad (SAW)", "The Rightly Guided Caliphs", "Early contact of Islam with Africa and its impact in West Africa", "Islam and education", "Muslim scholars and their contributions, such as Shaykh Uthman Dan Fodio"] },
+    ],
+    tips: [
+      "Learn Al-Fatihah, Suwar 87 to 114 and the set ayat with their meanings. Some questions quote a verse, sometimes in Arabic, and ask what it teaches or where it comes from.",
+      "Know the set ahadith of an-Nawawi by number, narrator and lesson.",
+      "Keep one timeline: the Prophet's life, the four caliphs, then Islam in West Africa down to the Sokoto Caliphate. Many history questions turn on who did what, and when.",
+    ],
+    sample: {
+      source: "UTME 2011",
+      question: "The outcome of the Prophet's visit to Cave Hira was",
+      options: [
+        "compilation of the Glorious Qur'an",
+        "revelation of the Glorious Qur'an",
+        "award of chieftaincy title by the Makkan aristocrats",
+        "his resolve to migrate to Madinah",
+      ],
+      answer: "B",
+      explanation:
+        "The Prophet's retreats in Cave Hira ended with the revelation of the Glorious Qur'an: option B.\n\nBefore his call, Muhammad (SAW) often went up to the cave on Mount an-Nur, outside Makkah, to be alone and reflect. During one of these retreats, in the month of Ramadan, Angel Jibril came to him with the first verses of Surah al-'Alaq: \"Proclaim! (or read!) in the name of thy Lord and Cherisher, Who created\" (Q.96:1). That is where the revelation of the Qur'an began.\n\nThe other options belong to other times. The compilation (A) came after the Prophet's death, under Abu Bakr. The Makkan leaders never gave him a title (C); they opposed his message. The migration to Madinah (D) came about thirteen years later, in 622 CE.",
+    },
+    faq: [
+      {
+        question: "How many questions are in JAMB IRS?",
+        answer: "40, marked out of 100. It shares one 2-hour clock with Use of English and your other two subjects.",
+      },
+      {
+        question: "Do I need to read Arabic for JAMB IRS?",
+        answer:
+          "Most questions are in English. Some quote a verse or a phrase in Arabic and ask what it means or where it comes from, so learn the short suwar and the set ayat in Arabic together with their meanings.",
+      },
+      {
+        question: "Which courses take IRS in JAMB?",
+        answer: `Law, Mass Communication, Islamic Studies and other arts and social science courses. Many courses that accept CRS accept IRS in its place. ${BROCHURE_NOTE}`,
+      },
+    ],
+  },
 ];
 
 export const JAMB_SUBJECT_SLUGS = JAMB_SUBJECTS.map((subject) => subject.slug);
@@ -558,7 +613,7 @@ export const JAMB_COMBINATIONS = [
   { course: "Engineering", subjects: "Use of English, Mathematics, Physics, Chemistry" },
   { course: "Computer Science", subjects: "Use of English, Mathematics, Physics, and Chemistry, Biology or Economics" },
   { course: "Economics, Accounting", subjects: "Use of English, Mathematics, Economics, and one of Government or another social science" },
-  { course: "Law", subjects: "Use of English, Literature in English, and two of Government, CRS, Economics or other arts subjects" },
+  { course: "Law", subjects: "Use of English, Literature in English, and two of Government, CRS or IRS, Economics or other arts subjects" },
 ] as const;
 
 /* ── The overview page's FAQ ── */
@@ -586,7 +641,7 @@ export function jambPillarFaq(plan: PremiumPlan): { question: string; answer: st
     },
     {
       question: "Which subjects do I write?",
-      answer: `Use of English plus three subjects that match your course. ${BROCHURE_NOTE}`,
+      answer: `Use of English plus three subjects that match your course. StudyBond has Mathematics, Physics, Chemistry, Biology, Government, Economics, Christian Religious Studies and Islamic Religious Studies. ${BROCHURE_NOTE}`,
     },
     {
       question: "What is the JAMB cut-off mark?",
