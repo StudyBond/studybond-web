@@ -80,10 +80,34 @@ function extractBackendCode(payload: unknown): string | null {
  * the account waits to be deleted) carries the date for the "Keep my
  * account" screen.
  */
-function extractSafeDetails(payload: unknown, code: string | null): Record<string, string> | null {
-  if (code !== "ACCOUNT_DELETION_PENDING" || !payload || typeof payload !== "object") return null;
+/* "You have an exam running on another device": only the fields the warning
+   shows, each checked, nothing else from the backend's details. */
+function safeRunningExams(details: unknown) {
+  const exams = details && typeof details === "object" ? (details as Record<string, unknown>).exams : undefined;
+  if (!Array.isArray(exams)) return null;
+  const safe = exams.slice(0, 5).flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const exam = item as Record<string, unknown>;
+    if (typeof exam.examId !== "number" || typeof exam.secondsLeft !== "number") return [];
+    if (typeof exam.startedAt !== "string" || Number.isNaN(Date.parse(exam.startedAt))) return [];
+    return [
+      {
+        examId: exam.examId,
+        deviceName: typeof exam.deviceName === "string" ? exam.deviceName.slice(0, 120) : null,
+        startedAt: new Date(exam.startedAt).toISOString(),
+        secondsLeft: Math.max(0, Math.floor(exam.secondsLeft)),
+      },
+    ];
+  });
+  return safe.length > 0 ? { exams: safe } : null;
+}
+
+function extractSafeDetails(payload: unknown, code: string | null): Record<string, unknown> | null {
+  if (!payload || typeof payload !== "object") return null;
   const error = (payload as Record<string, unknown>).error;
   const details = error && typeof error === "object" ? (error as Record<string, unknown>).details : undefined;
+  if (code === "EXAM_RUNNING_ELSEWHERE") return safeRunningExams(details);
+  if (code !== "ACCOUNT_DELETION_PENDING") return null;
   const scheduledFor = details && typeof details === "object" ? (details as Record<string, unknown>).scheduledFor : undefined;
   if (typeof scheduledFor !== "string" || Number.isNaN(Date.parse(scheduledFor))) return null;
   return { scheduledFor: new Date(scheduledFor).toISOString() };

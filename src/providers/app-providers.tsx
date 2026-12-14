@@ -8,6 +8,7 @@ import { useState } from "react";
 import { OfflineSyncProvider } from "@/providers/offline-sync-provider";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { SignedOutNotice } from "@/features/auth/components/signed-out-notice";
+import { ParkedScreen } from "@/features/auth/components/parked-screen";
 
 export function AppProviders({
   children,
@@ -51,6 +52,7 @@ export function AppProviders({
         <OfflineBanner />
       </OfflineSyncProvider>
       <SignedOutNotice />
+      <ParkedScreen />
       <Toaster
         position="top-right"
         theme="dark"

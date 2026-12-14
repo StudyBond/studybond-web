@@ -3,7 +3,7 @@ import {
   createApiErrorFromResponse,
   createApiErrorFromUnknown,
 } from "@/lib/api/errors";
-import { announceSignedOut, signedOutReasonFromCode } from "@/lib/auth/signed-out";
+import { announceParked, announceSignedOut, isParkedCode, signedOutReasonFromCode } from "@/lib/auth/signed-out";
 
 function isFormDataBody(body: BodyInit | null | undefined) {
   return typeof FormData !== "undefined" && body instanceof FormData;
@@ -71,6 +71,16 @@ export async function apiClient<T>(
     throw createApiErrorFromUnknown(error);
   }
 
+  /* Parked (another device is using the account): no refresh will help, and
+     the login must be kept. Say so on screen. */
+  if (response.status === 401) {
+    const first = (await response.clone().json().catch(() => undefined)) as { code?: unknown } | undefined;
+    if (isParkedCode(first?.code)) {
+      announceParked();
+      throw createApiErrorFromResponse(401, first);
+    }
+  }
+
   // Handle 401 by refreshing token and retrying
   if (response.status === 401) {
     const refreshSuccess = await handleTokenRefresh();
@@ -94,8 +104,10 @@ export async function apiClient<T>(
   if (!response.ok) {
     /* Signed out because the account logged in elsewhere: say so on screen. */
     if (response.status === 401 && payload && typeof payload === "object") {
-      const reason = signedOutReasonFromCode((payload as { code?: unknown }).code);
+      const code = (payload as { code?: unknown }).code;
+      const reason = signedOutReasonFromCode(code);
       if (reason) announceSignedOut(reason);
+      else if (isParkedCode(code)) announceParked();
     }
     throw createApiErrorFromResponse(response.status, payload);
   }

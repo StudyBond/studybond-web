@@ -79,6 +79,8 @@ export type LoginPayload = {
   deviceId?: string;
   deviceName?: string;
   device?: DeviceFingerprintPayload;
+  /** Set after the student saw "exam running on another device" and chose to carry on. */
+  confirmExamTakeover?: boolean;
 };
 
 /** A student's class stream in secondary school. */
@@ -134,6 +136,8 @@ export type VerifyOtpPayload = {
   deviceId?: string;
   deviceName?: string;
   device?: DeviceFingerprintPayload;
+  /** Set after the student saw "exam running on another device" and chose to carry on. */
+  confirmExamTakeover?: boolean;
 };
 
 export type ForgotPasswordPayload = {

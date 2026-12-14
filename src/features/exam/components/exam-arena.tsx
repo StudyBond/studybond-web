@@ -48,6 +48,8 @@ import { useExamStore } from "@/features/exam/stores/exam-store";
 import { holdQueuedSubmit } from "@/features/exam/hooks/use-offline-sync";
 import type { ExamQuestion, SubmitExamPayload } from "@/lib/api/types";
 import { getUserProfile } from "@/lib/api/users";
+import { getSessionStatus } from "@/lib/api/auth";
+import { announceParked, PARKED_EVENT } from "@/lib/auth/signed-out";
 import { offlineStore } from "@/features/exam/stores/offline-store";
 import { useDuelSession } from "@/features/duel/hooks/use-duel";
 import { useDuelWebsocket } from "@/features/duel/hooks/use-duel-websocket";
@@ -455,7 +457,7 @@ export function ExamArena({ examId }: ExamArenaProps) {
           deadline: offlineSendDeadline(st.remainingSeconds, !!duelCode),
         };
       });
-      return;
+      return "queued" as const;
     }
 
     // Sent. A "saved" card stays up until the results page opens.
@@ -556,6 +558,52 @@ export function ExamArena({ examId }: ExamArenaProps) {
   useEffect(() => {
     autoSubmitRef.current = handleSubmit;
   }, [handleSubmit]);
+
+  // ─── Switched out: another premium device took the account over ───
+  // Plan §6: this device hands in what's answered, once, and the parked
+  // screen tells the student why. The backend still takes this one submit
+  // from a parked session, for the exam it started.
+  const switchedOutRef = useRef(false);
+  const handInBecauseSwitchedOut = useCallback(async () => {
+    if (switchedOutRef.current || !session || saved) return;
+    switchedOutRef.current = true;
+    setTimerRunning(false);
+    const currentQuestion = session.questions[currentIndex];
+    if (currentQuestion) recordTimeSpent(currentQuestion.id);
+    try {
+      const outcome = await sendPaper(buildSubmitPayload());
+      announceParked(outcome === "queued" ? {} : { examHandedIn: true });
+    } catch {
+      announceParked({ examHandInFailed: true });
+    }
+  }, [session, saved, currentIndex, recordTimeSpent, buildSubmitPayload, sendPaper, setTimerRunning]);
+
+  const examLive = !!session && !isLoading && storeExamId === examId && !saved;
+
+  useEffect(() => {
+    if (!examLive) return;
+    /* Any request answering SESSION_PARKED during the paper. */
+    const onParked = () => void handInBecauseSwitchedOut();
+    window.addEventListener(PARKED_EVENT, onParked);
+    /* And a check every 45 s while online, as the plan asks (30-60 s). */
+    const check = () => {
+      if (typeof navigator !== "undefined" && !navigator.onLine) return;
+      getSessionStatus()
+        .then((status) => {
+          if (status.state === "PARKED") void handInBecauseSwitchedOut();
+        })
+        .catch(() => {
+          /* Offline or a blip: the next check tries again. */
+        });
+    };
+    const timer = window.setInterval(check, 45_000);
+    window.addEventListener("online", check);
+    return () => {
+      window.removeEventListener(PARKED_EVENT, onParked);
+      window.removeEventListener("online", check);
+      window.clearInterval(timer);
+    };
+  }, [examLive, handInBecauseSwitchedOut]);
 
   // ─── Saved offline: send the paper once the connection is back ───
   const isSaved = saved !== null;

@@ -15,13 +15,16 @@ export async function GET(request: NextRequest, { params }: Props) {
   const to = (path: string) => NextResponse.redirect(new URL(path, request.nextUrl.origin));
 
   try {
-    const { response, refreshedTokens } = await authorizedBackendRequest(
+    const { response, refreshedTokens, parked } = await authorizedBackendRequest(
       request,
       `/api/share/challenge-links/${encodeURIComponent(clean)}/target`,
       { method: "GET" },
     );
     let next: NextResponse;
-    if (response.status === 401) {
+    if (parked) {
+      // Another device is using the account: the dashboard shows "Use it here".
+      next = to("/dashboard");
+    } else if (response.status === 401) {
       // A stale login: clear it, or the login page would bounce back to the dashboard.
       next = to(`/login?next=${encodeURIComponent(`/c/${clean}`)}`);
       clearWebAuthCookies(next);

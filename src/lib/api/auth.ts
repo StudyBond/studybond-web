@@ -77,3 +77,40 @@ export function logout() {
     method: "POST",
   });
 }
+
+/* Parked sessions: a premium account is in use on one device at a time. */
+export type SessionStatus = {
+  state: "LIVE" | "PARKED";
+  parkedAt: string | null;
+  liveDevice: { name: string | null; since: string | null } | null;
+};
+
+/** One exam the switch would interrupt (409 EXAM_RUNNING_ELSEWHERE details). */
+export type RunningExamElsewhere = {
+  examId: number;
+  deviceName: string | null;
+  startedAt: string;
+  secondsLeft: number;
+};
+
+export function getSessionStatus() {
+  return apiClient<SessionStatus>("/api/auth/session");
+}
+
+/** "Use it here": make this device the live one. */
+export function takeOverHere(confirmExamTakeover = false) {
+  return apiClient<SessionStatus>("/api/auth/session/use-here", {
+    method: "POST",
+    body: JSON.stringify(confirmExamTakeover ? { confirmExamTakeover: true } : {}),
+  });
+}
+
+/** The exams in a 409 EXAM_RUNNING_ELSEWHERE reply, or null for any other error. */
+export function runningExamsFromError(error: unknown): RunningExamElsewhere[] | null {
+  const payload = (error as { payload?: unknown } | null)?.payload as
+    | { code?: unknown; details?: { exams?: unknown } }
+    | undefined;
+  if (payload?.code !== "EXAM_RUNNING_ELSEWHERE") return null;
+  const exams = payload.details?.exams;
+  return Array.isArray(exams) ? (exams as RunningExamElsewhere[]) : [];
+}

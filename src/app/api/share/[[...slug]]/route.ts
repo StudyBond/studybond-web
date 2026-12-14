@@ -24,10 +24,10 @@ async function forward(request: NextRequest, context: Context, method: "GET" | "
   const path = `/api/share${slug?.length ? `/${slug.map(encodeURIComponent).join("/")}` : ""}${request.nextUrl.search || ""}`;
   const body = method === "GET" ? undefined : await request.text().then((value) => value || undefined);
   try {
-    const { response, refreshedTokens } = await authorizedBackendRequest(request, path, { method, body });
+    const { response, refreshedTokens, parked } = await authorizedBackendRequest(request, path, { method, body });
     const next = createSafeJsonResponse(await parseJsonSafely(response), response.status);
     if (refreshedTokens) setWebAuthCookies(next, refreshedTokens);
-    if (response.status === 401) clearWebAuthCookies(next);
+    if (response.status === 401 && !parked) clearWebAuthCookies(next);
     return next;
   } catch (error) {
     return isNetworkError(error) ? createNetworkErrorResponse() : createBackendUnavailableResponse();
