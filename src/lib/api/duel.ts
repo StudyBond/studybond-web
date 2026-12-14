@@ -20,6 +20,8 @@ export type CreateDuelPayload = {
   durationSeconds?: number;
   /** One subject, 15 taster questions, 14 minutes. Always on for free hosts. */
   isTaster?: boolean;
+  /** "Include set-book questions" (JAMB English): the host decides for both players. */
+  includeSetBook?: boolean;
 };
 
 export async function createDuelSession(

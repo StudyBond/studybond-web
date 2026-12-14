@@ -12,9 +12,13 @@ const SOURCE_LABEL: Record<string, string> = {
   MIXED: "Mixed questions",
 };
 
-export function sourceLabel(duel: Pick<DuelSessionFull, "questionSource" | "isTaster">): string {
+export function sourceLabel(
+  duel: Pick<DuelSessionFull, "questionSource" | "isTaster"> & { includeSetBook?: boolean },
+): string {
   if (duel.isTaster) return "Taster questions";
-  return SOURCE_LABEL[duel.questionSource] ?? "Real past questions";
+  const label = SOURCE_LABEL[duel.questionSource] ?? "Real past questions";
+  // The host's set-book tick (JAMB English), so the friend knows before joining.
+  return duel.includeSetBook ? `${label} + set book` : label;
 }
 
 /**

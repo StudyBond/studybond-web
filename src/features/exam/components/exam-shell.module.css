@@ -209,6 +209,8 @@
 .qhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .qnum { font-size: 13px; color: var(--t3); white-space: nowrap; }
 .qnum b { color: var(--text); font-weight: 600; }
+/* A question StudyBond wrote (set book): said quietly, never a badge. */
+.qown { flex: none; font-size: 12px; font-weight: 600; color: #f5c890; white-space: nowrap; }
 .qtopic { min-width: 0; font-size: 12.5px; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app .flagBtn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; color: var(--t2); flex: none; }
 .app .flagBtn svg { width: 14px; height: 14px; }
@@ -299,6 +301,7 @@
   .qhead { display: block; }
   .qnum { display: block; }
   .qtopic { display: block; margin-top: 2px; white-space: normal; }
+  .qown { display: block; margin-top: 2px; white-space: normal; }
   .app .flagBtn { display: none; }
   .hint { display: none; }
   .qtext { font-size: calc(18px * var(--ts)); }

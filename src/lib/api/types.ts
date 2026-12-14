@@ -282,6 +282,8 @@ export type ExamQuestion = {
   parentQuestionImageUrl: string | null;
   subject: string;
   topic: string | null;
+  /** Written by StudyBond (set-book questions), not a real past question. */
+  isStudyBondQuestion?: boolean;
 };
 
 export type ExamSessionData = {

@@ -25,6 +25,29 @@ export interface StartExamPayload {
   institutionCode?: string;
   examType?: ExamType;
   subjects: Subject[];
+  /**
+   * "Include set-book questions" (JAMB English). Left out, the server uses
+   * the student's last answer on this board; sent, it is also remembered.
+   */
+  includeSetBook?: boolean;
+}
+
+/** One subject served in paper order, and its board's set book. */
+export interface SetBookSubject {
+  subject: string;
+  /** The board's current set book, or null when none is set. */
+  title: string | null;
+  questionCount: number;
+  /** Enough questions for the set-book section: show the tickbox only then. */
+  available: boolean;
+  /** Some of these questions were written by StudyBond. */
+  studyBondWritten: boolean;
+}
+
+export interface SetBookInfo {
+  /** The student's last answer on this board. Starts true. */
+  includeSetBook: boolean;
+  subjects: SetBookSubject[];
 }
 
 export interface StartDailyChallengePayload {
@@ -100,6 +123,14 @@ function shouldClearSubmitIdempotencyKeyOnError(error: unknown) {
 export async function getExamEligibility() {
   const response = await apiClient<SuccessEnvelope<ExamEligibilityResult>>(
     "/api/exams/eligibility",
+  );
+  return response.data;
+}
+
+/** The set book for subjects served in paper order, and the student's last tick. */
+export async function getSetBook() {
+  const response = await apiClient<SuccessEnvelope<SetBookInfo>>(
+    "/api/exams/set-book",
   );
   return response.data;
 }

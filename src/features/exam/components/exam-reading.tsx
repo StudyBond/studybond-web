@@ -11,6 +11,7 @@ import { displayImageUrl } from "@/lib/utils/image-url";
 import { cn } from "@/lib/utils/cn";
 
 import s from "./exam-shell.module.css";
+import { studyBondLabel } from "./studybond-question";
 
 function ProtectedImg({ src, alt, className, onZoom }: { src: string; alt: string; className: string; onZoom: (src: string) => void }) {
   const url = displayImageUrl(src);
@@ -151,6 +152,7 @@ export function ExamReading({ questions, index, paperName, numberInPaper, paperC
           of {paperCount}
         </span>
         {question.topic ? <span className={s.qtopic}>{question.topic}</span> : null}
+        {studyBondLabel(question) ? <span className={s.qown}>{studyBondLabel(question)}</span> : null}
         <button type="button" className={s.flagBtn} aria-pressed={flagged} onClick={() => toggleFlag(question.id)}>
           <Flag aria-hidden="true" />
           <span>{flagged ? "Marked" : "Mark for review"}</span>

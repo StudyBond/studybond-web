@@ -136,6 +136,16 @@
 .paper small { font-size: 11.5px; color: #848486; }
 .paperSubs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .paperSubs span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; background: #1c1c21; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); font-size: 12.5px; font-weight: 600; }
+/* "Include set-book questions": one shaded box, like a line on the answer sheet. */
+.book { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; margin-top: 14px; padding: 12px 13px; border: 0; border-radius: 12px; background: #17171b; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: box-shadow 0.15s ease, background 0.15s ease; }
+.book:hover { background: #1c1c21; }
+.bookOn { box-shadow: inset 0 0 0 1px rgba(224, 144, 64, 0.45); }
+.bookBox { display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28); color: #0a0a0a; }
+.bookOn .bookBox { background: #e09040; box-shadow: none; }
+.bookBox svg { width: 15px; height: 15px; }
+.bookText { display: grid; gap: 3px; min-width: 0; }
+.bookText b { font: 700 14px/1.3 var(--ui-head); color: #fafafa; }
+.bookText small { font-size: 12.5px; line-height: 1.45; color: #a1a1aa; }
 .rules { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
 .rules li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; font-size: 13.5px; line-height: 1.45; color: #d4d4d8; }
 .rules li b { color: #fafafa; }
