@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils/cn";
 
 import type { DashboardHome, RecentPaper, SubjectRef } from "./api";
 import { BoardSheet } from "./board-sheet";
+import { useCommunity } from "./community";
 import {
   boardLabel, dayGap, dayList, dayMonth, daysHours, greeting, hoursMinutes, lagosKey, lagosTime, monthName,
   nextFreezeDay, ordinal, paperTitle, priceLine, shortDate, thousands, weekday, whenLine,
@@ -222,6 +223,9 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
   }, [skewMs]);
 
   const { streak, plan, nextUp, challenge } = data;
+  // Same request as the WhatsApp sheets in the shell, so no extra call.
+  const community = useCommunity();
+  const boardHasGroup = community.data?.hasGroup === true && community.data.boardCode === data.board.code;
   const today = data.clock.date;
   const isChallengeNext = nextUp.kind === "RESCUE" || nextUp.kind === "BROKEN" || nextUp.kind === "PREMIUM_ENDED";
   const challengeOpen = challenge.state === "OPEN" || challenge.state === "IN_PROGRESS";
@@ -363,7 +367,11 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
           {!plan.isPremium && !premiumEndedRecently ? (
             <section className={cn(s.prem, s.o14)}>
               <b>Premium · {priceLine(plan.priceNaira, plan.durationMonths)}</b>
-              <p>Unlimited papers on every subject, the whole question bank, duels on full papers, and your full report card.</p>
+              <p>
+                {boardHasGroup
+                  ? "Unlimited papers on every subject, the whole question bank, study notes, duels on full papers, and a private WhatsApp group."
+                  : "Unlimited papers on every subject, the whole question bank, study notes, and duels on full papers."}
+              </p>
               <Link href={PLAN} className={s.btn}>See premium</Link>
             </section>
           ) : null}

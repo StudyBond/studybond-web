@@ -346,6 +346,19 @@
 .waTile { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(37, 211, 102, 0.12); color: #25d366; }
 .waTile svg { width: 22px; height: 22px; }
 
+/* Premium group sheets (canvas 6MrKyiMY, boards 1 and 2) */
+.paidK { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #4ade80; }
+.paidK svg { width: 18px; height: 18px; }
+.sheet .welcomeH { margin-top: 10px; font-size: 22px; }
+.sheet > p.welcomeP { margin: 6px 0 0; font-size: 14px; line-height: 1.45; }
+.tear { margin: 18px 0; border-top: 1px dashed rgba(255, 255, 255, 0.16); }
+.grpRow { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; }
+.grpRow b { display: block; font-size: 15.5px; line-height: 1.3; }
+.grpRow span:last-child > span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.45; color: #a1a1aa; }
+.sheetBtn { display: flex; width: 100%; margin-top: 18px; }
+.sheet > p.phoneNote { margin: 10px 0 0; font-size: 12px; line-height: 1.4; color: #848486; text-align: center; }
+.sheet > p.phoneLine { margin: 8px 0 14px; font-size: 12.5px; line-height: 1.4; color: #848486; }
+
 /* Board sheet */
 .scrim { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.6); }
 .sheet { width: 100%; max-width: 440px; max-height: 80vh; overflow-y: auto; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: #131316; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); color: #fafafa; font-family: var(--ui-body); }

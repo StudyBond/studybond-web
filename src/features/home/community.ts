@@ -16,6 +16,13 @@ export type Community = {
   channelUrl: string | null;
   groupUrl: string | null;
   hasGroup: boolean;
+  /** Premium that started or was extended on this board in the last 14 days. */
+  premiumWelcome: {
+    id: string;
+    kind: "started" | "extended";
+    source: "payment" | "grant";
+    endsOn: string;
+  } | null;
 };
 
 export async function getCommunity() {
@@ -76,4 +83,68 @@ export function dismissForSession() {
   } catch {
     // ignore
   }
+}
+
+/* The premium group sheets on Home (canvas 6MrKyiMY). Like the channel,
+   these are remembered in this browser only. */
+const groupJoinedKey = (boardCode: string) => `sb-wa-group-joined:${boardCode}`;
+const welcomeSeenKey = (boardCode: string) => `sb-premium-welcome-seen:${boardCode}`;
+const groupNotNowKey = (boardCode: string) => `sb-wa-group-not-now:${boardCode}`;
+const GROUP_DISMISSED_KEY = "sb-wa-group-dismissed";
+/** After this many "Not now"s the reminder stops. The group stays in Me > Community. */
+export const GROUP_REMINDER_LIMIT = 3;
+
+function readLocal(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeLocal(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Storage blocked: the sheet may show again, which is harmless.
+  }
+}
+
+export function hasJoinedGroup(boardCode: string): boolean {
+  return readLocal(groupJoinedKey(boardCode)) === "true";
+}
+
+export function setJoinedGroup(boardCode: string) {
+  writeLocal(groupJoinedKey(boardCode), "true");
+}
+
+export function hasSeenWelcome(boardCode: string, welcomeId: string): boolean {
+  return readLocal(welcomeSeenKey(boardCode)) === welcomeId;
+}
+
+export function setSeenWelcome(boardCode: string, welcomeId: string) {
+  writeLocal(welcomeSeenKey(boardCode), welcomeId);
+}
+
+export function groupNotNowCount(boardCode: string): number {
+  const n = Number(readLocal(groupNotNowKey(boardCode)) ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function groupDismissedThisSession(): boolean {
+  try {
+    return window.sessionStorage.getItem(GROUP_DISMISSED_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** "Later" on the welcome holds the reminder for this session. "Not now" also counts toward the limit. */
+export function dismissGroupForSession(boardCode: string, countIt: boolean) {
+  try {
+    window.sessionStorage.setItem(GROUP_DISMISSED_KEY, "true");
+  } catch {
+    // ignore
+  }
+  if (countIt) writeLocal(groupNotNowKey(boardCode), String(groupNotNowCount(boardCode) + 1));
 }

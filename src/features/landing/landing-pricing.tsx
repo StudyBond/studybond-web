@@ -66,11 +66,19 @@ export function LandingPricing({ plans }: { plans: BoardPremiumPlan[] }) {
                     Or single subjects<b>up to 20 a day</b>
                   </p>
                   <p className="ln">
+                    Study Mode and study notes<b>included</b>
+                  </p>
+                  <p className="ln">
                     Full-paper duels<b>included</b>
                   </p>
                   <p className="ln">
                     Saved questions and words<b>included</b>
                   </p>
+                  {plan.hasGroup ? (
+                    <p className="ln">
+                      Premium WhatsApp group<b>included</b>
+                    </p>
+                  ) : null}
                   <p className="ln">
                     Valid for<b>{formatPlanLength(plan.durationMonths)}</b>
                   </p>

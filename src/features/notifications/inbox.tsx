@@ -334,12 +334,13 @@ function linkLabel(note: InboxNote): string | null {
     case "SUBSCRIPTION_EXPIRY_WARNING":
     case "SUBSCRIPTION_EXPIRED": return "Renew";
     case "SUBSCRIPTION_ACTIVATED":
-    case "SUBSCRIPTION_EXTENDED": return "See your plan";
+    case "SUBSCRIPTION_EXTENDED": return note.target?.screen === "community" ? "Join the premium group" : "See your plan";
   }
   switch (note.target?.screen) {
     case "home": return "Open Home";
     case "streak": return "See your streak";
     case "plan": return "See your plan";
+    case "community": return "Open Community";
     case "league": return "Open the League";
     case "duel":
     case "duel-review": return "See the duel";

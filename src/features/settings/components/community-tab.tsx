@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { WhatsAppGlyph } from "@/features/home/channel-sheet";
-import { hasJoinedChannel, setJoinedChannel, useCommunity } from "@/features/home/community";
+import { hasJoinedChannel, setJoinedChannel, setJoinedGroup, useCommunity } from "@/features/home/community";
 import { boardLabel } from "@/features/home/format";
 import { cn } from "@/lib/utils/cn";
 
@@ -99,7 +99,7 @@ export function CommunityTab() {
         </div>
         {c.isPremium && c.groupUrl ? (
           <div className={s.btnRow}>
-            <a href={c.groupUrl} target="_blank" rel="noopener noreferrer" className={cn(s.btn, s.btnSm)}>
+            <a href={c.groupUrl} target="_blank" rel="noopener noreferrer" className={cn(s.btn, s.btnSm)} onClick={() => setJoinedGroup(c.boardCode)}>
               Join the group
             </a>
           </div>

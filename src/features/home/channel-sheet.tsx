@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -9,13 +10,20 @@ import { getParentConsent } from "@/lib/api/users";
 import { cn } from "@/lib/utils/cn";
 
 import {
+  type Community,
   dismissForSession,
+  GROUP_REMINDER_LIMIT,
+  groupDismissedThisSession,
+  groupNotNowCount,
   hasJoinedChannel,
+  hasJoinedGroup,
+  hasSeenWelcome,
   setJoinedChannel,
   useCommunity,
   wasDismissedThisSession,
 } from "./community";
 import { boardLabel } from "./format";
+import { PremiumGroupReminderSheet, PremiumWelcomeSheet } from "./premium-group-sheet";
 import { useSignupSourceStatus } from "./signup-source-card";
 import s from "./home.module.css";
 
@@ -27,16 +35,33 @@ export function WhatsAppGlyph({ className }: { className?: string }) {
   );
 }
 
+/* Which premium sheet Home owes this student now, if any. The welcome comes
+   first; the reminder only once the welcome for the latest payment is seen. */
+function premiumSheetDue(c: Community): "welcome" | "reminder" | null {
+  if (!c.isPremium) return null;
+  if (c.premiumWelcome && !hasSeenWelcome(c.boardCode, c.premiumWelcome.id)) return "welcome";
+  if (
+    c.groupUrl &&
+    !hasJoinedGroup(c.boardCode) &&
+    groupNotNowCount(c.boardCode) < GROUP_REMINDER_LIMIT &&
+    !groupDismissedThisSession()
+  ) return "reminder";
+  return null;
+}
+
 /**
- * The WhatsApp channel sheet, rebuilt for the new design (user, 2026-11-23).
- * It asks once per board: each board has its own channel, set in admin.
- * "Not now" holds for the session. There is no floating button any more;
- * the channel stays in Me > Community.
+ * The WhatsApp sheets on the student's pages, one per visit at most. The
+ * premium group sheets (welcome, then reminder) show on Home and go before
+ * the channel. The channel sheet asks once per board: each board has its
+ * own channel, set in admin. "Not now" holds for the session. There is no
+ * floating button any more; both links stay in Me > Community.
  */
 export function ChannelPrompt() {
   const community = useCommunity();
+  const pathname = usePathname();
   const [due, setDue] = useState(false);
   const [closed, setClosed] = useState(false);
+  const [premiumSheet, setPremiumSheet] = useState<"welcome" | "reminder" | null>(null);
   /* The parent or guardian card comes first. A student who gets that card on
      this visit sees the WhatsApp ask on a later one, never two in a row. */
   const consent = useQuery({ queryKey: parentConsentKey, queryFn: getParentConsent, staleTime: Infinity, retry: false });
@@ -54,9 +79,18 @@ export function ChannelPrompt() {
   }, []);
 
   const c = community.data;
-  if (!due || closed || !c?.channelUrl) return null;
+  if (!due || closed || !c) return null;
   if (consent.isPending || askedConsent) return null;
   if (source.isPending || askedSource) return null;
+
+  if (!premiumSheet && pathname === "/dashboard") {
+    const owed = premiumSheetDue(c);
+    if (owed) setPremiumSheet(owed);
+  }
+  if (premiumSheet === "welcome") return <PremiumWelcomeSheet community={c} onClose={() => setClosed(true)} />;
+  if (premiumSheet === "reminder") return <PremiumGroupReminderSheet community={c} onClose={() => setClosed(true)} />;
+
+  if (!c.channelUrl) return null;
   if (hasJoinedChannel(c.boardCode) || wasDismissedThisSession()) return null;
 
   const label = boardLabel({ code: c.boardCode, examName: c.examName });
