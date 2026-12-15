@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils/cn";
@@ -10,8 +10,9 @@ import { notificationKeys, setDeviceEnabled, stopDevice, type AlertDevice, type 
 import { IphoneSteps } from "./asks";
 import { daysAgo } from "./format";
 import { useAlertSwitches, useSetAlertSwitch, useThisDevice } from "./hooks";
-import { CardIcon, DeviceIcon, InfoIcon, PinIcon, SwordsIcon, TickIcon } from "./icons";
+import { CardIcon, ChevronRight, ClockIcon, DeviceIcon, InfoIcon, PinIcon, SwordsIcon, TickIcon } from "./icons";
 import { browserName, deviceLabel, deviceWord, listedDeviceWord, turnOnAlerts, type ThisDevice } from "./push";
+import { DEFAULT_REMINDER_HOUR, ReminderSheet, hourLabel, reminderTitle, reminderWhen, useStreakDays } from "./reminder-time";
 import s from "./notifications.module.css";
 
 /* Me › Notifications (board 4): this device, the devices getting alerts,
@@ -206,8 +207,10 @@ function DevicesSection({ state, loading }: { state: ThisDevice | undefined; loa
 
 /* ── What to alert me about ── */
 
-const GROUPS: Array<{ key: keyof AlertSwitches; title: string; when: string; example: string; icon: ReactNode; tone?: string; label: string }> = [
-  { key: "streaks", title: "My streak", when: "9 pm, only on days you haven't studied.", example: "Your 12-day streak ends at midnight", icon: <span className={s.ringOpen} />, tone: s.icAmber, label: "Streak alerts" },
+type SwitchKey = Exclude<keyof AlertSwitches, "streakReminderHour">;
+
+const GROUPS: Array<{ key: SwitchKey; title: string; when: string; example: string; icon: ReactNode; tone?: string; label: string }> = [
+  { key: "streaks", title: "My streak", when: "", example: "", icon: <span className={s.ringOpen} />, tone: s.icAmber, label: "Streak alerts" },
   { key: "duel", title: "Duels", when: "Challenges, rematches, results.", example: "Amaka O. challenged you", icon: <SwordsIcon />, tone: s.icRival, label: "Duel alerts" },
   { key: "subscription", title: "My premium", when: "7 days and 1 day before it ends.", example: "Your JAMB premium ends in 7 days", icon: <CardIcon />, label: "Premium alerts" },
   { key: "reports", title: "My reports", when: "When we check a question you reported.", example: "We've checked the question you reported", icon: <TickIcon />, tone: s.icRed, label: "Report reply alerts" },
@@ -218,34 +221,62 @@ function SwitchesSection() {
   const switches = useAlertSwitches();
   const set = useSetAlertSwitch();
   const values = switches.data;
+  const days = useStreakDays();
+  const [picking, setPicking] = useState(false);
+  const closePicker = useCallback(() => setPicking(false), []);
+  const hour = values?.streakReminderHour ?? DEFAULT_REMINDER_HOUR;
 
   return (
     <>
       <div className={s.sec}>Alert me about</div>
       <ul className={s.list}>
-        {GROUPS.map((group) => (
-          <li key={group.key} className={s.grpRow}>
-            <span className={cn(s.nIc, group.tone)}>{group.icon}</span>
-            <span>
-              <b>{group.title}</b>
-              <span className={s.eg}>{group.when} <i>&ldquo;{group.example}&rdquo;</i></span>
-            </span>
-            <Switch
-              on={values?.[group.key] ?? true}
-              label={group.label}
-              disabled={!values}
-              onChange={() => {
-                if (!values) return;
-                set.mutate(
-                  { [group.key]: !values[group.key] },
-                  { onError: (error) => toast.error(errorText(error, "Could not save that. Try again.")) },
-                );
-              }}
-            />
-          </li>
-        ))}
+        {GROUPS.map((group) => {
+          const on = values?.[group.key] ?? true;
+          const isStreak = group.key === "streaks";
+          const row = (
+            <>
+              <span className={cn(s.nIc, group.tone)}>{group.icon}</span>
+              <span>
+                <b>{group.title}</b>
+                <span className={s.eg}>
+                  {isStreak ? reminderWhen(hour) : group.when}{" "}
+                  <i>&ldquo;{isStreak ? reminderTitle(hour, days) : group.example}&rdquo;</i>
+                </span>
+              </span>
+              <Switch
+                on={on}
+                label={group.label}
+                disabled={!values}
+                onChange={() => {
+                  if (!values) return;
+                  set.mutate(
+                    { [group.key]: !values[group.key] },
+                    { onError: (error) => toast.error(errorText(error, "Could not save that. Try again.")) },
+                  );
+                }}
+              />
+            </>
+          );
+          if (!isStreak) {
+            return <li key={group.key} className={s.grpRow}>{row}</li>;
+          }
+          return (
+            <li key={group.key} className={s.grpWrap}>
+              <div className={cn(s.grpRow, on && s.grpJoined)}>{row}</div>
+              {on ? (
+                <button type="button" className={s.timeRow} onClick={() => setPicking(true)} disabled={!values}>
+                  <ClockIcon />
+                  <span>Remind me at</span>
+                  <b className={s.num}>{hourLabel(hour)}</b>
+                  <ChevronRight />
+                </button>
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
       {switches.isError ? <p className={s.help}>We couldn&apos;t load your switches. Check your internet and try again.</p> : null}
+      {picking ? <ReminderSheet hour={hour} onClose={closePicker} /> : null}
     </>
   );
 }

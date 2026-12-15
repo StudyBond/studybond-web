@@ -222,6 +222,18 @@
 .grpRow b { font-size: 14.5px; }
 .eg { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.35; color: var(--ui-ink-3); }
 .eg i { font-style: normal; color: var(--ui-ink-2); }
+.grpWrap { border-bottom: 1px solid var(--ui-rule); }
+.grpWrap:last-child { border-bottom: 0; }
+.grpWrap .grpRow { border-bottom: 0; }
+.grpJoined { padding-bottom: 4px; }
+.timeRow { display: flex; align-items: center; gap: 10px; width: calc(100% - 76px); min-height: 44px; margin: 0 14px 12px 62px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--ui-sheet-2); font: 500 14px/1.2 var(--ui-body); color: var(--ui-ink-2); text-align: left; cursor: pointer; }
+.timeRow b { margin-left: auto; font: 700 15px/1 var(--ui-head); color: var(--ui-mark-ink); }
+.timeRow svg { width: 16px; height: 16px; flex: none; color: var(--ui-ink-3); }
+.timeRow:disabled { opacity: 0.5; cursor: default; }
+.hrs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.hr { display: grid; place-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: var(--ui-sheet-2); font: 600 13.5px/1 var(--ui-head); color: var(--ui-ink); cursor: pointer; }
+.hr:hover { background: #26262c; }
+.hrOn, .hrOn:hover { background: #e09040; color: #0a0a0a; }
 
 .sw { position: relative; flex: none; width: 54px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; }
 .sw::before { content: ""; position: absolute; top: 8px; left: 3px; width: 48px; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); transition: background 0.2s; }
