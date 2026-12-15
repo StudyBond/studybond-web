@@ -1,7 +1,9 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState, type ReactNode } from "react";
+import type { Route } from "next";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils/cn";
@@ -225,6 +227,26 @@ function SwitchesSection() {
   const [picking, setPicking] = useState(false);
   const closePicker = useCallback(() => setPicking(false), []);
   const hour = values?.streakReminderHour ?? DEFAULT_REMINDER_HOUR;
+
+  // Announcements link here with ?pick=time. Drop it once used, so a reload doesn't reopen the sheet.
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const wantsPicker = searchParams.get("pick") === "time";
+  const [linkUsed, setLinkUsed] = useState(false);
+  if (wantsPicker && values && !linkUsed) {
+    setLinkUsed(true);
+    if (values.streaks) setPicking(true);
+  } else if (!wantsPicker && linkUsed) {
+    setLinkUsed(false);
+  }
+  useEffect(() => {
+    if (!wantsPicker || !linkUsed) return;
+    const rest = new URLSearchParams(searchParams.toString());
+    rest.delete("pick");
+    const query = rest.toString();
+    router.replace(`${pathname}${query ? `?${query}` : ""}` as Route, { scroll: false });
+  }, [wantsPicker, linkUsed, searchParams, router, pathname]);
 
   return (
     <>
