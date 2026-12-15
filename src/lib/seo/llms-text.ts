@@ -36,6 +36,7 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
   const url = (path: string) => `${appUrl}${path}`;
   const jamb = describePlan(planForBoard(plans, "JAMB"));
   const ui = describePlan(planForBoard(plans, "UI"));
+  const withGroup = ["JAMB", "UI"].filter((code) => planForBoard(plans, code).hasGroup);
 
   const lines: string[] = [
     "# StudyBond",
@@ -61,7 +62,10 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
     "## Free and premium",
     "- Free, for any exam: one full paper with up to 3 tries, the daily challenge every day, taster duels (one subject, 15 questions), the daily streak and freezes, the weekly league and Word of the Day. No card needed.",
     `- Premium is paid for one exam at a time: JAMB premium covers only JAMB (${jamb}), UI premium covers only the UI Post-UTME (${ui}).`,
-    "- Premium gives full papers up to 5 a day, or single subjects up to 20 a day, full-paper duels, and saved questions and words.",
+    "- Premium gives full papers up to 5 a day, or single subjects up to 20 a day, Study Mode and study notes, full-paper duels, and saved questions and words.",
+    ...(withGroup.length > 0
+      ? [`- ${withGroup.join(" and ")} premium ${withGroup.length > 1 ? "each come" : "comes"} with a private WhatsApp group for that exam's premium students.`]
+      : []),
     "",
     "## Features",
     "- Every answer explained, step by step, like a tutor sitting next to you.",
