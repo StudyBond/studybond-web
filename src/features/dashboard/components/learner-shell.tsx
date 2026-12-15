@@ -73,8 +73,8 @@ const bottomTabs: NavItem[] = [
   { label: "Me", href: "/dashboard/me", icon: User, match: ["/dashboard/me", "/dashboard/settings", "/dashboard/streak"] },
 ];
 
-/* Phone top bar title for pages outside the redesign (user, 2026-11-23:
-   a plain page title, no logo strip). Longest prefix wins. Settings pages
+/* Phone top bar title for pages outside the redesign: a plain page title,
+   no logo strip. Longest prefix wins. Settings pages
    pass their own bar (back to Me + the section name). */
 const PAGE_TITLES: Array<[string, string]> = [
   ["/dashboard/settings/avatar", "Your avatar"],

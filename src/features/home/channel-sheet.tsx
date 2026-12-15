@@ -28,8 +28,7 @@ export function WhatsAppGlyph({ className }: { className?: string }) {
 }
 
 /**
- * The WhatsApp channel sheet, rebuilt for the new design (user, 2026-11-23).
- * It asks once per board: each board has its own channel, set in admin.
+ * The WhatsApp channel sheet. It asks once per board: each board has its own channel, set in admin.
  * "Not now" holds for the session. There is no floating button any more;
  * the channel stays in Me > Community.
  */
