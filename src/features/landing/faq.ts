@@ -35,7 +35,7 @@ export const LANDING_FAQ: LandingFaqItem[] = [
   {
     question: "Which JAMB subjects can I practise?",
     answer:
-      "Use of English, Physics, Chemistry, Biology, Mathematics, Government, Economics, Christian Religious Studies and Islamic Religious Studies. We keep adding more.",
+      "Use of English, Physics, Chemistry, Biology, Mathematics, Government, Economics, Principles of Accounts, Literature in English, Christian Religious Studies and Islamic Religious Studies. We keep adding more.",
   },
   {
     question: "Is there a StudyBond app?",

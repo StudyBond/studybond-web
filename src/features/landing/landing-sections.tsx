@@ -25,7 +25,7 @@ export function LandingSections() {
       <div className="field"><span>Time</span><b>2 hours</b></div>
       <div className="field"><span>Marked out of</span><b>400</b></div>
       </div>
-      <p className="subj"><b>Use of English</b> plus any three of Physics, Chemistry, Biology, Mathematics, Government, Economics, Christian Religious Studies and Islamic Religious Studies.</p>
+      <p className="subj"><b>Use of English</b> plus any three of Physics, Chemistry, Biology, Mathematics, Government, Economics, Principles of Accounts, Literature in English, Christian Religious Studies and Islamic Religious Studies.</p>
       <p className="pledge"><svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Your JAMB past-question papers hold only real UTME questions. Never a Post-UTME one.</span></p>
       <a className="btn btn-p" href="/signup?board=JAMB">Practise for JAMB</a>
       </div>

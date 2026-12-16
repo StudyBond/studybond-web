@@ -167,7 +167,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "mathematics",
-    color: "#60a5fa",
+    color: "#38bdf8",
     name: "Mathematics",
     fullName: "Mathematics",
     questions: 40,
@@ -281,7 +281,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "chemistry",
-    color: "#2dd4bf",
+    color: "#34d399",
     name: "Chemistry",
     fullName: "Chemistry",
     questions: 40,
@@ -384,7 +384,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "government",
-    color: "#fbbf24",
+    color: "#818cf8",
     name: "Government",
     fullName: "Government",
     questions: 40,
@@ -433,7 +433,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "economics",
-    color: "#22d3ee",
+    color: "#2dd4bf",
     name: "Economics",
     fullName: "Economics",
     questions: 40,
@@ -482,8 +482,112 @@ export const JAMB_SUBJECTS: JambSubject[] = [
     ],
   },
   {
+    slug: "accounts",
+    color: "#22d3ee",
+    name: "Accounts",
+    fullName: "Principles of Accounts",
+    questions: 40,
+    compulsory: false,
+    short: "Double entry, books of prime entry, final accounts, partnership and company accounts.",
+    intro:
+      "Principles of Accounts is taken by many candidates for Accounting, Banking and Finance and other business courses. The UTME paper has 40 questions on how business records are kept: double entry, the cash book and ledger, trial balance and final accounts, and the accounts of clubs, partnerships, companies and the public sector. Many of the questions are short calculations.",
+    courses: [
+      "Accounting, Banking and Finance",
+      "Business Administration, Marketing and Insurance",
+      "Many other business and social science courses",
+    ],
+    syllabus: [
+      { heading: "Bookkeeping basics", topics: ["The nature and purpose of bookkeeping and accounting", "Source documents and books of prime entry", "The principles of double entry", "The ledger and its classes"] },
+      { heading: "Cash and checks", topics: ["The cash book and petty cash book", "Bank reconciliation statements", "The trial balance", "Correction of errors and the suspense account", "Control accounts"] },
+      { heading: "Final accounts", topics: ["Final accounts of a sole trader", "Accruals, prepayments and provisions", "Depreciation and disposal of fixed assets", "Stock valuation", "Incomplete records", "Manufacturing accounts"] },
+      { heading: "Other organisations", topics: ["Not-for-profit organisations: receipts and payments, income and expenditure", "Departmental and branch accounts", "Partnership accounts", "Company accounts and the interpretation of accounts", "Public sector accounting"] },
+    ],
+    tips: [
+      "Learn double entry until it is automatic: which side an asset, a liability, an expense or an income goes on. Most questions rest on it.",
+      "Draw a quick T-account for any missing-figure question. The figure you need is usually the balancing figure.",
+      "Watch for numbers put in to distract you. A question on raw materials may also give you wages; use only what the question needs.",
+      "Know the differences JAMB likes to ask about: ordinary and preference shares, capital and revenue items, receipts and payments and income and expenditure.",
+    ],
+    sample: {
+      source: "UTME 2026",
+      question:
+        "A cash book had an opening balance of ₦15,200, a closing balance of ₦18,400, and total cash received during the period of ₦36,000. What was the amount of cash paid out during the same period?",
+      options: ["₦32,800", "₦29,200", "₦19,600", "₦17,800"],
+      answer: "A",
+      explanation:
+        "A cash book follows one rule: opening balance plus cash received, minus cash paid out, gives the closing balance. Here the cash paid out is the missing figure.\n\nThe money that came in is ₦15,200 + ₦36,000 = ₦51,200. ₦18,400 of it is still there at the end, so ₦51,200 − ₦18,400 = ₦32,800 was paid out: option A.",
+    },
+    faq: [
+      {
+        question: "How many questions are in JAMB Principles of Accounts?",
+        answer: "40, marked out of 100. It shares one 2-hour clock with Use of English and your other two subjects.",
+      },
+      {
+        question: "Is JAMB Accounts mostly calculation?",
+        answer:
+          "Many questions are short calculations, such as a missing figure in a cash book or the profit for the year. The rest test the rules and terms of bookkeeping. Practising with real past questions shows you how JAMB words both kinds.",
+      },
+      {
+        question: "Which courses take Principles of Accounts in JAMB?",
+        answer: `Accounting, Banking and Finance, Business Administration and other business courses. ${BROCHURE_NOTE}`,
+      },
+    ],
+  },
+  {
+    slug: "literature",
+    color: "#60a5fa",
+    name: "Literature",
+    fullName: "Literature in English",
+    questions: 40,
+    compulsory: false,
+    short: "Drama, prose and poetry, literary terms, and unseen passages.",
+    intro:
+      "Literature in English is required for Law and many arts courses. The UTME paper has 40 questions on drama, prose and poetry, literary terms and devices, and literary appreciation, where you read an unseen poem or passage and answer questions on it. Part of the paper is on the plays, novels and poems JAMB sets for the year.",
+    courses: [
+      "Law",
+      "English, Literary Studies, Theatre Arts and Linguistics",
+      "Mass Communication and other arts courses",
+    ],
+    syllabus: [
+      { heading: "Drama", topics: ["Types of drama: tragedy, comedy, tragicomedy and others", "Dramatic techniques: characterisation, dialogue, flashback, the aside and others", "The set plays"] },
+      { heading: "Prose", topics: ["Types of prose: the novel, the short story, biography and others", "Narrative techniques: point of view, setting, plot and characterisation", "The set novels"] },
+      { heading: "Poetry", topics: ["Types of poetry: the sonnet, the ode, the elegy, the ballad and others", "Poetic devices: imagery, rhyme, rhythm and figures of speech", "The set poems"] },
+      { heading: "Literary terms and appreciation", topics: ["General literary terms", "Figures of speech", "Unseen poems and prose passages: subject matter, tone, mood and devices"] },
+    ],
+    tips: [
+      "Read the set texts themselves, not only summaries. Questions ask who said a line, to whom, and what it shows about them.",
+      "Learn the literary terms with an example of each. Many questions give a line and ask which device it uses.",
+      "For an unseen poem, read it twice before looking at the options. Ask what it is about, then how the poet makes you feel it.",
+    ],
+    sample: {
+      source: "UTME 2025",
+      instruction: "Read the excerpt and answer the question.",
+      question:
+        "\"A thousand explosions in the belly of the earth / Bleeding rigs, bursting pipes / The oil flows / From the earth's sickbed / Because / The oil only flows / When the earth bleeds.\" The subject matter of the excerpt above is",
+      options: ["despoliation", "contestation", "unification", "revolution"],
+      answer: "A",
+      explanation:
+        "The poem is about the earth being torn open and wounded for its oil. That is despoliation, option A: the ruin of a place for what can be taken from it.\n\nLook at how the poet talks about the land. The rigs are \"bleeding\", the pipes are \"bursting\" and the earth lies on a \"sickbed\". The last lines make it a rule: the oil only flows when the earth bleeds. The earth is a living body, and oil drilling is the wound.\n\nContestation (B) means a struggle between sides, and no sides appear here. Unification (C) is the opposite of this broken land. Revolution (D) means overturning a system, and nobody in the excerpt rises up.",
+    },
+    faq: [
+      {
+        question: "How many questions are in JAMB Literature in English?",
+        answer: "40, marked out of 100. It shares one 2-hour clock with Use of English and your other two subjects.",
+      },
+      {
+        question: "Do I need to read the set texts for JAMB Literature?",
+        answer:
+          "Yes. Part of the paper is on the plays, novels and poems JAMB sets for your year, and those questions go into detail. Check JAMB's syllabus for the current list. The rest of the paper, on literary terms and unseen passages, rewards wide reading and practice.",
+      },
+      {
+        question: "Which courses need Literature in English in JAMB?",
+        answer: `Law, English, Theatre Arts and many other arts courses. ${BROCHURE_NOTE}`,
+      },
+    ],
+  },
+  {
     slug: "crs",
-    color: "#c084fc",
+    color: "#e879f9",
     name: "CRS",
     fullName: "Christian Religious Studies",
     questions: 40,
@@ -641,7 +745,7 @@ export function jambPillarFaq(plan: PremiumPlan): { question: string; answer: st
     },
     {
       question: "Which subjects do I write?",
-      answer: `Use of English plus three subjects that match your course. StudyBond has Mathematics, Physics, Chemistry, Biology, Government, Economics, Christian Religious Studies and Islamic Religious Studies. ${BROCHURE_NOTE}`,
+      answer: `Use of English plus three subjects that match your course. StudyBond has Mathematics, Physics, Chemistry, Biology, Government, Economics, Principles of Accounts, Literature in English, Christian Religious Studies and Islamic Religious Studies. ${BROCHURE_NOTE}`,
     },
     {
       question: "What is the JAMB cut-off mark?",

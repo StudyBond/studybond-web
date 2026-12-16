@@ -26,7 +26,7 @@ export const revalidate = 3600;
 
 const TITLE = "JAMB UTME Past Questions & CBT Practice";
 const DESCRIPTION =
-  "Practise real JAMB UTME past questions in a timed CBT: Use of English, Mathematics, Physics, Chemistry, Biology, Government, Economics, CRS and IRS. 180 questions, one 2-hour clock, every answer explained. 2027 UTME dates and cut-off marks. Free to start.";
+  "Practise real JAMB UTME past questions in a timed CBT: Use of English, Mathematics, Physics, Chemistry, Biology, Government, Economics, Accounts, Literature, CRS and IRS. 180 questions, one 2-hour clock, every answer explained. 2027 UTME dates and cut-off marks. Free to start.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const appUrl = getPublicAppUrl();

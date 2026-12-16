@@ -47,7 +47,7 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
     "",
     "### JAMB UTME",
     "- The real format: 4 papers, 180 questions, 2 hours, one clock for all four papers, marked out of 400.",
-    "- Use of English plus any three of Physics, Chemistry, Biology, Mathematics, Government, Economics, Christian Religious Studies and Islamic Religious Studies. More subjects are being added.",
+    "- Use of English plus any three of Physics, Chemistry, Biology, Mathematics, Government, Economics, Principles of Accounts, Literature in English, Christian Religious Studies and Islamic Religious Studies. More subjects are being added.",
     "- Every question comes from a real past UTME paper. We check every answer ourselves and explain each one step by step.",
     `- JAMB premium: ${jamb}.`,
     "",
