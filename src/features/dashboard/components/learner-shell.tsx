@@ -108,6 +108,9 @@ type LearnerShellProps = {
   mobileTopBar?: React.ReactNode;
   /** The plan line under the name, when the page knows it better (Home). */
   planText?: string;
+  /** Phones: no top strip, tab bar or page padding. The page brings its own
+   *  way back (a study note). Laptops keep the sidebar. */
+  fullScreenOnPhone?: boolean;
 };
 
 export function LearnerShell({
@@ -116,6 +119,7 @@ export function LearnerShell({
   profile,
   mobileTopBar,
   planText,
+  fullScreenOnPhone = false,
 }: Readonly<LearnerShellProps>) {
   const pathname = usePathname();
   const avatar = useMyAvatar();
@@ -187,7 +191,7 @@ export function LearnerShell({
       </aside>
 
       {/* Phone top strip: the page's own bar, or a plain page title */}
-      <div className={s.strip}>
+      <div className={cn(s.strip, fullScreenOnPhone && s.stripOff)}>
         {mobileTopBar ? (
           <div className="flex h-14 items-center px-3.5">{mobileTopBar}</div>
         ) : (
@@ -198,7 +202,7 @@ export function LearnerShell({
       </div>
 
       {/* Phone tab bar (16a) */}
-      <nav className={cn("sb-ui", s.tabs)} aria-label="Main">
+      <nav className={cn("sb-ui", s.tabs, fullScreenOnPhone && s.tabsOff)} aria-label="Main">
         {bottomTabs.map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item);
@@ -212,7 +216,7 @@ export function LearnerShell({
       </nav>
 
       <main className="min-w-0 w-full md:pl-[232px]">
-        <div className="mx-auto max-w-5xl px-4 pb-24 pt-[60px] sm:px-5 md:px-8 md:pb-10 md:pt-7">
+        <div className={cn("mx-auto max-w-5xl md:px-8 md:pb-10 md:pt-7", !fullScreenOnPhone && "px-4 pb-24 pt-[60px] sm:px-5")}>
           <PageTransition key={pathname}>{children}</PageTransition>
         </div>
       </main>

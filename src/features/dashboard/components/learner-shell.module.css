@@ -81,3 +81,6 @@
 }
 .tab svg { width: 21px; height: 21px; }
 .tabOn { color: #f5c890; }
+
+/* A full-screen page on a phone (a study note) brings its own bar. */
+.stripOff, .tabsOff { display: none; }

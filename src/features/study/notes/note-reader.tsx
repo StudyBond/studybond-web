@@ -19,14 +19,31 @@ const TEXT_SCALE = { normal: 1, large: 1.15, larger: 1.3 } as const;
 const STUDY = "/dashboard/study" as Route;
 const PLAN = "/dashboard/settings?tab=subscription" as Route;
 
-function TopBar({ crumb }: { crumb: string }) {
+/** Back, what the note is on, and the switch between cards and one long page. */
+function TopBar({ crumb, view, onViewChange }: {
+  crumb: string;
+  /** Missing until the note has loaded. */
+  view?: "cards" | "scroll";
+  onViewChange: (view: "cards" | "scroll") => void;
+}) {
+  const other = view === "scroll" ? "cards" : "scroll";
+  const Icon = other === "cards" ? Layers : AlignLeft;
   return (
     <div className={s.topbar}>
       <Link href={STUDY} className={s.icon} aria-label="Back to Study">
         <ChevronLeft className="h-[22px] w-[22px]" aria-hidden="true" />
       </Link>
       <span className={s.crumb}>{crumb}</span>
-      <span style={{ width: 44 }} aria-hidden="true" />
+      {view ? (
+        <button
+          type="button"
+          className={s.viewBtn}
+          aria-label={other === "cards" ? "Read it as cards" : "Read it as one long page"}
+          onClick={() => onViewChange(other)}
+        >
+          <Icon className="h-4 w-4" aria-hidden="true" /> {other === "cards" ? "Cards" : "Scroll"}
+        </button>
+      ) : <span style={{ width: 44 }} aria-hidden="true" />}
     </div>
   );
 }
@@ -122,28 +139,8 @@ export function NoteReader({ slug }: { slug: string }) {
   }
 
   return (
-    <div className={cn(s.root, "sb-ui")} style={style}>
-      <TopBar crumb={crumb} />
-      {data ? (
-        <div className={s.seg} role="group" aria-label="How to read this note">
-          <button
-            type="button"
-            className={cn(s.segBtn, noteView === "scroll" && s.segOn)}
-            aria-pressed={noteView === "scroll"}
-            onClick={() => setNoteView("scroll")}
-          >
-            <AlignLeft className="h-4 w-4" aria-hidden="true" /> Scroll
-          </button>
-          <button
-            type="button"
-            className={cn(s.segBtn, noteView !== "scroll" && s.segOn)}
-            aria-pressed={noteView !== "scroll"}
-            onClick={() => setNoteView("cards")}
-          >
-            <Layers className="h-4 w-4" aria-hidden="true" /> Cards
-          </button>
-        </div>
-      ) : null}
+    <div className={cn(s.root, "sb-ui", data && noteView !== "scroll" && s.rootCards)} style={style}>
+      <TopBar crumb={crumb} view={data ? (noteView === "scroll" ? "scroll" : "cards") : undefined} onViewChange={setNoteView} />
       <div style={{ marginTop: 12 }}>{body}</div>
       {data ? (
         <PastQuestionsSheet

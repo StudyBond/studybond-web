@@ -16,7 +16,7 @@ export default function StudyNotePage() {
   const { subscription } = useDashboardPremiumData(isPremium);
 
   return (
-    <LearnerShell profile={profile} subscriptionData={subscription.data ?? undefined} isPremium={isPremium}>
+    <LearnerShell profile={profile} subscriptionData={subscription.data ?? undefined} isPremium={isPremium} fullScreenOnPhone>
       <StudyModeGate>
         <NoteReader slug={params.slug} />
       </StudyModeGate>
