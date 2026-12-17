@@ -60,7 +60,8 @@ export function buildCards(content: NoteContent): NoteCard[] {
     const name = `Fact ${index + 1} of ${content.facts.length}`;
     if (fact.exampleCard && fact.example) {
       cards.push({ kind: "fact", name, index, part: "rule" });
-      cards.push({ kind: "fact", name: `${name}, example`, index, part: "example" });
+      // Its own name, so the card does not read as a second "Fact 1".
+      cards.push({ kind: "fact", name: `Example ${index + 1} of ${content.facts.length}`, index, part: "example" });
     } else {
       cards.push({ kind: "fact", name, index });
     }

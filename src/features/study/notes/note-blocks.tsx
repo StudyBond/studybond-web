@@ -24,16 +24,43 @@ function Symbols({ text }: { text: string }) {
   );
 }
 
-/** Note text: plain, with **bold** as the only mark-up. Numbers like 3 600 never break across lines. */
+/** Maths written between $ signs, drawn by KaTeX inside the line (a root bar over 49 × 2, real fractions).
+    Between $$ signs it is a line of working on its own line, as on a board. */
+function InlineMath({ latex, line }: { latex: string; line?: boolean }) {
+  const html = useMemo(() => katex.renderToString(latex, { throwOnError: false, displayMode: !!line }), [latex, line]);
+  // KaTeX's own output from a note file the team wrote.
+  return <span className={line ? s.mathLine : s.mathIn} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+const MATH = /(\$\$[^$]+\$\$|\$[^$]+\$)/g;
+
+/** Plain text with $maths$ and $$lines of working$$ in it. */
+function TextAndMath({ text }: { text: string }) {
+  const parts = text.split(MATH);
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (i % 2 === 0) return <Symbols key={i} text={part} />;
+        const line = part.startsWith("$$");
+        return <InlineMath key={i} latex={line ? part.slice(2, -2) : part.slice(1, -1)} line={line} />;
+      })}
+    </>
+  );
+}
+
+/** Note text: plain, with **bold**, $maths$ and $$working$$ as the only mark-up. Numbers like 3 600 never break across lines. */
 export function NoteText({ text }: { text: string }) {
-  const kept = text.replace(/(\d) (?=\d{3}(?!\d))/g, "$1 ");
+  const kept = text
+    .split(MATH)
+    .map((part, k) => (k % 2 === 1 ? part : part.replace(/(\d) (?=\d{3}(?!\d))/g, "$1 ")))
+    .join("");
   const parts = kept.split(/(\*\*[^*]+\*\*)/g);
   return (
     <>
       {parts.map((part, i) =>
         part.startsWith("**") && part.endsWith("**")
-          ? <b key={i}><Symbols text={part.slice(2, -2)} /></b>
-          : <Symbols key={i} text={part} />,
+          ? <b key={i}><TextAndMath text={part.slice(2, -2)} /></b>
+          : <TextAndMath key={i} text={part} />,
       )}
     </>
   );

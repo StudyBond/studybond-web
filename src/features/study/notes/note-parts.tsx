@@ -155,9 +155,7 @@ export function FactBody({
   }
   return (
     <div>
-      {part === "example" ? (
-        <h2 className={s.h2}><NoteText text={fact.title} /></h2>
-      ) : (
+      {part === "example" ? null : (
         <>
           <p style={large ? { fontSize: "calc(16px * var(--ts))" } : undefined}><NoteText text={fact.text} /></p>
           {fact.blocks ? <div style={{ marginTop: 12 }}><NoteBlocks blocks={fact.blocks} /></div> : null}
@@ -165,7 +163,7 @@ export function FactBody({
       )}
       {fact.example ? (
         <div className={s.ex}>
-          <p className={s.exLabel}>Example · {fact.example.from}</p>
+          <p className={s.exLabel}>{part === "example" ? `JAMB ${fact.example.from}` : `Example · ${fact.example.from}`}</p>
           <p className={s.exQ}><NoteText text={fact.example.question} /></p>
           <ol>
             {fact.example.steps.map((step, i) => (

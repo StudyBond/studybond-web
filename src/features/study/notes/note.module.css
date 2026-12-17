@@ -101,6 +101,13 @@
 .mlW { display: block; font-size: calc(13px * var(--ts)); color: var(--ui-ink-3); font-family: var(--ui-body); font-weight: 400; margin-top: 2px; }
 .rule { margin-top: 6px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
 .formula { padding: 6px 0 12px; text-align: center; color: #f0a24e; font-size: 20px; overflow-x: auto; }
+/* $maths$ inside a line of text: never split across two lines. */
+.mathIn { white-space: nowrap; }
+.mathIn :global(.katex) { font-size: 1.08em; }
+/* $$working$$: one line of working on its own line, from the left, as a teacher writes it. Scrolls sideways rather than squash. */
+.mathLine { display: block; margin: 6px 0 4px; overflow-x: auto; overflow-y: hidden; }
+.mathLine :global(.katex-display) { margin: 0; text-align: left; }
+.mathLine :global(.katex-display > .katex) { text-align: left; font-size: 1.12em; }
 .ladder { display: flex; align-items: flex-end; gap: 6px; margin-top: 4px; }
 .ladder > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ladder b { display: block; width: 100%; background: rgba(224, 144, 64, 0.75); border-radius: 4px 4px 0 0; transform-origin: bottom; }
