@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, ChevronRight } from "lucide-react";
 
-import type { NoteBlock, NoteContent, StudyNote } from "@/lib/api/study-notes";
+import type { NoteBlock, NoteContent, StudyNote } from "./note-types";
 import { cn } from "@/lib/utils/cn";
 import { NoteBlocks, NoteBlockView, NoteText, Reveal } from "./note-blocks";
 import s from "./note.module.css";

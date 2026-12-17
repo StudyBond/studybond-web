@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-import type { NoteBlock } from "@/lib/api/study-notes";
+import type { NoteBlock } from "./note-types";
 import { NoteText } from "./note-blocks";
 import s from "./note.module.css";
 

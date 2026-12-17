@@ -1,6 +1,6 @@
 "use client";
 
-import type { StudyNote } from "@/lib/api/study-notes";
+import type { StudyNote } from "./note-types";
 import { cn } from "@/lib/utils/cn";
 import { NoteBlocks, NoteText } from "./note-blocks";
 import { CheckPart, FactBody, KindsPart, SlipBox, StartPart, WordsPart, YearGrid } from "./note-parts";

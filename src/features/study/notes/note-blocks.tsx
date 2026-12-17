@@ -5,7 +5,7 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import { motion, useReducedMotion } from "framer-motion";
 
-import type { NoteBlock } from "@/lib/api/study-notes";
+import type { NoteBlock } from "./note-types";
 import { cn } from "@/lib/utils/cn";
 import { MoleculeView } from "./note-molecule";
 import s from "./note.module.css";

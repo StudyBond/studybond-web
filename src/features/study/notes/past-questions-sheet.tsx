@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
-import type { NoteContent } from "@/lib/api/study-notes";
+import type { NoteContent } from "./note-types";
 import { cn } from "@/lib/utils/cn";
 import s from "./note.module.css";
 

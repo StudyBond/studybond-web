@@ -1,4 +1,4 @@
-import type { NoteBlock, NoteContent } from "@/lib/api/study-notes";
+import type { NoteBlock, NoteContent } from "./note-types";
 
 /* A note as a deck of cards, one idea per card, in the order the approved
    design uses: about → start here → words (at most 5 a card) → the "after"
