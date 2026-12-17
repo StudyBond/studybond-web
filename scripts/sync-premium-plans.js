@@ -30,6 +30,7 @@ async function main() {
       status: b.status,
       priceNaira: b.premium.priceNaira,
       durationMonths: b.premium.durationMonths,
+      hasGroup: b.premium.hasGroup === true,
     }));
 
   if (boards.length === 0) {

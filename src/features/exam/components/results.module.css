@@ -162,6 +162,7 @@
 @keyframes inL { from { opacity: 0; transform: translateX(-12px); } }
 /* --ts is the student's text size (1, 1.15 or 1.3), set inline on .page. It
    scales the reading text and its labels; buttons and bars keep their size. */
+.own { font-weight: 600; color: #f5c890; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px; margin-bottom: 11px; font-size: calc(12.5px * var(--ts)); color: var(--t3); }
 .metaPaper { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; }
 .metaPaper .dot { width: 6px; height: 6px; }

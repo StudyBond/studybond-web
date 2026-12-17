@@ -20,6 +20,8 @@ export type CreateDuelPayload = {
   durationSeconds?: number;
   /** One subject, 15 taster questions, 14 minutes. Always on for free hosts. */
   isTaster?: boolean;
+  /** "Include set-book questions" (JAMB English): the host decides for both players. */
+  includeSetBook?: boolean;
 };
 
 export async function createDuelSession(
@@ -56,6 +58,24 @@ export async function joinDuelSession(code: string) {
         "idempotency-key": `duel-join-${code}-${Date.now()}`,
       },
     },
+  );
+
+  return response.data;
+}
+
+export type DuelSocketTicket = {
+  ticket: string;
+  expiresAt: string;
+  socketPath: string;
+};
+
+/* A one-time, 60-second ticket to open this duel's live socket. Ask for a
+   new one on every connect: the login token never goes in the socket
+   address. */
+export async function getDuelSocketTicket(sessionId: number) {
+  const response = await apiClient<SuccessEnvelope<DuelSocketTicket>>(
+    `/api/duel/sessions/${sessionId}/socket-ticket`,
+    { method: "POST" },
   );
 
   return response.data;

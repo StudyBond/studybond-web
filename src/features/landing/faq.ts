@@ -35,7 +35,7 @@ export const LANDING_FAQ: LandingFaqItem[] = [
   {
     question: "Which JAMB subjects can I practise?",
     answer:
-      "Use of English, Physics, Chemistry, Biology, Mathematics, Government, Christian Religious Studies and Economics. We keep adding more.",
+      "Use of English, Physics, Chemistry, Biology, Mathematics, Government, Economics, Principles of Accounts, Literature in English, Christian Religious Studies and Islamic Religious Studies. We keep adding more.",
   },
   {
     question: "Is there a StudyBond app?",
@@ -50,8 +50,8 @@ export const LANDING_FAQ: LandingFaqItem[] = [
   {
     question: "When is the 2027 UTME?",
     answer:
-      "JAMB hasn't announced the dates yet. A timetable the government proposed in October 2026 puts the UTME between 15 and 25 March 2027, earlier than usual.",
-    tail: "As of November 2026.",
+      "JAMB's 2027 timetable puts the UTME between 15 and 25 March 2027. Registration opened on 7 December 2026 and closes in mid-January 2027, and the optional mock exam is on 20 February 2027.",
+    tail: "As of December 2026.",
   },
 ];
 

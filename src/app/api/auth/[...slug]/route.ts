@@ -94,7 +94,7 @@ async function forwardProtectedAuthRequest(
       : await request.text().then((value) => value || undefined);
 
   try {
-    const { response, refreshedTokens } = await authorizedBackendRequest(
+    const { response, refreshedTokens, parked } = await authorizedBackendRequest(
       request,
       backendPath,
       {
@@ -113,7 +113,9 @@ async function forwardProtectedAuthRequest(
       setWebAuthCookies(nextResponse, refreshedTokens);
     }
 
-    if (backendPath.endsWith("/logout") || response.status === 401) {
+    // A parked device keeps its login (it can take the account back), except
+    // when it signs out.
+    if (backendPath.endsWith("/logout") || (response.status === 401 && !parked)) {
       clearWebAuthCookies(nextResponse);
     }
 
@@ -136,11 +138,12 @@ async function forwardAuthRequest(
   const queryString = request.nextUrl.search || "";
   const backendPath = `/api/auth/${endpoint}${queryString}`;
 
-  if (method === "GET" && endpoint === "me") {
+  // "session": live or parked. Read by the parked screen and the exam poll.
+  if (method === "GET" && (endpoint === "me" || endpoint === "session")) {
     return forwardProtectedAuthRequest(request, backendPath, method);
   }
 
-  if (method === "POST" && (endpoint === "logout" || endpoint === "me")) {
+  if (method === "POST" && (endpoint === "logout" || endpoint === "me" || endpoint === "session/use-here")) {
     return forwardProtectedAuthRequest(request, backendPath, method);
   }
 

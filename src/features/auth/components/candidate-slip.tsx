@@ -12,6 +12,8 @@ export type SlipValues = {
   goalLabel: string;
   goal: string;
   target: string;
+  /* The parent or guardian box is ticked: the slip's line is signed "Agreed". */
+  consent: boolean;
   freePaper: string;
 };
 
@@ -65,6 +67,10 @@ export function CandidateSlip({ values }: { values: SlipValues }) {
               <span>Plan</span>
               <b>Free</b>
             </div>
+          </div>
+          <div className="au-sign">
+            <span>Parent or guardian</span>
+            <div className="au-sign-line">{values.consent ? <i>Agreed</i> : <em>Not ticked yet</em>}</div>
           </div>
           <div className="au-free">
             <h4>Free with your account</h4>

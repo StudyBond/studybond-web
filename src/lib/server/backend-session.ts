@@ -154,6 +154,19 @@ export function clearWebAuthCookies(response: NextResponse) {
   });
 }
 
+/* A parked session: another premium device took the account over. The
+   backend answers 401 SESSION_PARKED, but the login is still good (the
+   student can take it back with one tap), so the caller must keep the
+   cookies and must not spend a token renewal on it. */
+async function isParkedReply(response: Response): Promise<boolean> {
+  if (response.status !== 401) return false;
+  try {
+    return backendError(await response.clone().json()).code === "SESSION_PARKED";
+  } catch {
+    return false;
+  }
+}
+
 export async function authorizedBackendRequest(
   request: NextRequest,
   path: string,
@@ -193,10 +206,15 @@ export async function authorizedBackendRequest(
 
   let response = await perform(accessToken);
 
+  if (await isParkedReply(response)) {
+    return { response, refreshedTokens: null, parked: true };
+  }
+
   if (response.status !== 401 || !refreshToken) {
     return {
       response,
       refreshedTokens: null,
+      parked: false,
     };
   }
 
@@ -222,6 +240,7 @@ export async function authorizedBackendRequest(
     return {
       response,
       refreshedTokens: null,
+      parked: false,
     };
   }
 
@@ -229,5 +248,6 @@ export async function authorizedBackendRequest(
   return {
     response,
     refreshedTokens,
+    parked: await isParkedReply(response),
   };
 }

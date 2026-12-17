@@ -16,6 +16,12 @@ export async function DELETE(request: NextRequest, context: OptionalSlugRouteCon
   return forwardAuthorizedRoute(request, context, "users", "DELETE");
 }
 
+/* POST /api/users/parent-consent records the tick from the one-time
+   parent or guardian card. */
+export async function POST(request: NextRequest, context: OptionalSlugRouteContext) {
+  return forwardAuthorizedRoute(request, context, "users", "POST");
+}
+
 /* PUT /api/users/avatar saves the student's avatar. */
 export async function PUT(request: NextRequest, context: OptionalSlugRouteContext) {
   return forwardAuthorizedRoute(request, context, "users", "PUT");

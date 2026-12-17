@@ -59,7 +59,7 @@ type ExamStoreState = {
 
 type ExamStoreActions = {
   /** Initialize the store for a new exam session */
-  initSession: (examId: number, questionIds: number[], timeAllowedSeconds: number, startedAt: string, questionSubjects?: string[]) => void;
+  initSession: (examId: number, questionIds: number[], timeAllowedSeconds: number, startedAt: string, questionSubjects?: string[], clockOffsetMs?: number) => void;
 
   /** Set the answer for a question */
   setAnswer: (questionId: number, answer: OptionKey | null) => void;
@@ -182,9 +182,12 @@ const initialState: ExamStoreState = {
 export const useExamStore = create<ExamStoreState & ExamStoreActions>()((set, get) => ({
   ...initialState,
 
-  initSession: (examId, questionIds, timeAllowedSeconds, startedAt, questionSubjects) => {
-    // Calculate remaining time based on when the exam actually started
-    const elapsedSeconds = Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000);
+  initSession: (examId, questionIds, timeAllowedSeconds, startedAt, questionSubjects, clockOffsetMs = 0) => {
+    // Time left from when the exam actually started, on the server's clock:
+    // the device clock plus its measured offset, so a phone set wrong
+    // doesn't add or take away time.
+    const serverNowMs = Date.now() + clockOffsetMs;
+    const elapsedSeconds = Math.floor((serverNowMs - new Date(startedAt).getTime()) / 1000);
     const remaining = Math.max(0, timeAllowedSeconds - elapsedSeconds);
 
     const states = new Map<number, QuestionState>();

@@ -19,6 +19,9 @@ export type BoardPremiumPlan = PremiumPlan & {
   name: string;
   examName: string;
   status: "OPEN" | "COMING_SOON";
+  /** Premium here comes with a private WhatsApp group. Missing in an old
+   *  fallback copy, which then leaves the group line out. */
+  hasGroup?: boolean;
 };
 
 /** The copy used when the backend cannot be reached at build time. */

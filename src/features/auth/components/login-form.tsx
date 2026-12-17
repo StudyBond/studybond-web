@@ -5,6 +5,8 @@ import { buildWebDeviceContext } from "@/features/auth/lib/device-context";
 import { buildVerifyOtpUrl } from "@/features/auth/lib/build-verify-otp-url";
 import { safeNext } from "@/features/auth/lib/safe-next";
 import { ApiError } from "@/lib/api/client";
+import { runningExamsFromError, type RunningExamElsewhere } from "@/lib/api/auth";
+import { describeRunningExam, RUNNING_EXAM_CONSEQUENCE } from "@/features/auth/lib/running-exam-text";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Route } from "next";
 import Link from "next/link";
@@ -30,7 +32,7 @@ const NOTES: Record<string, { band: string; title: string; body: string; good?: 
   replaced: {
     band: "Signed out on this device",
     title: "You were signed out here",
-    body: "Your account was opened on another device, so we closed it on this one. Premium works on one device at a time, so logging in here signs you out there.",
+    body: "Your account was opened on another device, so we closed it on this one. Premium works on one device at a time.",
     passwordLink: true,
   },
   reset: {
@@ -61,6 +63,10 @@ export function LoginForm() {
   /* The right password, on an account waiting to be deleted (409
      ACCOUNT_DELETION_PENDING): offer "Keep my account" with the same details. */
   const [pending, setPending] = useState<{ values: LoginFormValues; scheduledFor: string } | null>(null);
+  /* The right password, but the device that would be paused is mid-exam (409
+     EXAM_RUNNING_ELSEWHERE): say so, and let the student choose. `keep` is
+     true when it came from "Keep my account". */
+  const [interrupt, setInterrupt] = useState<{ values: LoginFormValues; exams: RunningExamElsewhere[]; keep: boolean } | null>(null);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(schema),
     /* Sign-up's "Log in to keep it" passes the email along. */
@@ -69,9 +75,9 @@ export function LoginForm() {
   const errors = form.formState.errors;
   const tooManyDevices = mutation.isError && errorCode(mutation.error) === "MAX_DEVICES_REACHED";
 
-  function loginBody(values: LoginFormValues) {
+  function loginBody(values: LoginFormValues, confirmExamTakeover = false) {
     const device = buildWebDeviceContext();
-    return { ...values, deviceName: device.deviceName, device };
+    return { ...values, deviceName: device.deviceName, device, ...(confirmExamTakeover ? { confirmExamTakeover: true } : {}) };
   }
 
   function carryOn(email: string, response: Awaited<ReturnType<typeof mutation.mutateAsync>>) {
@@ -87,9 +93,13 @@ export function LoginForm() {
       carryOn(values.email, await mutation.mutateAsync(loginBody(values)));
     } catch (error) {
       const scheduledFor = deletionPendingDate(error);
+      const exams = runningExamsFromError(error);
       if (scheduledFor) {
         mutation.reset();
         setPending({ values, scheduledFor });
+      } else if (exams) {
+        mutation.reset();
+        setInterrupt({ values, exams, keep: false });
       }
       /* Anything else shows above the form from the mutation state. */
     }
@@ -99,9 +109,30 @@ export function LoginForm() {
     if (!pending) return;
     try {
       carryOn(pending.values.email, await keep.mutateAsync(loginBody(pending.values)));
-    } catch {
-      /* Shown under the button from the mutation state. */
+    } catch (error) {
+      const exams = runningExamsFromError(error);
+      if (exams) {
+        keep.reset();
+        setInterrupt({ values: pending.values, exams, keep: true });
+      }
+      /* Anything else is shown under the button from the mutation state. */
     }
+  }
+
+  async function logInAnyway() {
+    if (!interrupt) return;
+    const run = interrupt.keep ? keep : mutation;
+    try {
+      carryOn(interrupt.values.email, await run.mutateAsync(loginBody(interrupt.values, true)));
+    } catch {
+      /* Shown under the buttons from the mutation state. */
+    }
+  }
+
+  function cancelInterrupt() {
+    setInterrupt(null);
+    mutation.reset();
+    keep.reset();
   }
 
   function useAnotherAccount() {
@@ -111,6 +142,44 @@ export function LoginForm() {
   }
 
   const signupHref = next ? `/signup?next=${encodeURIComponent(next)}` : "/signup";
+
+  if (interrupt) {
+    const run = interrupt.keep ? keep : mutation;
+    return (
+      <AuthFrame topQuestion="Not you?" topLabel="Use another account" topHref="/login" onTopClick={cancelInterrupt}>
+        <PhoneClaim />
+        <AuthHead title="You have an exam running on another device">
+          <p>Premium works on one device at a time.</p>
+        </AuthHead>
+
+        <div className="au-note" role="status">
+          <div className="au-note-band">
+            <PhoneIcon />
+            <span>Exam in progress</span>
+          </div>
+          <div className="au-note-main">
+            {interrupt.exams.length > 0 ? (
+              interrupt.exams.map((exam) => <p key={exam.examId}>{describeRunningExam(exam)}</p>)
+            ) : (
+              <p>Your other device is in the middle of an exam.</p>
+            )}
+            <p>{RUNNING_EXAM_CONSEQUENCE}</p>
+          </div>
+        </div>
+
+        <div className="au-stack">
+          {run.isError ? <AuthAlert>{safeErrorMessage(run.error)}</AuthAlert> : null}
+          <button type="button" className="au-btn" onClick={() => void logInAnyway()} disabled={run.isPending} aria-busy={run.isPending || undefined}>
+            Log in here anyway
+            {run.isPending ? <span className="au-spin" aria-hidden="true" /> : null}
+          </button>
+          <button type="button" className="au-btn au-btn-s" onClick={cancelInterrupt} disabled={run.isPending}>
+            Cancel, let it finish there
+          </button>
+        </div>
+      </AuthFrame>
+    );
+  }
 
   if (pending) {
     const keepDevices = keep.isError && errorCode(keep.error) === "MAX_DEVICES_REACHED";

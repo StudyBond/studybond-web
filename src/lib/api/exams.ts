@@ -25,6 +25,29 @@ export interface StartExamPayload {
   institutionCode?: string;
   examType?: ExamType;
   subjects: Subject[];
+  /**
+   * "Include set-book questions" (JAMB English). Left out, the server uses
+   * the student's last answer on this board; sent, it is also remembered.
+   */
+  includeSetBook?: boolean;
+}
+
+/** One subject served in paper order, and its board's set book. */
+export interface SetBookSubject {
+  subject: string;
+  /** The board's current set book, or null when none is set. */
+  title: string | null;
+  questionCount: number;
+  /** Enough questions for the set-book section: show the tickbox only then. */
+  available: boolean;
+  /** Some of these questions were written by StudyBond. */
+  studyBondWritten: boolean;
+}
+
+export interface SetBookInfo {
+  /** The student's last answer on this board. Starts true. */
+  includeSetBook: boolean;
+  subjects: SetBookSubject[];
 }
 
 export interface StartDailyChallengePayload {
@@ -94,12 +117,31 @@ function shouldClearSubmitIdempotencyKeyOnError(error: unknown) {
   return status > 0 && status < 500 && status !== 409 && status !== 429;
 }
 
+/**
+ * How far this device's clock is from the server's, measured the moment a
+ * timed paper's reply arrives. Done here, not when the exam screen opens,
+ * because the reply can sit in the query cache (or IndexedDB) for minutes
+ * first. 0 when the server sent no serverNow (an older backend).
+ */
+function withClockOffset(data: ExamSessionData): ExamSessionData {
+  const serverNow = data.serverNow ? Date.parse(data.serverNow) : NaN;
+  return Number.isFinite(serverNow) ? { ...data, clockOffsetMs: serverNow - Date.now() } : data;
+}
+
 // ─── API Functions ───
 
 /** Check user's exam limits and credits. */
 export async function getExamEligibility() {
   const response = await apiClient<SuccessEnvelope<ExamEligibilityResult>>(
     "/api/exams/eligibility",
+  );
+  return response.data;
+}
+
+/** The set book for subjects served in paper order, and the student's last tick. */
+export async function getSetBook() {
+  const response = await apiClient<SuccessEnvelope<SetBookInfo>>(
+    "/api/exams/set-book",
   );
   return response.data;
 }
@@ -113,7 +155,7 @@ export async function startExam(payload: StartExamPayload) {
       body: JSON.stringify(payload),
     },
   );
-  return response.data;
+  return withClockOffset(response.data);
 }
 
 /** Start a global daily challenge. */
@@ -125,7 +167,7 @@ export async function startDailyChallenge(payload: StartDailyChallengePayload) {
       body: JSON.stringify(payload),
     },
   );
-  return response.data;
+  return withClockOffset(response.data);
 }
 
 /** Get questions for an in-progress exam (resume after page refresh). */
@@ -133,7 +175,7 @@ export async function getExamQuestions(examId: number) {
   const response = await apiClient<SuccessEnvelope<ExamSessionData>>(
     `/api/exams/${examId}/questions`,
   );
-  return response.data;
+  return withClockOffset(response.data);
 }
 
 /** Submit exam answers and receive scored results. */
@@ -216,7 +258,7 @@ export async function retakeExam(examId: number) {
       },
     },
   );
-  return response.data;
+  return withClockOffset(response.data);
 }
 
 /** Start a bookmark exam from the user's saved questions. */
@@ -228,5 +270,5 @@ export async function startBookmarkExam(payload?: { subject?: string }) {
       body: JSON.stringify(payload ?? {}),
     },
   );
-  return response.data;
+  return withClockOffset(response.data);
 }

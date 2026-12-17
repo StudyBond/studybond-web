@@ -79,6 +79,8 @@ export type LoginPayload = {
   deviceId?: string;
   deviceName?: string;
   device?: DeviceFingerprintPayload;
+  /** Set after the student saw "exam running on another device" and chose to carry on. */
+  confirmExamTakeover?: boolean;
 };
 
 /** A student's class stream in secondary school. */
@@ -93,10 +95,40 @@ export type SignupPayload = {
   targetScore?: number;
   /** Required by boards that ask for it instead of the course (JAMB). */
   department?: Department;
+  /** The version of the parent or guardian sentence the student ticked. */
+  parentConsentVersion: string;
   deviceId?: string;
   deviceName?: string;
   device?: DeviceFingerprintPayload;
 };
+
+/** GET/POST /api/users/parent-consent: the one-time card for students who
+ *  signed up before the box. */
+export type ParentConsentStatus = {
+  needed: boolean;
+  version: string;
+  statement: string;
+};
+
+/** "How did you hear about StudyBond?" (new students only, asked once). */
+export type SignupSourceAnswer =
+  | "TIKTOK"
+  | "YOUTUBE"
+  | "WHATSAPP"
+  | "INSTAGRAM"
+  | "FACEBOOK"
+  | "X"
+  | "GOOGLE"
+  | "FRIEND"
+  | "SCHOOL"
+  | "OTHER";
+
+/** GET/POST /api/users/signup-source: whether to show the one-time card. */
+export type SignupSourceStatus = {
+  needed: boolean;
+};
+
+export type SignupSourcePayload = { answer: SignupSourceAnswer; otherText?: string } | { skip: true };
 
 export type VerifyOtpPayload = {
   email: string;
@@ -104,6 +136,8 @@ export type VerifyOtpPayload = {
   deviceId?: string;
   deviceName?: string;
   device?: DeviceFingerprintPayload;
+  /** Set after the student saw "exam running on another device" and chose to carry on. */
+  confirmExamTakeover?: boolean;
 };
 
 export type ForgotPasswordPayload = {
@@ -252,6 +286,8 @@ export type ExamQuestion = {
   parentQuestionImageUrl: string | null;
   subject: string;
   topic: string | null;
+  /** Written by StudyBond (set-book questions), not a real past question. */
+  isStudyBondQuestion?: boolean;
 };
 
 export type ExamSessionData = {
@@ -265,6 +301,12 @@ export type ExamSessionData = {
   timeAllowedSeconds: number;
   startedAt: string;
   expiresAt: string;
+  /** The server clock when the reply was sent (backend 2026-12-13). */
+  serverNow?: string;
+  /** Server clock minus this device's clock, worked out when the reply
+      arrived (withClockOffset in lib/api/exams.ts). The timer adds it to
+      Date.now(), so a wrong device clock doesn't change time left. */
+  clockOffsetMs?: number;
   questions: ExamQuestion[];
 };
 

@@ -16,6 +16,7 @@ import { displayImageUrl } from "@/lib/utils/image-url";
 import { cn } from "@/lib/utils/cn";
 
 import s from "./results.module.css";
+import { studyBondLabel } from "./studybond-question";
 
 const VERDICT = { r: "Correct", w: "Wrong", b: "No answer" } as const;
 
@@ -143,6 +144,12 @@ export const ReviewCard = forwardRef<HTMLElement, ReviewCardProps>(function Revi
           <>
             <span aria-hidden="true">·</span>
             <span>{q.topic}</span>
+          </>
+        ) : null}
+        {studyBondLabel(q) ? (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className={s.own}>{studyBondLabel(q)}</span>
           </>
         ) : null}
       </div>

@@ -51,7 +51,7 @@ export async function forwardAuthorizedRoute(
       : await request.text().then((value) => value || undefined);
 
   try {
-    const { response, refreshedTokens } = await authorizedBackendRequest(
+    const { response, refreshedTokens, parked } = await authorizedBackendRequest(
       request,
       `/api/${namespace}${pathParts}${queryString}`,
       {
@@ -67,7 +67,8 @@ export async function forwardAuthorizedRoute(
       setWebAuthCookies(nextResponse, refreshedTokens);
     }
 
-    if (response.status === 401) {
+    // A parked device keeps its login: it can take the account back.
+    if (response.status === 401 && !parked) {
       clearWebAuthCookies(nextResponse);
     }
 

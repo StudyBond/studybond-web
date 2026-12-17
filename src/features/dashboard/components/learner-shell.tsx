@@ -25,6 +25,7 @@ import { useMyAvatar } from "@/features/avatar/hooks/use-my-avatar";
 import { BoardSheet } from "@/features/home/board-sheet";
 import { ChannelPrompt } from "@/features/home/channel-sheet";
 import { boardLabel, shortName } from "@/features/home/format";
+import { SignupSourceCard } from "@/features/home/signup-source-card";
 import { useExamProfile } from "@/features/institution/hooks/use-exam-profile";
 import { NewDeviceAsk } from "@/features/notifications/asks";
 import { NotificationBell } from "@/features/notifications/bell";
@@ -72,8 +73,8 @@ const bottomTabs: NavItem[] = [
   { label: "Me", href: "/dashboard/me", icon: User, match: ["/dashboard/me", "/dashboard/settings", "/dashboard/streak"] },
 ];
 
-/* Phone top bar title for pages outside the redesign (user, 2026-11-23:
-   a plain page title, no logo strip). Longest prefix wins. Settings pages
+/* Phone top bar title for pages outside the redesign: a plain page title,
+   no logo strip. Longest prefix wins. Settings pages
    pass their own bar (back to Me + the section name). */
 const PAGE_TITLES: Array<[string, string]> = [
   ["/dashboard/settings/avatar", "Your avatar"],
@@ -215,6 +216,9 @@ export function LearnerShell({
           <PageTransition key={pathname}>{children}</PageTransition>
         </div>
       </main>
+
+      {/* New students, once, on Home: "How did you hear about StudyBond?" */}
+      <SignupSourceCard />
 
       {/* The board's WhatsApp channel, asked once per board (links set in admin). */}
       <ChannelPrompt />

@@ -16,7 +16,7 @@ type BoardRow = {
   name?: unknown;
   examName?: unknown;
   status?: unknown;
-  premium?: { priceNaira?: unknown; durationMonths?: unknown };
+  premium?: { priceNaira?: unknown; durationMonths?: unknown; hasGroup?: unknown };
 };
 
 function toPlan(row: BoardRow): BoardPremiumPlan | null {
@@ -36,6 +36,7 @@ function toPlan(row: BoardRow): BoardPremiumPlan | null {
     status: row.status === "OPEN" ? "OPEN" : "COMING_SOON",
     priceNaira: price,
     durationMonths: months,
+    hasGroup: row.premium?.hasGroup === true,
   };
 }
 

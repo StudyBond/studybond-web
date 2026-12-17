@@ -36,6 +36,7 @@ export const ChevronDown = ({ className }: P) => <Svg className={className}><pat
 export const ChevronUp = ({ className }: P) => <Svg className={className}><path d="m6 15 6-6 6 6" /></Svg>;
 export const PhoneIcon = ({ className }: P) => <Svg className={className}><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></Svg>;
 export const LaptopIcon = ({ className }: P) => <Svg className={className}><rect x="4" y="4" width="16" height="11" rx="1.5" /><path d="M2 19h20" /></Svg>;
+export const ClockIcon = ({ className }: P) => <Svg className={className}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>;
 export const InfoIcon = ({ className }: P) => <Svg className={className}><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></Svg>;
 export const ShareIcon = ({ className }: P) => (
   <Svg className={className}><path d="M12 3v12" /><path d="m8 7 4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></Svg>

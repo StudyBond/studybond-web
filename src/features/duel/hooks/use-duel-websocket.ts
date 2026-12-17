@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { getDuelSocketTicket } from "@/lib/api/duel";
+import { ApiError } from "@/lib/api/errors";
+import { announceParked, isParkedCode } from "@/lib/auth/signed-out";
 
 // ─── Backend event type constants ───
 // Mirrors DUEL_WEBSOCKET_EVENTS from the backend to avoid magic strings.
@@ -90,6 +93,28 @@ type DuelWebsocketOptions = {
  * - Reconnection is automatic with linear backoff, but halts permanently
  *   when the server sends a terminal error (e.g. connection replaced).
  */
+/* The backend's socket address never changes while the page is open, so it
+   is asked for once. */
+let socketAddress: Promise<string> | null = null;
+
+function getSocketAddress(): Promise<string> {
+  if (!socketAddress) {
+    socketAddress = fetch("/api/duel-socket-address", { cache: "no-store" })
+      .then(async (response) => {
+        const data = (await response.json()) as { success?: boolean; backendWsUrl?: string };
+        if (!response.ok || !data.success || !data.backendWsUrl) {
+          throw new Error("Could not find the live Duel server.");
+        }
+        return data.backendWsUrl;
+      })
+      .catch((error: unknown) => {
+        socketAddress = null; // ask again on the next try
+        throw error;
+      });
+  }
+  return socketAddress;
+}
+
 export function useDuelWebsocket({
   sessionId,
   myUserId,
@@ -168,6 +193,7 @@ export function useDuelWebsocket({
 
   useEffect(() => {
     if (!sessionId) return;
+    const duelId = sessionId;
 
     let mounted = true;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -291,6 +317,12 @@ export function useDuelWebsocket({
           if (payload.code === "WS_CONNECTION_REPLACED") {
             handleTerminalError("Connection replaced by another tab or device.");
             wsRef.current?.close();
+          } else if (isParkedCode(payload.code)) {
+            // Another device took the account: stop here and show the
+            // parked screen instead of reconnecting.
+            handleTerminalError("You're using StudyBond on another device.");
+            announceParked();
+            wsRef.current?.close();
           }
           return;
         }
@@ -314,16 +346,16 @@ export function useDuelWebsocket({
 
     async function connect() {
       try {
-        const response = await fetch("/api/auth/ws-token");
-        const tokenData = await response.json();
+        // A fresh one-time ticket for every connect and reconnect; the
+        // login token itself never goes in the socket address.
+        const [address, ticket] = await Promise.all([
+          getSocketAddress(),
+          getDuelSocketTicket(duelId),
+        ]);
 
         if (!mounted) return;
 
-        if (!tokenData.success || !tokenData.token || !tokenData.backendWsUrl) {
-          throw new Error(tokenData.message || "Could not retrieve websocket token.");
-        }
-
-        const wsUrl = `${tokenData.backendWsUrl}/api/duel/sessions/${sessionId}/ws?token=${tokenData.token}`;
+        const wsUrl = `${address}${ticket.socketPath}?ticket=${encodeURIComponent(ticket.ticket)}`;
         const ws = new WebSocket(wsUrl);
         wsRef.current = ws;
 
@@ -388,6 +420,14 @@ export function useDuelWebsocket({
       } catch (err) {
         if (!mounted) return;
         console.error("[Duel WS] Connection failed:", err);
+        const code = err instanceof ApiError
+          ? (err.payload as { code?: unknown } | undefined)?.code
+          : undefined;
+        if (isParkedCode(code)) {
+          // apiClient has already opened the parked screen.
+          handleTerminalError("You're using StudyBond on another device.");
+          return;
+        }
         setError(err instanceof Error ? err.message : "Connection failed");
         scheduleReconnect();
       }

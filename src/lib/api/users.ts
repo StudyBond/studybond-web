@@ -8,8 +8,41 @@ import type {
   PasswordChangeResult,
   AccountDeleteResult,
   Achievement,
+  ParentConsentStatus,
+  SignupSourcePayload,
+  SignupSourceStatus,
   SuccessEnvelope,
 } from "@/lib/api/types";
+
+/** Whether this student still has to tick the parent or guardian box. */
+export async function getParentConsent() {
+  const response = await apiClient<SuccessEnvelope<ParentConsentStatus>>("/api/users/parent-consent");
+  return response.data;
+}
+
+/** Record the tick from the one-time card. */
+export async function recordParentConsent(version: string) {
+  const response = await apiClient<SuccessEnvelope<ParentConsentStatus>>("/api/users/parent-consent", {
+    method: "POST",
+    body: JSON.stringify({ version }),
+  });
+  return response.data;
+}
+
+/** Whether this new student still gets the "How did you hear about StudyBond?" card. */
+export async function getSignupSource() {
+  const response = await apiClient<SuccessEnvelope<SignupSourceStatus>>("/api/users/signup-source");
+  return response.data;
+}
+
+/** Save the answer from that card, or the skip. */
+export async function recordSignupSource(payload: SignupSourcePayload) {
+  const response = await apiClient<SuccessEnvelope<SignupSourceStatus>>("/api/users/signup-source", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return response.data;
+}
 
 /** Fetch authenticated user's profile. */
 export async function getProfile() {

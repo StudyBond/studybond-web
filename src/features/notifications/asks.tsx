@@ -69,7 +69,7 @@ function canTurnOn(state: ThisDevice) {
 
 /* ── The sheet ── */
 
-function Sheet({ label, onDismiss, children }: { label: string; onDismiss: () => void; children: ReactNode }) {
+export function Sheet({ label, onDismiss, children }: { label: string; onDismiss: () => void; children: ReactNode }) {
   const box = useRef<HTMLElement>(null);
   useEffect(() => {
     box.current?.querySelector<HTMLElement>("h2")?.focus();
@@ -90,7 +90,7 @@ function Sheet({ label, onDismiss, children }: { label: string; onDismiss: () =>
   );
 }
 
-function ExampleAlert({ title, text, time, actions }: { title: string; text: string; time: string; actions: string[] }) {
+export function ExampleAlert({ title, text, time, actions }: { title: string; text: string; time: string; actions: string[] }) {
   return (
     <figure className={s.alert} aria-label={`Example alert: ${title}`}>
       <span className={s.aApp}>

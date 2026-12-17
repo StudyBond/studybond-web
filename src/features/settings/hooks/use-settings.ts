@@ -29,6 +29,9 @@ export function useUpdateProfile() {
       /* Me, the sidebar name box and Home read the profile under these. */
       qc.invalidateQueries({ queryKey: ["dashboard", "profile"] });
       qc.invalidateQueries({ queryKey: ["home", "dashboard"] });
+      /* The subject list is ordered by department (English, then the
+         student's own subjects), so a department change reorders it. */
+      qc.invalidateQueries({ queryKey: ["institution", "exam-profile"] });
     },
   });
 }

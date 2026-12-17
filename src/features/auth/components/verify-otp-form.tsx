@@ -7,6 +7,8 @@ import {
 import { buildWebDeviceContext } from "@/features/auth/lib/device-context";
 import { safeNext } from "@/features/auth/lib/safe-next";
 import { ApiError } from "@/lib/api/client";
+import { runningExamsFromError, type RunningExamElsewhere } from "@/lib/api/auth";
+import { describeRunningExam, RUNNING_EXAM_CONSEQUENCE } from "@/features/auth/lib/running-exam-text";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Route } from "next";
 import Link from "next/link";
@@ -63,6 +65,9 @@ export function VerifyOtpForm() {
   const [resendAvailableAt, setResendAvailableAt] = useState<string | null>(() => initialResendAvailableAt);
   const [now, setNow] = useState(() => Date.now());
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  /* The code was right, but the device that would be paused is mid-exam
+     (409 EXAM_RUNNING_ELSEWHERE). The same code still works for the retry. */
+  const [interrupt, setInterrupt] = useState<{ values: VerifyOtpFormValues; exams: RunningExamElsewhere[] } | null>(null);
   const form = useForm<VerifyOtpFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -108,22 +113,36 @@ export function VerifyOtpForm() {
     };
   }, []);
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  async function submitCode(values: VerifyOtpFormValues, confirmExamTakeover = false) {
     setStatusMessage(null);
     const device = buildWebDeviceContext();
 
-    const response = await mutation.mutateAsync({
-      ...values,
-      deviceName: device.deviceName,
-      device,
-    });
+    let response;
+    try {
+      response = await mutation.mutateAsync({
+        ...values,
+        deviceName: device.deviceName,
+        device,
+        ...(confirmExamTakeover ? { confirmExamTakeover: true } : {}),
+      });
+    } catch (error) {
+      const exams = runningExamsFromError(error);
+      if (exams && !confirmExamTakeover) {
+        mutation.reset();
+        setInterrupt({ values, exams });
+      }
+      /* Anything else shows from the mutation state. */
+      return;
+    }
 
     router.push(
       response.requiresOTP
         ? ((next ? `/login?next=${encodeURIComponent(next)}` : "/login") as Route)
         : safeNext(next),
     );
-  });
+  }
+
+  const onSubmit = form.handleSubmit((values) => submitCode(values));
 
   async function handleResend() {
     const email = form.getValues("email").trim();
@@ -157,6 +176,56 @@ export function VerifyOtpForm() {
           ? "This code has expired. Start logging in again to get a new one."
           : "This code has expired. Ask for a new one below."
         : `The code expires in ${formatCountdown(otpSecondsRemaining)}.`;
+
+  if (interrupt) {
+    return (
+      <AuthFrame topLabel="Log in instead" topHref={loginHref}>
+        <AuthHead title="You have an exam running on another device">
+          <p>Premium works on one device at a time.</p>
+        </AuthHead>
+
+        <div className="au-note" role="status">
+          <div className="au-note-band">
+            <PhoneIcon />
+            <span>Exam in progress</span>
+          </div>
+          <div className="au-note-main">
+            {interrupt.exams.length > 0 ? (
+              interrupt.exams.map((exam) => <p key={exam.examId}>{describeRunningExam(exam)}</p>)
+            ) : (
+              <p>Your other device is in the middle of an exam.</p>
+            )}
+            <p>{RUNNING_EXAM_CONSEQUENCE}</p>
+          </div>
+        </div>
+
+        <div className="au-stack">
+          {mutation.isError ? <AuthAlert>{safeErrorMessage(mutation.error)}</AuthAlert> : null}
+          <button
+            type="button"
+            className="au-btn"
+            onClick={() => void submitCode(interrupt.values, true)}
+            disabled={mutation.isPending}
+            aria-busy={mutation.isPending || undefined}
+          >
+            Approve this device anyway
+            {mutation.isPending ? <span className="au-spin" aria-hidden="true" /> : null}
+          </button>
+          <button
+            type="button"
+            className="au-btn au-btn-s"
+            onClick={() => {
+              setInterrupt(null);
+              mutation.reset();
+            }}
+            disabled={mutation.isPending}
+          >
+            Cancel, let it finish there
+          </button>
+        </div>
+      </AuthFrame>
+    );
+  }
 
   return (
     <AuthFrame topLabel="Log in instead" topHref={loginHref}>
@@ -207,8 +276,8 @@ export function VerifyOtpForm() {
           <p className="au-warn">
             <PhoneIcon />
             <span>
-              Once you approve this device, <b>your other device will be signed out.</b> Premium works on one device at
-              a time.
+              Once you approve this device, <b>your other device will be paused.</b> Premium works on one device at a
+              time, and you can switch back there with one tap.
             </span>
           </p>
         ) : null}

@@ -4,6 +4,7 @@ import { CourseCombobox } from "@/components/ui/course-combobox";
 import { useSignupMutation } from "@/features/auth/hooks/use-auth-mutations";
 import { buildWebDeviceContext } from "@/features/auth/lib/device-context";
 import { buildVerifyOtpUrl } from "@/features/auth/lib/build-verify-otp-url";
+import { PARENT_CONSENT_REASON, PARENT_CONSENT_STATEMENT, PARENT_CONSENT_VERSION } from "@/features/auth/lib/parent-consent";
 import { safeNext } from "@/features/auth/lib/safe-next";
 import { DEPARTMENTS } from "@/features/institution/components/department-picker";
 import { useStudentBoards } from "@/features/institution/hooks/use-student-boards";
@@ -39,6 +40,8 @@ const schema = z.object({
   aspiringCourse: z.string().optional(),
   department: z.enum(["SCIENCE", "ART", "COMMERCIAL"]).optional(),
   targetScore: z.string().optional(),
+  /* The parent or guardian box (lib/parent-consent.ts). */
+  parentConsent: z.boolean().refine((ticked) => ticked, "Tick this box to create your account."),
 });
 
 type SignupFormValues = z.infer<typeof schema>;
@@ -138,6 +141,7 @@ export function SignupForm() {
       institution: linkedBoard ?? "UI",
       aspiringCourse: "",
       targetScore: "",
+      parentConsent: false,
     },
   });
   const [step, setStep] = useState<Step>(1);
@@ -145,9 +149,9 @@ export function SignupForm() {
   const nextButton = useRef<HTMLButtonElement>(null);
   const stepBoxes = { 1: useRef<HTMLDivElement>(null), 2: useRef<HTMLDivElement>(null), 3: useRef<HTMLDivElement>(null) };
 
-  const [selectedBoard, fullName, email, department, aspiringCourse, targetScore] = useWatch({
+  const [selectedBoard, fullName, email, department, aspiringCourse, targetScore, parentConsent] = useWatch({
     control: form.control,
-    name: ["institution", "fullName", "email", "department", "aspiringCourse", "targetScore"],
+    name: ["institution", "fullName", "email", "department", "aspiringCourse", "targetScore", "parentConsent"],
   });
   const activeBoard = boards.find((board) => board.code === selectedBoard);
   const scoreMax = activeBoard?.targetScoreMax ?? 100;
@@ -231,6 +235,7 @@ export function SignupForm() {
         aspiringCourse: asksDepartment ? undefined : values.aspiringCourse || undefined,
         department: asksDepartment ? values.department : undefined,
         targetScore: Number.isFinite(target) ? target : undefined,
+        parentConsentVersion: PARENT_CONSENT_VERSION,
         deviceName: device.deviceName,
         device,
       }).catch(() => null);
@@ -268,6 +273,7 @@ export function SignupForm() {
     goalLabel: asksDepartment ? "Department" : "Course",
     goal: asksDepartment ? departmentLabel : (aspiringCourse ?? "").trim(),
     target: targetScore ? `${targetScore} / ${scoreMax}` : "",
+    consent: Boolean(parentConsent),
     freePaper: shortExam
       ? `One full ${shortExam} paper, with up to 3 tries`
       : "One full paper for your exam, with up to 3 tries",
@@ -470,6 +476,31 @@ export function SignupForm() {
             error={errors.password?.message}
             {...form.register("password")}
           />
+          <div className="au-field">
+            <label
+              className={`au-consent${parentConsent ? " on" : ""}${errors.parentConsent ? " bad" : ""}`}
+            >
+              <input
+                className="sr"
+                type="checkbox"
+                aria-invalid={errors.parentConsent ? true : undefined}
+                aria-describedby={errors.parentConsent ? "consent-note consent-error" : "consent-note"}
+                {...form.register("parentConsent")}
+              />
+              <span className="au-box" aria-hidden="true">
+                <CheckIcon />
+              </span>
+              <span className="au-consent-text">
+                <b>{PARENT_CONSENT_STATEMENT}</b>
+                <small id="consent-note">{PARENT_CONSENT_REASON}</small>
+              </span>
+            </label>
+            {errors.parentConsent ? (
+              <p className="au-err" id="consent-error" role="alert">
+                {errors.parentConsent.message}
+              </p>
+            ) : null}
+          </div>
         </div>
 
         <div className="au-nav">

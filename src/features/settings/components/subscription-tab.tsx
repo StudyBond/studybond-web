@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { getDashboardHome, homeKeys } from "@/features/home/api";
+import { useCommunity } from "@/features/home/community";
 import { boardLabel, dayMonth, lagosKey, priceLine, thousands } from "@/features/home/format";
 import { verifySubscription } from "@/lib/api/subscriptions";
 import { resumePaystackTransaction } from "@/lib/payments/paystack-inline";
@@ -20,12 +21,17 @@ import {
 import { Loading } from "./settings-ui";
 import s from "./settings.module.css";
 
-/* What premium opens, in the words of the premium card on Home. */
+/* What premium opens. The premium emails carry the same list
+   (studybond-backend shared/email/email.templates.ts); change both together.
+   The group line is added only when the board has a premium group. */
 const PREMIUM_GIVES = [
   "Unlimited papers on every subject",
-  "The whole question bank",
-  "Duels on full papers",
-  "Your full report card",
+  "The whole question bank, with an explanation for every question",
+  "Full Study Mode sessions on the topics you pick",
+  "Study notes for every topic",
+  "Save up to 50 questions and turn them into your own paper",
+  "Save words from your papers to your word book",
+  "Duels on full papers, and your rival’s answers after each one",
 ];
 
 const Tick = () => (
@@ -49,6 +55,7 @@ const CLOSED_NOTE =
 /** Plan: premium on this board, days left, renew; or the free plan and going premium. */
 export function SubscriptionTab() {
   const home = useQuery({ queryKey: homeKeys.home, queryFn: getDashboardHome, staleTime: 30_000, retry: 1 });
+  const community = useCommunity();
   const initiate = useInitiateSubscription();
   const verify = useVerifySubscription();
   const refreshPremium = useRefreshPremium();
@@ -159,6 +166,9 @@ export function SubscriptionTab() {
       {PREMIUM_GIVES.map((line) => (
         <li key={line}><Tick />{line}</li>
       ))}
+      {community.data?.hasGroup && community.data.boardCode === board.code ? (
+        <li><Tick />A private WhatsApp group for {boardName} premium students</li>
+      ) : null}
     </ul>
   );
 

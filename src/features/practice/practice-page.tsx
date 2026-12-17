@@ -24,7 +24,7 @@ import { getDashboardHome, homeKeys } from "@/features/home/api";
 import { boardLabel, priceLine } from "@/features/home/format";
 import { useExamProfile } from "@/features/institution/hooks/use-exam-profile";
 import { useStartDailyChallengeMutation, useStartExamMutation } from "@/features/practice/hooks/use-practice-mutations";
-import { getExamEligibility, getExamQuestions, type ExamType } from "@/lib/api/exams";
+import { getExamEligibility, getExamQuestions, getSetBook, type ExamType } from "@/lib/api/exams";
 import type { ExamProfileSubject } from "@/lib/api/institutions";
 import type { UserProfile } from "@/lib/api/types";
 import { cn } from "@/lib/utils/cn";
@@ -94,6 +94,8 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
      challenge and recent papers. Same cache entry Home uses. */
   const home = useQuery({ queryKey: homeKeys.home, queryFn: getDashboardHome, staleTime: 60_000, retry: 1 });
   const eligibility = useQuery({ queryKey: ["exam-eligibility"], queryFn: getExamEligibility });
+  /* The board's set book (JAMB English) and the student's last tick. */
+  const setBook = useQuery({ queryKey: ["exam-set-book"], queryFn: getSetBook, staleTime: 5 * 60_000, retry: 1 });
 
   const isPremium = home.data?.plan.isPremium ?? profile.isPremium;
   const boardCode = ep?.institution.code ?? home.data?.board.code ?? "";
@@ -123,6 +125,8 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
   const [premiumFor, setPremiumFor] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
+  /* null = not touched this visit, so the remembered answer applies. */
+  const [includeSetBookTick, setIncludeSetBookTick] = useState<boolean | null>(null);
 
   /* A link can ask for a mode this board does not offer (an old Practice
      link on JAMB). Fall back to past questions rather than an empty mode. */
@@ -241,6 +245,14 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
     }
   }
 
+  /* A shaded subject served in paper order whose set book has questions:
+     only then does the "Before you start" box offer the tick. */
+  const setBookSubject =
+    mode === "DAILY_CHALLENGE" || mode === "STUDY"
+      ? undefined
+      : setBook.data?.subjects.find((x) => x.available && x.title && picked.includes(x.subject));
+  const includeSetBook = includeSetBookTick ?? setBook.data?.includeSetBook ?? true;
+
   const ready =
     chosen.length > 0 &&
     !(mode === "DAILY_CHALLENGE" && (chosen.length !== maxSubjects || challengeDone || challengeClosed));
@@ -270,7 +282,12 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
       const res =
         mode === "DAILY_CHALLENGE"
           ? await startChallenge.mutateAsync({ subjects: picked })
-          : await startExam.mutateAsync({ examType: mode as ExamType, subjects: picked });
+          : await startExam.mutateAsync({
+              examType: mode as ExamType,
+              subjects: picked,
+              ...(setBookSubject ? { includeSetBook } : {}),
+            });
+      if (setBookSubject) queryClient.invalidateQueries({ queryKey: ["exam-set-book"] }).catch(() => {});
       queryClient.prefetchQuery({ queryKey: ["exam-session", res.examId], queryFn: () => getExamQuestions(res.examId) }).catch(() => {});
       router.push(`/exams/${res.examId}`);
     } catch (err) {
@@ -482,6 +499,27 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
                 </span>
               ))}
             </div>
+            {setBookSubject ? (
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={includeSetBook}
+                className={cn(s.book, includeSetBook && s.bookOn)}
+                disabled={starting}
+                onClick={() => setIncludeSetBookTick(!includeSetBook)}
+              >
+                <span className={s.bookBox} aria-hidden="true">{includeSetBook ? <TickIcon /> : null}</span>
+                <span className={s.bookText}>
+                  <b>Include {setBookSubject.title} questions</b>
+                  <small>
+                    {includeSetBook
+                      ? `5 to 10 questions on the set book, in ${setBookSubject.subject}, like the real paper.`
+                      : `Grammar questions take their places in ${setBookSubject.subject}.`}
+                    {setBookSubject.studyBondWritten ? " We wrote these ones ourselves; they are marked in the paper." : ""}
+                  </small>
+                </span>
+              </button>
+            ) : null}
             <ol className={s.rules}>
               <li><span>1</span><span><b>Stay on this tab.</b> If you leave, a countdown starts, and the paper submits itself when it runs out.</span></li>
               <li><span>2</span><span><b>No screenshots or screen recording.</b> Copy, paste and right-click are off during the paper.</span></li>

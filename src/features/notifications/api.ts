@@ -59,6 +59,8 @@ export type AlertSwitches = {
   subscription: boolean;
   reports: boolean;
   announcements: boolean;
+  /** Lagos time, 6 to 22. */
+  streakReminderHour: number;
 };
 
 export type AlertDevice = {

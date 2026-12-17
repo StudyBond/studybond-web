@@ -82,7 +82,7 @@ export function SignedOutNotice() {
           <a className="sbo-btn" href={loginHref}>
             Log in here again
           </a>
-          <p className="sbo-small">Logging in here signs you out on the other device.</p>
+          <p className="sbo-small">Logging in here pauses it on the other device.</p>
           <a className="sbo-link" href="/forgot-password">
             Wasn&apos;t you? Change your password
           </a>

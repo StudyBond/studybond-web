@@ -2,6 +2,7 @@
 
 import type { Route } from "next";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -10,6 +11,7 @@ import { DuelScreen } from "@/features/duel/components/duel-screen";
 import { useExamProfile } from "@/features/institution/hooks/use-exam-profile";
 import { useCreateDuelMutation, useDuelDurationOptions } from "@/features/duel/hooks/use-duel";
 import { useChallenge, useDuelHome } from "@/features/duel/hooks/use-duel-play";
+import { getSetBook } from "@/lib/api/exams";
 import type { ExamProfileSubject } from "@/lib/api/institutions";
 import type { DuelQuestionSource, UserProfile } from "@/lib/api/types";
 import { cn } from "@/lib/utils/cn";
@@ -75,6 +77,9 @@ export function DuelSetup({ profile }: { profile: UserProfile }) {
   const [source, setSource] = useState<DuelQuestionSource>("REAL_PAST_QUESTION");
   const [tasterWanted, setTasterWanted] = useState(params.get("taster") === "1");
   const [chosenSeconds, setChosenSeconds] = useState<number | null>(null);
+  /* Null until the host touches it: then their last answer on this board applies. */
+  const [setBookWanted, setSetBookWanted] = useState<boolean | null>(null);
+  const setBook = useQuery({ queryKey: ["exam-set-book"], queryFn: getSetBook, staleTime: 5 * 60_000, retry: 1 });
   const [name, setName] = useState("");
   const [warn, setWarn] = useState("");
   const [nudge, setNudge] = useState<string | null>(null);
@@ -91,6 +96,13 @@ export function DuelSetup({ profile }: { profile: UserProfile }) {
   const paper = taster ? picked.slice(0, 1) : picked.slice(0, max);
   const bySubject = new Map(subjects.map((subject) => [subject.name, subject]));
   const questions = taster ? TASTER_QUESTIONS : paper.reduce((sum, nameOf) => sum + (bySubject.get(nameOf)?.questionCount ?? 0), 0);
+
+  /* A subject on this paper served in paper order whose set book has
+     questions (JAMB English): the host decides for both players. */
+  const setBookSubject = taster
+    ? undefined
+    : setBook.data?.subjects.find((x) => x.available && x.title && paper.includes(x.subject));
+  const includeSetBook = setBookWanted ?? setBook.data?.includeSetBook ?? true;
 
   const duration = useDuelDurationOptions(paper, !taster && paper.length > 0);
   const options = duration.data;
@@ -177,6 +189,7 @@ export function DuelSetup({ profile }: { profile: UserProfile }) {
       customName: name.trim() || undefined,
       durationSeconds: taster || chosenSeconds === null ? undefined : seconds ?? undefined,
       isTaster: taster,
+      ...(setBookSubject ? { includeSetBook } : {}),
     };
     try {
       playDuelSound("print");
@@ -331,6 +344,32 @@ export function DuelSetup({ profile }: { profile: UserProfile }) {
                     })}
                   </div>
                 </section>
+
+                {setBookSubject ? (
+                  <section className={u.field}>
+                    <button
+                      type="button"
+                      className={cn(u.taster, includeSetBook && u.on)}
+                      role="switch"
+                      aria-checked={includeSetBook}
+                      onClick={() => {
+                        playDuelSound("tap");
+                        setSetBookWanted(!includeSetBook);
+                      }}
+                    >
+                      <span>
+                        <b>{setBookSubject.title} questions</b>
+                        <small>
+                          {includeSetBook
+                            ? `On. ${setBookSubject.subject} has 5 to 10 questions on the set book, the same for both of you.`
+                            : `Off. Grammar questions take their places in ${setBookSubject.subject}.`}
+                          {setBookSubject.studyBondWritten ? " We wrote these ones ourselves." : ""}
+                        </small>
+                      </span>
+                      <span className={u.tsw} aria-hidden="true"><i /></span>
+                    </button>
+                  </section>
+                ) : null}
 
                 <section className={u.field}>
                   <div className={u.fHead}><h2>Time</h2><span>{questions} questions</span></div>
