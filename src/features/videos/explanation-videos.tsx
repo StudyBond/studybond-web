@@ -40,6 +40,10 @@ function subline(video: ExplanationVideo): string {
   return part ? `${lengthWords(part)} video` : "Video";
 }
 
+function sublineFor(video: ExplanationVideo): string {
+  return video.kind === "RELATED" ? `${subline(video)} · similar question` : subline(video);
+}
+
 function thumbOf(youtubeId: string): string {
   return `https://i.ytimg.com/vi/${youtubeId}/mqdefault.jpg`;
 }
@@ -60,6 +64,9 @@ export function ExplanationVideos({ videos, questionId, className }: Props) {
   const offline = mine?.offline ?? false;
 
   if (!videos?.length) return null;
+  // The server never mixes the two: once a question has its own video, the
+  // related ones are left out.
+  const related = videos.every((video) => video.kind === "RELATED");
 
   const open = (id: number) => {
     const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
@@ -68,7 +75,13 @@ export function ExplanationVideos({ videos, questionId, className }: Props) {
 
   return (
     <section className={cn(s.videos, className)} aria-label="Video explanation" data-no-swipe="">
-      <h3 className={s.heading}>Watch it explained</h3>
+      <h3 className={s.heading}>{related ? "A video on the same idea" : "Watch it explained"}</h3>
+      {related ? (
+        <p className={s.lead}>
+          There&apos;s no video for this question yet. {videos.length > 1 ? "These solve" : "This one solves"} a
+          similar question and {videos.length > 1 ? "explain" : "explains"} the same idea.
+        </p>
+      ) : null}
       {videos.map((video) =>
         openId === video.id ? (
           <VideoPlayer key={video.id} video={video} questionId={questionId} onClose={() => setOpened(null)} />
@@ -83,7 +96,7 @@ export function ExplanationVideos({ videos, questionId, className }: Props) {
             </span>
             <span className={s.info}>
               <span className={s.title}>{video.title}</span>
-              <span className={s.sub}>{subline(video)}</span>
+              <span className={s.sub}>{sublineFor(video)}</span>
             </span>
           </button>
         ),

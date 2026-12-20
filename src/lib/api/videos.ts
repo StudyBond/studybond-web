@@ -8,6 +8,10 @@ export type ExplanationVideo = {
   title: string;
   /** SHORT = upright (9:16), WIDE = a long lesson (16:9). */
   shape: "SHORT" | "WIDE";
+  /** WORKED = the video works through this question. RELATED = it works
+      through a similar question and explains the same idea; the server only
+      sends these while the question has no video of its own. */
+  kind: "WORKED" | "RELATED";
   /** Where this question's part starts, in seconds from the start of the video. */
   startSeconds: number;
   /** Where it stops; null = the end of the video. */

@@ -23,6 +23,14 @@
   color: var(--v-t3);
 }
 
+/* Shown above a video made for another question. */
+.lead {
+  margin: -4px 0 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--v-t2);
+}
+
 .videos button {
   font: inherit;
   color: inherit;
