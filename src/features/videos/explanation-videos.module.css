@@ -196,6 +196,29 @@
   margin-right: 4px;
 }
 
+/* "Did this help?": a quiet way to the channel, under the buttons. */
+.channel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 9px 12px 10px;
+  border-top: 1px solid var(--v-line);
+  font-size: 12.5px;
+  color: var(--v-t3);
+}
+.channel span { margin-right: auto; }
+.channel a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--v-t2);
+  text-decoration: none;
+  font-weight: 500;
+}
+.channel a:hover { color: var(--v-amber); }
+.channel svg { width: 14px; height: 14px; }
+
 /* Full screen: the video fills the screen, our buttons stay under it. */
 .full { display: flex; flex-direction: column; border: 0; border-radius: 0; width: 100%; height: 100%; }
 .full .frame { flex: 1; width: 100%; height: auto; max-width: none; aspect-ratio: auto; }

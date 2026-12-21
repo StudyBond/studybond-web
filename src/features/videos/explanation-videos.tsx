@@ -1,6 +1,6 @@
 "use client";
 
-import { Captions, Maximize2, Minimize2, Pause, Play, RotateCcw, X } from "lucide-react";
+import { Bell, Captions, Maximize2, Minimize2, Pause, Play, RotateCcw, ThumbsUp, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { reportVideoWatch, type ExplanationVideo } from "@/lib/api/videos";
@@ -18,6 +18,15 @@ import s from "./explanation-videos.module.css";
    goes to the server every so often, best effort. */
 
 const RATES = [1, 1.25, 1.5, 0.75];
+const CHANNEL = "https://www.youtube.com/@studybondapp";
+
+/* Likes and subscriptions only count on YouTube itself: the player here
+   doesn't know who the student is. Shorts open in the Shorts player. */
+function youtubePage(video: ExplanationVideo): string {
+  return video.shape === "SHORT"
+    ? `https://www.youtube.com/shorts/${video.youtubeId}`
+    : `https://www.youtube.com/watch?v=${video.youtubeId}&t=${video.startSeconds}s`;
+}
 const REPORT_EVERY_MS = 15_000;
 
 function clock(seconds: number): string {
@@ -29,7 +38,7 @@ function clock(seconds: number): string {
 
 function lengthWords(seconds: number): string {
   if (seconds < 60) return `${seconds} sec`;
-  return `${Math.round(seconds / 60)} min`;
+  return clock(seconds);
 }
 
 function subline(video: ExplanationVideo): string {
@@ -221,6 +230,9 @@ function VideoPlayer({
               if (cancelled) return;
               if (event.data === YT_STATE.PLAYING) {
                 setStatus("playing");
+                // Our Shorts carry their own captions. YouTube may still switch
+                // its subtitles on (viewer settings), which doubles the words.
+                if (video.shape === "SHORT") event.target.unloadModule?.("captions");
                 if (rateRef.current !== 1) event.target.setPlaybackRate(rateRef.current);
                 if (track.current.newPlay) sendRef.current();
               } else if (event.data === YT_STATE.PAUSED) {
@@ -451,6 +463,20 @@ function VideoPlayer({
           <X />
         </button>
       </div>
+
+      {full ? null : (
+        <div className={s.channel}>
+          <span>Did this help?</span>
+          <a href={youtubePage(video)} target="_blank" rel="noopener noreferrer" onClick={() => playerRef.current?.pauseVideo()}>
+            <ThumbsUp aria-hidden="true" />
+            Like it on YouTube
+          </a>
+          <a href={`${CHANNEL}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer" onClick={() => playerRef.current?.pauseVideo()}>
+            <Bell aria-hidden="true" />
+            Subscribe
+          </a>
+        </div>
+      )}
     </div>
   );
 }
