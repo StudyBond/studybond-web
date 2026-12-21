@@ -575,6 +575,41 @@ export const VIDEO_LESSONS: readonly VideoLesson[] = [
       key: 2,
     },
   },
+  {
+    day: 17,
+    slug: "distance-of-thunder-from-lightning",
+    youtubeId: "n4C0E6BXmwk",
+    seconds: 178,
+    published: "2026-12-21T19:34:12Z",
+    subject: "physics",
+    heading: "You hear thunder 2 seconds after the lightning. How far is the storm?",
+    title: "How Far Away Is the Thunder? JAMB Physics Question Solved",
+    summary:
+      "You see the lightning almost at once, so the wait is only the sound travelling to you. Multiply that time by the speed of sound to get the distance.",
+    source: "JAMB 1988 Physics",
+    question:
+      "The speed of sound in air at sea-level is 340 m s⁻¹ while that of light is 300,000 km s⁻¹. How far (to the nearest metre) from the center of a thunderstorm is an observer who hears a thunder 2 s after a lightning flash?",
+    options: ["170 m", "340 m", "600 m", "680 m"],
+    key: 3,
+    also: "JAMB set it again in 2025 with new numbers.",
+    working: [
+      "The flash and the thunder happen at the same time. Light is so fast that you see the flash almost immediately, so the 2 s is the time the sound takes to reach you.",
+      "Given: speed of sound = 340 m/s, time = 2 s. Find: distance.",
+      "Distance = speed × time = 340 × 2 = 680 m.",
+    ],
+    traps: [
+      "340 m treats it like an echo and divides by two. An echo goes and comes back, but thunder only comes.",
+      "170 m divides the speed by the time instead of multiplying.",
+      "The 300,000 km/s is the speed of light. You don't need it, because the sound is what you waited for.",
+    ],
+    next: {
+      source: "JAMB 1994 Physics",
+      question:
+        "The sound from a source traveled to the bottom of the sea and the echo was heard 4 s later. If the speed of sound in sea water is 1500 m s⁻¹, the depth of the sea is",
+      options: ["6000 m", "3000 m", "1500 m", "375 m"],
+      key: 1,
+    },
+  },
 ];
 
 export const YOUTUBE_CHANNEL = "https://www.youtube.com/@studybondapp";

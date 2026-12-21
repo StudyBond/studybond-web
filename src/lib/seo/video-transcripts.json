@@ -207,5 +207,23 @@
     {"at":110,"text":"So, where's my own share?"},
     {"at":113,"text":"Your share? You're not in the formula!"},
     {"at":118,"text":"Now your turn. This one's also from JAMB. A man bought a second-hand photocopying machine, serviced it, and sold it at a profit. What was the selling price? The numbers are on your screen. Clue: first, add up everything he spent. Drop your answer in the comments. We'll pin the right one tomorrow. Follow so you don't miss Day 17."}
+  ],
+  "17": [
+    {"at":0,"text":"You know when lightning flashes, and you're just waiting for the thunder?"},
+    {"at":5,"text":"One... two..."},
+    {"at":9,"text":"Ah! It has hit our gate!"},
+    {"at":11,"text":"Which gate? That one is far. I counted."},
+    {"at":16,"text":"She's right. And how she knew is a real JAMB question."},
+    {"at":20,"text":"Sound travels at 340 metres per second. You see the flash, and two seconds later you hear the thunder. How far away is the storm? Emeka thinks it's at the gate. What do you think?"},
+    {"at":41,"text":"The flash and the thunder happen at the same time. But light is so fast, you see it almost immediately. Sound is slower. It's still on the way. So the two seconds she counted is just the sound travelling to the house."},
+    {"at":59,"text":"Distance is speed times time. We use the speed of sound, 340, because it's the sound we were waiting for. And the time is two seconds."},
+    {"at":70,"text":"340 times two is 680 metres. That's more than six football pitches away. Not your gate."},
+    {"at":79,"text":"So it's D. Emeka, come out from under that table. If you got D too, tell him in the comments. The full explanation is on studybond.app."},
+    {"at":92,"text":"If you picked 340, you treated it like an echo, and divided by two. An echo goes and comes back. But thunder is only coming. If you picked 170, you divided the speed by the time, instead of multiplying. And JAMB once brought this question back with the speed of sound as sixty. That's not true in real life, but in the exam, use what they give you."},
+    {"at":121,"text":"Next time it rains, count. Every three seconds is about one kilometre. And if you're outside when you hear thunder, please go inside. Lightning can still reach you."},
+    {"at":133,"text":"You see? There's nothing to be scared of. One..."},
+    {"at":138,"text":"You didn't even reach two!"},
+    {"at":141,"text":"Emeka, make space for me!"},
+    {"at":144,"text":"Your turn. JAMB asked this one too. A sound goes down to the bottom of the sea, and the echo is heard four seconds later. How deep is the sea? The speed and the options are on your screen. Clue: this one is an echo. Put your answer in the comments, and we'll pin the right one tomorrow. Follow so you don't miss Day 18."}
   ]
 }
