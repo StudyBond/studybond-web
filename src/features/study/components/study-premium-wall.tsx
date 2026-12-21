@@ -9,12 +9,12 @@ type StudyPremiumWallProps = {
 };
 
 const FEATURE_COMPARISON = [
-  { feature: "Question Pool", free: "3 Free Exam Sample Qs", premium: "2,000+ Real Past & Practice Qs" },
+  { feature: "Question Pool", free: "3 sample questions", premium: "All your exam's questions" },
   { feature: "Real Exam Questions", free: false, premium: true },
   { feature: "Unlimited Subject Practice", free: false, premium: true },
   { feature: "Detailed Explanations", free: "Sample Only", premium: "Every Single Question" },
-  { feature: "Topic Blueprint Mastery", free: false, premium: true },
-  { feature: "1v1 Duels & Multiplayer", free: false, premium: true },
+  { feature: "Practise topic by topic", free: false, premium: true },
+  { feature: "Duels", free: "1 a week", premium: "Full papers" },
 ];
 
 export function StudyPremiumWall({ onBackToDashboard }: StudyPremiumWallProps) {
@@ -36,7 +36,7 @@ export function StudyPremiumWall({ onBackToDashboard }: StudyPremiumWallProps) {
           Unlock the Real Past Question Bank
         </h2>
         <p className="text-xs sm:text-sm text-white/60 mb-6 max-w-md mx-auto">
-          You've completed your 3 free questions sample. Upgrade to <span className="text-amber-400 font-bold">StudyBond Premium</span> to study actual UTME, WAEC & JAMB questions with complete explanations.
+          You&apos;ve completed your 3 free questions sample. Upgrade to <span className="text-amber-400 font-bold">StudyBond Premium</span> to practise your exam&apos;s real past questions topic by topic, with every answer explained.
         </p>
 
         {/* Feature Comparison Table */}
@@ -95,10 +95,6 @@ export function StudyPremiumWall({ onBackToDashboard }: StudyPremiumWallProps) {
           </Button>
         </div>
 
-        {/* Social Proof */}
-        <div className="mt-5 text-[10px] uppercase tracking-widest text-white/30 font-bold">
-          🔥 Join 4,200+ top candidates mastering questions on Premium
-        </div>
       </div>
     </div>
   );

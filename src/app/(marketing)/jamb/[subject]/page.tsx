@@ -5,9 +5,11 @@ import { notFound } from "next/navigation";
 
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { Close, Crumbs, Faq, SectionHead, Tick } from "@/features/exam-pages/parts";
+import { VideoList } from "@/features/feature-pages/parts";
 import { SampleScreen } from "@/features/exam-pages/sample-screen";
 import { getPublicAppUrl } from "@/lib/env/server";
 import { JAMB_BROCHURE_NOTE, JAMB_SUBJECTS, jambSubject, quizQuestion } from "@/lib/seo/jamb-content";
+import { videosForSubject } from "@/lib/seo/video-lessons";
 import { breadcrumbJsonLd, courseJsonLd, faqJsonLd, quizJsonLd } from "@/lib/seo/json-ld";
 
 type SubjectPageProps = { params: Promise<{ subject: string }> };
@@ -55,6 +57,7 @@ export default async function JambSubjectPage({ params }: SubjectPageProps) {
 
   const appUrl = getPublicAppUrl();
   const url = `${appUrl}/jamb/${subject.slug}`;
+  const videos = videosForSubject(subject.slug);
   const others = JAMB_SUBJECTS.filter((other) => other.slug !== subject.slug);
 
   return (
@@ -187,6 +190,12 @@ export default async function JambSubjectPage({ params }: SubjectPageProps) {
               <p className="xp-note">Older papers were shared out a little differently.</p>
             </div>
           ) : null}
+          <p className="xp-note" style={{ marginTop: 22, fontSize: 16 }}>
+            Weak in one of these?{" "}
+            <Link className="link" href={"/features/study-mode" as Route}>
+              Practise {subject.fullName} topic by topic
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -201,6 +210,18 @@ export default async function JambSubjectPage({ params }: SubjectPageProps) {
           </div>
         </div>
       </section>
+
+      {/* ── Videos ── */}
+      {videos.length > 0 ? (
+        <section className="sec">
+          <div className="wrap">
+            <SectionHead title={`JAMB ${subject.name} questions explained on video`}>
+              Short and free to watch. Each one solves a real past question.
+            </SectionHead>
+            <VideoList videos={videos} />
+          </div>
+        </section>
+      ) : null}
 
       {/* ── Tips ── */}
       <section className="sec">

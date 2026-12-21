@@ -768,7 +768,7 @@ export function jambPillarFaq(plan: PremiumPlan): { question: string; answer: st
     },
     {
       question: "Is StudyBond free for JAMB?",
-      answer: `Yes, to start. Every new account gets one full JAMB paper with up to 3 tries, the daily challenge, taster duels, the weekly JAMB League and Word of the Day. JAMB premium (${describePlan(plan)}) gives up to 5 full papers a day or 20 single subjects a day, full-paper duels, and saved questions and words.`,
+      answer: `Yes, to start. Every new account gets one full JAMB paper with up to 3 tries, the daily challenge, a taster duel every week, the weekly JAMB League and Word of the Day. JAMB premium (${describePlan(plan)}) gives up to 5 full papers a day or 20 single subjects a day, practice topic by topic, smart notes, full-paper duels, and saved questions and words.`,
     },
   ];
 }

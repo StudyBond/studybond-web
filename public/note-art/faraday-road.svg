@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 372" width="360" height="372" style="font-family: var(--ui-body, 'Segoe UI', sans-serif)">
+  
+  <text x="88" y="14" font-size="11.5" fill="#f0a24e" text-anchor="end">to find the mass</text>
+  <text x="272" y="14" font-size="11.5" fill="#7ea7dc">to find the time</text>
+  <rect x="108" y="26" width="144" height="44" rx="10" fill="#1c1c20" stroke="#f0a24e" stroke-width="1.6"/>
+  <text x="180" y="45" font-size="14.5" fill="#d4d4d8" text-anchor="middle" font-weight="600">Current × time</text>
+  <text x="180" y="61" font-size="11.5" fill="#a1a1aa" text-anchor="middle">amperes × seconds</text>
+  <path d="M130 74 V90" stroke="#f0a24e" stroke-width="1.8"/>
+  <path d="M130 96 l-4 -7 h8 z" fill="#f0a24e"/>
+  <path d="M230 96 V80" stroke="#7ea7dc" stroke-width="1.8"/>
+  <path d="M230 74 l-4 7 h8 z" fill="#7ea7dc"/>
+  <text x="118" y="89" font-size="12.5" fill="#f0a24e" text-anchor="end" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">I × t</text>
+  <text x="242" y="89" font-size="12.5" fill="#7ea7dc" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">÷ t  (or ÷ I)</text>
+  <rect x="108" y="100" width="144" height="44" rx="10" fill="#1c1c20" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="180" y="119" font-size="14.5" fill="#d4d4d8" text-anchor="middle" font-weight="600">Charge, Q</text>
+  <text x="180" y="135" font-size="11.5" fill="#a1a1aa" text-anchor="middle">coulombs, C</text>
+  <path d="M130 148 V164" stroke="#f0a24e" stroke-width="1.8"/>
+  <path d="M130 170 l-4 -7 h8 z" fill="#f0a24e"/>
+  <path d="M230 170 V154" stroke="#7ea7dc" stroke-width="1.8"/>
+  <path d="M230 148 l-4 7 h8 z" fill="#7ea7dc"/>
+  <text x="118" y="163" font-size="12.5" fill="#f0a24e" text-anchor="end" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">÷ 96 500</text>
+  <text x="242" y="163" font-size="12.5" fill="#7ea7dc" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">× 96 500</text>
+  <rect x="108" y="174" width="144" height="44" rx="10" fill="#1c1c20" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="180" y="193" font-size="14.5" fill="#d4d4d8" text-anchor="middle" font-weight="600">Faradays</text>
+  <text x="180" y="209" font-size="11.5" fill="#a1a1aa" text-anchor="middle">moles of electrons</text>
+  <path d="M130 222 V238" stroke="#f0a24e" stroke-width="1.8"/>
+  <path d="M130 244 l-4 -7 h8 z" fill="#f0a24e"/>
+  <path d="M230 244 V228" stroke="#7ea7dc" stroke-width="1.8"/>
+  <path d="M230 222 l-4 7 h8 z" fill="#7ea7dc"/>
+  <text x="118" y="237" font-size="12.5" fill="#f0a24e" text-anchor="end" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">÷ ion charge</text>
+  <text x="242" y="237" font-size="12.5" fill="#7ea7dc" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">× ion charge</text>
+  <rect x="108" y="248" width="144" height="44" rx="10" fill="#1c1c20" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="180" y="267" font-size="14.5" fill="#d4d4d8" text-anchor="middle" font-weight="600">Moles</text>
+  <text x="180" y="283" font-size="11.5" fill="#a1a1aa" text-anchor="middle">of metal (or gas)</text>
+  <path d="M130 296 V312" stroke="#f0a24e" stroke-width="1.8"/>
+  <path d="M130 318 l-4 -7 h8 z" fill="#f0a24e"/>
+  <path d="M230 318 V302" stroke="#7ea7dc" stroke-width="1.8"/>
+  <path d="M230 296 l-4 7 h8 z" fill="#7ea7dc"/>
+  <text x="118" y="311" font-size="12.5" fill="#f0a24e" text-anchor="end" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">× molar mass</text>
+  <text x="242" y="311" font-size="12.5" fill="#7ea7dc" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">÷ molar mass</text>
+  <rect x="108" y="322" width="144" height="44" rx="10" fill="#1c1c20" stroke="#f0a24e" stroke-width="1.6"/>
+  <text x="180" y="341" font-size="14.5" fill="#d4d4d8" text-anchor="middle" font-weight="600">Mass</text>
+  <text x="180" y="357" font-size="11.5" fill="#a1a1aa" text-anchor="middle">grams</text>
+</svg>

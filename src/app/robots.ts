@@ -26,11 +26,15 @@ const AI_AGENTS = [
   "CCBot",
 ];
 
+/* /api is private, except the pictures that link previews and image search
+   show for a public page. */
+const PUBLIC_PATHS = ["/", "/api/og"];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: PRIVATE_PATHS },
-      { userAgent: AI_AGENTS, allow: "/", disallow: PRIVATE_PATHS },
+      { userAgent: "*", allow: PUBLIC_PATHS, disallow: PRIVATE_PATHS },
+      { userAgent: AI_AGENTS, allow: PUBLIC_PATHS, disallow: PRIVATE_PATHS },
     ],
     sitemap: `${appUrl}/sitemap.xml`,
   };

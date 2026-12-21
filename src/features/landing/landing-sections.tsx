@@ -4,6 +4,11 @@
    HTML. Ported from the approved Design canvas (round 5). Example people and
    numbers are drawings of the real screens, never live data. */
 
+import { ArtTile, MissLoop, NOTE_ART } from "@/features/feature-pages/study-objects";
+import "@/features/feature-pages/study.css";
+
+import { DuelRace, DuelResult, DuelSlip } from "./duel-objects";
+
 export function LandingSections() {
   return (
     <>
@@ -51,6 +56,19 @@ export function LandingSections() {
       </div>
       </section>
 
+      {/* Study Mode and smart notes */}
+      <section className="sec" id="study">
+      <div className="wrap">
+      <h2 className="big">Weak in one topic? Practise that topic.</h2>
+      <p>In Study Mode you go topic by topic: real past questions, no clock, and the reason after every answer. If you keep missing the same thing, open the topic&apos;s <b>smart note</b>. We built each note from the past questions on that topic, so it teaches what JAMB has really asked.</p>
+      <MissLoop />
+      <div className="wall home-wall">
+      {NOTE_ART.slice(0, 3).map((art) => <ArtTile key={art.file} art={art} />)}
+      </div>
+      <div className="free-duel"><a className="btn btn-p" href="/features/study-mode">See Study Mode</a><a className="link" href="/features/smart-notes">How smart notes are made</a></div>
+      </div>
+      </section>
+
       {/* Duel */}
       <section className="sec" id="duel">
       <div className="wrap">
@@ -61,52 +79,19 @@ export function LandingSections() {
       <div className="steps">
       <div className="step">
       <div className="step-obj">
-      <div className="dslip" aria-label="A duel slip">
-      <div className="ds-h"><b>Study<span>Bond</span></b><span>Duel slip</span></div>
-      <div className="ds-from">
-      <svg className="av" viewBox="0 0 40 40" aria-hidden="true"><circle className="bg" cx="20" cy="20" r="20"></circle><path className="tp" d="M7 38c2-8 7-11 13-11s11 3 13 11z"></path><circle className="hd" cx="20" cy="17" r="7.5"></circle><path className="hr" d="M12.5 15.5c0-5 3.5-7.5 7.5-7.5s7.5 2.5 7.5 7.5c-2-2.5-5-3.5-7.5-3.5s-5.5 1-7.5 3.5z"></path></svg>
-      <div><b>Tobi A.</b><small>Medicine · #6 this week</small></div>
-      </div>
-      <dl className="ds-dl">
-      <dt>Paper</dt><dd>JAMB · Real past questions</dd>
-      <dt>Subjects</dt><dd>Physics, Chemistry</dd>
-      <dt>Length</dt><dd>80 questions · 60 min</dd>
-      </dl>
-      <div className="ds-tear"></div>
-      <div className="ds-code"><b>R2B 7KD</b><span>Expires in 23:41:10</span></div>
-      </div>
+      <DuelSlip />
       </div>
       <div className="step-t"><i>1</i><h3>Send a slip</h3><p>Pick the subjects and send your slip to a friend on WhatsApp, as a link or a code. They see who sent it and what&apos;s on the paper before they accept.</p></div>
       </div>
       <div className="step">
       <div className="step-obj">
-      <div className="race" aria-label="The live race during a duel">
-      <div className="race-top"><span>Question you&apos;re each on</span><span>Physics</span></div>
-      <div className="lane you"><span>You</span><div className="track"><s style={{ width: "39%", background: "#c17a28" }}></s><div className="runner" style={{ left: "39%" }}><svg className="av" viewBox="0 0 40 40" aria-hidden="true"><circle className="bg" cx="20" cy="20" r="20"></circle><path className="tp" d="M7 38c2-8 7-11 13-11s11 3 13 11z"></path><circle className="hd" cx="20" cy="17" r="7.5"></circle><path className="hr" d="M12.5 15.5c0-5 3.5-7.5 7.5-7.5s7.5 2.5 7.5 7.5c-2-2.5-5-3.5-7.5-3.5s-5.5 1-7.5 3.5z"></path></svg></div></div><em>Q31</em></div>
-      <div className="lane riv"><span>Ada</span><div className="track"><s style={{ width: "41%", background: "#3b82f6" }}></s><div className="runner" style={{ left: "41%" }}><span className="say">Oya!</span><svg className="av riv" viewBox="0 0 40 40" aria-hidden="true"><circle className="bg" cx="20" cy="20" r="20"></circle><path className="tp" d="M7 38c2-8 7-11 13-11s11 3 13 11z"></path><circle className="hd" cx="20" cy="17" r="7.5"></circle><path className="hr" d="M11.5 18c0-7 4-10 8.5-10s8.5 3 8.5 10c-1.5-3-4-5.5-8.5-5.5s-7 2.5-8.5 5.5z"></path></svg></div></div><em>Q33</em></div>
-      <p className="coach">Ada is 2 questions ahead. Speed doesn&apos;t win a duel. Marks do.</p>
-      <div className="reacts" aria-label="Reactions you can send"><span>Omo!</span><span>No shaking</span><span>Oya!</span><span>Chai!</span><span>Sharp!</span><span>Calm down</span></div>
-      </div>
+      <DuelRace />
       </div>
       <div className="step-t"><i>2</i><h3>Race live</h3><p>Same questions, same clock. Watch the question your friend is on and send a reaction. Rushing doesn&apos;t help: the one with more marks wins.</p></div>
       </div>
       <div className="step">
       <div className="step-obj">
-      <div className="result" aria-label="A duel result">
-      <span className="stamp">WON</span>
-      <div className="res-score">
-      <div className="res-side you"><span><svg className="av" viewBox="0 0 40 40" aria-hidden="true" style={{ width: "26px", height: "26px" }}><circle className="bg" cx="20" cy="20" r="20"></circle><path className="tp" d="M7 38c2-8 7-11 13-11s11 3 13 11z"></path><circle className="hd" cx="20" cy="17" r="7.5"></circle><path className="hr" d="M12.5 15.5c0-5 3.5-7.5 7.5-7.5s7.5 2.5 7.5 7.5c-2-2.5-5-3.5-7.5-3.5s-5.5 1-7.5 3.5z"></path></svg>You</span><b>57</b></div>
-      <span className="res-dash">–</span>
-      <div className="res-side riv"><span>Ada<svg className="av riv" viewBox="0 0 40 40" aria-hidden="true" style={{ width: "26px", height: "26px" }}><circle className="bg" cx="20" cy="20" r="20"></circle><path className="tp" d="M7 38c2-8 7-11 13-11s11 3 13 11z"></path><circle className="hd" cx="20" cy="17" r="7.5"></circle><path className="hr" d="M11.5 18c0-7 4-10 8.5-10s8.5 3 8.5 10c-1.5-3-4-5.5-8.5-5.5s-7 2.5-8.5 5.5z"></path></svg></span><b>55</b></div>
-      </div>
-      <div className="tug"><s style={{ left: "44%", width: "6%", background: "#c17a28" }}></s><u></u></div>
-      <div className="tug-l"><span>You</span><span>Ada</span></div>
-      <div className="marks">
-      <div className="mk"><span>Physics</span><b className="y">31</b><i>–</i><b className="r">28</b></div>
-      <div className="mk"><span>Chemistry</span><b className="y">26</b><i>–</i><b className="r">27</b></div>
-      <div className="mk tot"><span>Total</span><b className="y">57</b><i>–</i><b className="r">55</b></div>
-      </div>
-      </div>
+      <DuelResult />
       </div>
       <div className="step-t"><i>3</i><h3>Marked subject by subject</h3><p>The marks come in one subject at a time, so you watch the lead swing. Then go through every answer with its explanation, and send a rematch.</p></div>
       </div>
@@ -114,9 +99,9 @@ export function LandingSections() {
       <div className="ways">
       <div className="way"><h3>Challenge a friend</h3><p>Send your slip to anyone in your class, your tutorial or your WhatsApp group.</p></div>
       <div className="way"><h3>Find a challenger</h3><p>No friend online? We match you with another student writing the same exam, right now.</p></div>
-      <div className="way"><h3>Race a ghost</h3><p>Race a real student&apos;s earlier run, replayed answer by answer, at any hour of the day.</p></div>
+      <div className="way"><h3>Race a ghost</h3><p>A ghost plays back real students&apos; saved answers and times, question by question. Race it at any hour of the day.</p></div>
       </div>
-      <div className="free-duel"><span><b>Free accounts play taster duels:</b> one subject, 15 questions. Full-paper duels come with premium.</span></div>
+      <div className="free-duel"><span><b>Free accounts get one taster duel a week:</b> one subject, 15 questions. Full-paper duels come with premium.</span> <a className="link" href="/features/duel">How Duel works</a></div>
       </div>
       </section>
 

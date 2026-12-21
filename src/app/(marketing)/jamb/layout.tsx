@@ -1,4 +1,5 @@
 import "@/features/exam-pages/exam-pages.css";
+import "@/features/feature-pages/feature-pages.css";
 
 /* Every /jamb page is drawn with the homepage's own pieces (.lp, see
    landing.css and exam-pages.css), full width like the homepage. Nothing

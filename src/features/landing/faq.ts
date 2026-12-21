@@ -25,12 +25,23 @@ export const LANDING_FAQ: LandingFaqItem[] = [
   {
     question: "What is a duel?",
     answer:
-      "A live practice race between you and another student: the same questions on the same clock. You can see which question they're on, and whoever gets more marks wins. Free accounts play taster duels of one subject and 15 questions.",
+      "A live practice race between you and another student: the same questions on the same clock. You can see which question they're on, and whoever gets more marks wins. Free accounts get one taster duel a week: one subject, 15 questions.",
   },
   {
     question: "Can I start for free?",
     answer:
-      "Yes. Sign up and you get one full paper for your exam with up to 3 tries, plus the daily challenge, taster duels, your streak and the weekly league. No card needed.",
+      "Yes. Sign up and you get one full paper for your exam with up to 3 tries, plus the daily challenge, a taster duel every week, your streak and the weekly league. No card needed.",
+  },
+  {
+    question: "Can I practise one topic at a time?",
+    lead: "Yes, in Study Mode.",
+    answer:
+      "Pick a subject, pick a topic and answer real past questions on it with no clock. You see why each answer is right straight away. If you want the topic taught first, open its smart note.",
+  },
+  {
+    question: "What are smart notes?",
+    answer:
+      "Short lessons, one topic each, built from real JAMB past questions. We read the past papers first, sort every question on the topic by what it asks, and write only the facts that answer them. Each fact links to the past questions it answers, and the traps come from the papers' own wrong options.",
   },
   {
     question: "Which JAMB subjects can I practise?",

@@ -4,6 +4,7 @@ import { fetchWordSitemap } from "@/features/words/server";
 import { articlesForExam, blogArticles } from "@/lib/seo/blog-content";
 import { EXAM_HUBS, GUIDE_EXAM_ORDER } from "@/lib/seo/exams";
 import { JAMB_SUBJECT_SLUGS } from "@/lib/seo/jamb-content";
+import { VIDEO_LESSONS, videoEmbedUrl, videoThumbnail } from "@/lib/seo/video-lessons";
 import { UI_PAST_QUESTION_YEARS, UI_SUBJECT_PAGES } from "@/lib/seo/public-pages";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://studybond.app";
@@ -18,6 +19,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${appUrl}/ui-post-utme`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: `${appUrl}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
   ];
+
+  const newestVideo = VIDEO_LESSONS[VIDEO_LESSONS.length - 1];
+  const featurePages: MetadataRoute.Sitemap = [
+    { url: `${appUrl}/features`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${appUrl}/features/study-mode`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${appUrl}/features/smart-notes`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${appUrl}/features/duel`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${appUrl}/videos`, lastModified: new Date(newestVideo.published), changeFrequency: "daily", priority: 0.85 },
+  ];
+
+  const videoPages: MetadataRoute.Sitemap = VIDEO_LESSONS.map((video) => ({
+    url: `${appUrl}/videos/${video.slug}`,
+    lastModified: new Date(video.published),
+    changeFrequency: "monthly" as const,
+    priority: 0.75,
+    videos: [
+      {
+        title: video.heading,
+        description: video.summary,
+        thumbnail_loc: videoThumbnail(video),
+        player_loc: videoEmbedUrl(video),
+        duration: video.seconds,
+        publication_date: video.published,
+      },
+    ],
+  }));
 
   const jambSubjectPages: MetadataRoute.Sitemap = JAMB_SUBJECT_SLUGS.map((slug) => ({
     url: `${appUrl}/jamb/${slug}`,
@@ -74,6 +101,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticPages,
+    ...featurePages,
+    ...videoPages,
     ...jambSubjectPages,
     ...uiSubjectPages,
     ...uiYearPages,

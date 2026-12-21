@@ -36,7 +36,7 @@ export function LandingPricing({ plans }: { plans: BoardPremiumPlan[] }) {
               Free <span>for any exam</span>
             </h3>
             <p>
-              One full paper for your exam, with up to 3 tries. The daily challenge, every day. Taster duels. Your
+              One full paper for your exam, with up to 3 tries. The daily challenge, every day. One taster duel a week. Your
               streak, freezes, the league and today&apos;s words.
             </p>
             <p>No card needed.</p>
@@ -66,8 +66,14 @@ export function LandingPricing({ plans }: { plans: BoardPremiumPlan[] }) {
                     Or single subjects<b>up to 20 a day</b>
                   </p>
                   <p className="ln">
-                    Study Mode and study notes<b>included</b>
+                    Study Mode, topic by topic<b>included</b>
                   </p>
+                  {/* Smart notes are built from JAMB papers, for JAMB students. */}
+                  {receipt.code === "JAMB" ? (
+                    <p className="ln">
+                      Smart notes<b>included</b>
+                    </p>
+                  ) : null}
                   <p className="ln">
                     Full-paper duels<b>included</b>
                   </p>

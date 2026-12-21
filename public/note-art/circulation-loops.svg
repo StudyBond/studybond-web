@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 364" width="360" height="364" style="font-family: var(--ui-body, 'Segoe UI', sans-serif)">
+  
+
+  <g stroke="#a1a1aa" stroke-width="1.4" fill="rgba(255,255,255,0.06)">
+    <path d="M172 34 C 150 30, 128 48, 126 70 C 124 88, 140 96, 172 90 Z"/>
+    <path d="M188 34 C 210 30, 232 48, 234 70 C 236 88, 220 96, 188 90 Z"/>
+  </g>
+  <text x="180" y="22" fill="#d4d4d8" font-size="13" font-weight="700" text-anchor="middle">Lungs</text>
+  <path d="M150 141 L150 92" stroke="#7ea7dc" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M210 92 L210 141" stroke="#e8796b" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M104 284 L60 284 L60 173 L104 173" stroke="#7ea7dc" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M256 173 L300 173 L300 284 L256 284" stroke="#e8796b" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="144,123 156,123 150,112" fill="#7ea7dc"/><polygon points="204,113 216,113 210,124" fill="#e8796b"/><polygon points="54,233 66,233 60,222" fill="#7ea7dc"/><polygon points="294,223 306,223 300,234" fill="#e8796b"/>
+  <rect x="104" y="141" width="74" height="64" rx="12" fill="rgba(126,167,220,0.24)" stroke="#7ea7dc" stroke-width="1.6"/>
+  <rect x="182" y="141" width="74" height="64" rx="12" fill="rgba(232,121,107,0.24)" stroke="#e8796b" stroke-width="1.6"/>
+  <text x="141" y="169" fill="#d4d4d8" font-size="12" font-weight="700" text-anchor="middle">Right side</text><text x="141" y="185" fill="#a1a1aa" font-size="11" text-anchor="middle">of the heart</text>
+  <text x="219" y="169" fill="#d4d4d8" font-size="12" font-weight="700" text-anchor="middle">Left side</text><text x="219" y="185" fill="#a1a1aa" font-size="11" text-anchor="middle">of the heart</text>
+  <rect x="104" y="262" width="152" height="44" rx="12" fill="rgba(255,255,255,0.05)" stroke="#71717a" stroke-width="1.4"/>
+  <text x="180" y="281" fill="#d4d4d8" font-size="13" font-weight="700" text-anchor="middle">Body</text><text x="180" y="297" fill="#a1a1aa" font-size="11" text-anchor="middle">every organ but the lungs</text>
+  <text x="142" y="112" fill="#d4d4d8" font-size="12" text-anchor="end">Pulmonary</text><text x="142" y="126" fill="#d4d4d8" font-size="12" text-anchor="end">artery</text>
+  <text x="218" y="112" fill="#d4d4d8" font-size="12">Pulmonary</text><text x="218" y="126" fill="#d4d4d8" font-size="12">vein</text>
+  <text x="52" y="224" fill="#d4d4d8" font-size="12" text-anchor="end">Vena</text><text x="52" y="238" fill="#d4d4d8" font-size="12" text-anchor="end">cava</text>
+  <text x="308" y="228" fill="#d4d4d8" font-size="12">Aorta</text>
+  <text x="300" y="52" fill="#d4d4d8" font-size="12" font-weight="700" text-anchor="middle">Lung loop</text><text x="300" y="66" fill="#a1a1aa" font-size="11" text-anchor="middle">pulmonary</text>
+  <text x="180" y="328" fill="#d4d4d8" font-size="12" font-weight="700" text-anchor="middle">Body loop  ·  systemic</text>
+  <circle cx="74" cy="350" r="5" fill="#7ea7dc"/><text x="84" y="354" fill="#a1a1aa" font-size="11">oxygen-poor blood</text>
+  <circle cx="200" cy="350" r="5" fill="#e8796b"/><text x="210" y="354" fill="#a1a1aa" font-size="11">oxygen-rich blood</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 274" width="360" height="274" style="font-family: var(--ui-body, 'Segoe UI', sans-serif)">
+  
+  <path d="M60 124 C60 110 30 98 30 72 A48 48 0 1 1 126 72 C126 98 96 110 96 124 Z" fill="rgba(240,162,78,0.10)" stroke="#a1a1aa" stroke-width="1.8"/>
+  <rect x="58" y="124" width="40" height="30" rx="3" fill="#2a2a30" stroke="#71717a" stroke-width="1.5"/>
+  <path d="M58 132 H98" stroke="#71717a" stroke-width="1.2"/>
+  <path d="M58 139 H98" stroke="#71717a" stroke-width="1.2"/>
+  <path d="M58 146 H98" stroke="#71717a" stroke-width="1.2"/>
+  <path d="M70 154 Q78 164 86 154" fill="#2a2a30" stroke="#71717a" stroke-width="1.5"/>
+  <text x="78" y="68" font-size="18.7" fill="#86c79b" text-anchor="middle" font-weight="700" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">240 V</text>
+  <text x="78" y="92" font-size="18.7" fill="#f0a24e" text-anchor="middle" font-weight="700" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">60 W</text>
+  <path d="M108 62 H180" stroke="#848486" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M104 87 H180" stroke="#848486" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="186" y="58" font-size="14.3" fill="#d4d4d8">the voltage it</text>
+  <text x="186" y="73" font-size="14.3" fill="#d4d4d8">is made for</text>
+  <text x="186" y="93" font-size="14.3" fill="#d4d4d8">the power it uses</text>
+  <text x="186" y="108" font-size="14.3" fill="#d4d4d8">on that voltage</text>
+  <text x="180" y="186" font-size="13.75" fill="#a1a1aa" text-anchor="middle">From the two numbers, find:</text>
+  <rect x="12" y="196" width="162" height="34" rx="9" fill="#1c1c20" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="93" y="218" font-size="13.86" text-anchor="middle" xml:space="preserve" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"><tspan fill="#a1a1aa">current  </tspan><tspan fill="#7ea7dc" font-weight="700">I</tspan><tspan fill="#d4d4d8"> = </tspan><tspan fill="#f0a24e" font-weight="700">P</tspan><tspan fill="#d4d4d8"> ÷ </tspan><tspan fill="#86c79b" font-weight="700">V</tspan></text>
+  <rect x="186" y="196" width="162" height="34" rx="9" fill="#1c1c20" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="267" y="218" font-size="13.86" text-anchor="middle" xml:space="preserve" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"><tspan fill="#a1a1aa">resistance  </tspan><tspan fill="#d4d4d8" font-weight="700">R</tspan><tspan fill="#d4d4d8"> = </tspan><tspan fill="#86c79b" font-weight="700">V²</tspan><tspan fill="#d4d4d8"> ÷ </tspan><tspan fill="#f0a24e" font-weight="700">P</tspan></text>
+  <text x="180" y="252" font-size="13.75" fill="#a1a1aa" text-anchor="middle">R stays the same on any voltage,</text>
+  <text x="180" y="268" font-size="13.75" fill="#a1a1aa" text-anchor="middle">so on less voltage it gives less power.</text>
+</svg>

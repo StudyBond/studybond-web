@@ -5,6 +5,8 @@
  * validated schema.org markup. Render via <JsonLdScript />.
  */
 
+import { YOUTUBE_CHANNEL } from "./video-lessons";
+
 // ─── EducationalOrganization (root layout) ───────────────────────────
 
 export function organizationJsonLd(appUrl: string) {
@@ -15,13 +17,13 @@ export function organizationJsonLd(appUrl: string) {
     url: appUrl,
     logo: `${appUrl}/icon-512.png`,
     description:
-      "StudyBond is a Nigerian exam practice platform: real JAMB UTME and University of Ibadan Post-UTME past questions in timed CBT practice, each exam kept on its own, with every answer explained, live duels between students and a weekly league.",
+      "StudyBond is a Nigerian exam practice platform: real JAMB UTME and University of Ibadan Post-UTME past questions in timed CBT practice, each exam kept on its own, with every answer explained, practice topic by topic, smart notes built from the past questions, video lessons, live duels between students and a weekly league.",
     foundingDate: "2025",
     areaServed: {
       "@type": "Country",
       name: "Nigeria",
     },
-    sameAs: [] as string[],
+    sameAs: [YOUTUBE_CHANNEL],
   };
 }
 
@@ -216,3 +218,58 @@ export function quizJsonLd(params: {
   };
 }
 
+
+// ─── VideoObject (a video's own page) ────────────────────────────────
+
+export function videoJsonLd(params: {
+  appUrl: string;
+  url: string;
+  name: string;
+  description: string;
+  thumbnailUrl: string;
+  embedUrl: string;
+  uploadDate: string;
+  seconds: number;
+  transcript?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: params.name,
+    description: params.description,
+    thumbnailUrl: [params.thumbnailUrl],
+    uploadDate: params.uploadDate,
+    duration: `PT${Math.floor(params.seconds / 60)}M${params.seconds % 60}S`,
+    embedUrl: params.embedUrl,
+    url: params.url,
+    mainEntityOfPage: params.url,
+    inLanguage: "en-NG",
+    isAccessibleForFree: true,
+    ...(params.transcript && { transcript: params.transcript }),
+    publisher: { "@type": "Organization", name: "StudyBond", url: params.appUrl, logo: `${params.appUrl}/icon-512.png` },
+  };
+}
+
+/** Something on the site that teaches: Study Mode, smart notes. */
+export function learningResourceJsonLd(params: {
+  appUrl: string;
+  url: string;
+  name: string;
+  description: string;
+  type: string;
+  teaches: string[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    name: params.name,
+    description: params.description,
+    url: params.url,
+    learningResourceType: params.type,
+    teaches: params.teaches,
+    inLanguage: "en-NG",
+    educationalLevel: "Secondary school leavers preparing for the JAMB UTME",
+    audience: { "@type": "EducationalAudience", educationalRole: "student" },
+    provider: { "@type": "EducationalOrganization", name: "StudyBond", url: params.appUrl },
+  };
+}

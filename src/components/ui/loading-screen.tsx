@@ -2,7 +2,11 @@
 
 import { Logo } from "@/components/ui/logo";
 
-export default function Loading() {
+/* The full-page "Loading..." screen. Used by the app, sign-in and invite routes
+   only (their loading.tsx). Never put a loading.tsx at src/app or in
+   (marketing): it makes Next send this screen first and keep the public page
+   hidden until the scripts run, for students and for crawlers. */
+export default function LoadingScreen() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#09090b]">
       <div className="sb-enter flex flex-col items-center gap-4">

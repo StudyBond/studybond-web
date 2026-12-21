@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 262" width="340" height="262" style="font-family: var(--ui-body, 'Segoe UI', sans-serif)">
+  
+  <path d="M58 18 V214 H326" stroke="#a1a1aa" stroke-width="1.8" fill="none"/>
+  <path d="M58 14 l-4 7 h8 z" fill="#a1a1aa"/>
+  <path d="M330 214 l-7 -4 v8 z" fill="#a1a1aa"/>
+  <path d="M58 127 H122 V214" stroke="#7ea7dc" stroke-width="1.6" fill="none" stroke-dasharray="4 4"/>
+  <path d="M58 170.5 H186 V214" stroke="#848486" stroke-width="1.1" fill="none" stroke-dasharray="4 4"/>
+  <path d="M58 40.0 L62 47.4 L66 54.4 L70 61.2 L74 67.7 L78 73.9 L82 79.8 L86 85.5 L90 91.0 L94 96.2 L98 101.2 L102 106.0 L106 110.5 L110 114.9 L114 119.1 L118 123.1 L122 127.0 L126 130.7 L130 134.2 L134 137.6 L138 140.8 L142 143.9 L146 146.9 L150 149.8 L154 152.5 L158 155.1 L162 157.6 L166 160.0 L170 162.3 L174 164.5 L178 166.6 L182 168.6 L186 170.5 L190 172.3 L194 174.1 L198 175.8 L202 177.4 L206 179.0 L210 180.5 L214 181.9 L218 183.2 L222 184.5 L226 185.8 L230 187.0 L234 188.1 L238 189.2 L242 190.3 L246 191.3 L250 192.3 L254 193.2 L258 194.1 L262 194.9 L266 195.7 L270 196.5 L274 197.2 L278 197.9 L282 198.6 L286 199.3 L290 199.9 L294 200.5 L298 201.1 L302 201.6 L306 202.1 L310 202.6 L314 203.1 L318 203.6" stroke="#f0a24e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="122" cy="127" r="4.5" fill="#7ea7dc"/>
+  <text x="50" y="44.5" font-size="13.65" text-anchor="end" xml:space="preserve" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"><tspan fill="#d4d4d8" font-weight="700">N₀</tspan></text>
+  <text x="50" y="131.5" font-size="13.65" text-anchor="end" xml:space="preserve" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"><tspan fill="#7ea7dc" font-weight="700">N₀/2</tspan></text>
+  <text x="50" y="175" font-size="13.65" text-anchor="end" xml:space="preserve" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"><tspan fill="#a1a1aa">N₀/4</tspan></text>
+  <text x="122" y="233" font-size="14.18" text-anchor="middle" xml:space="preserve" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"><tspan fill="#7ea7dc" font-weight="700">T½</tspan></text>
+  <text x="186" y="233" font-size="13.65" text-anchor="middle" xml:space="preserve" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"><tspan fill="#a1a1aa">2T½</tspan></text>
+  <text x="50" y="219" font-size="12.6" fill="#a1a1aa" text-anchor="end" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">0</text>
+  <text x="64" y="22" font-size="13.13" fill="#a1a1aa">atoms left, N</text>
+  <text x="326" y="252" font-size="13.13" fill="#a1a1aa" text-anchor="end">time</text>
+  <circle cx="174" cy="53.5" r="9" fill="none" stroke="#7ea7dc" stroke-width="1.4"/>
+  <text x="174" y="58" font-size="12.6" fill="#7ea7dc" text-anchor="middle" font-weight="700" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">1</text>
+  <text x="190" y="58" font-size="13.13" fill="#d4d4d8">go to half the start</text>
+  <circle cx="174" cy="77.5" r="9" fill="none" stroke="#7ea7dc" stroke-width="1.4"/>
+  <text x="174" y="82" font-size="12.6" fill="#7ea7dc" text-anchor="middle" font-weight="700" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">2</text>
+  <text x="190" y="82" font-size="13.13" fill="#d4d4d8">across to the curve</text>
+  <circle cx="174" cy="101.5" r="9" fill="none" stroke="#7ea7dc" stroke-width="1.4"/>
+  <text x="174" y="106" font-size="12.6" fill="#7ea7dc" text-anchor="middle" font-weight="700" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">3</text>
+  <text x="190" y="106" font-size="13.13" fill="#d4d4d8">down to the time:</text>
+  <text x="190" y="123" font-size="13.13" fill="#7ea7dc" font-weight="600">that is the half-life</text>
+  <text x="322" y="174.7841849602124" font-size="12.6" fill="#848486" text-anchor="end">never reaches 0</text>
+</svg>

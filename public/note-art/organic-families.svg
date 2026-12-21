@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 444" width="360" height="444" style="font-family: var(--ui-body, 'Segoe UI', sans-serif)">
+  
+  <text x="12" y="15" fill="#848486" font-size="12">Family (ending)</text><text x="156" y="15" fill="#848486" font-size="12">Group</text><text x="248" y="15" fill="#848486" font-size="12">Example</text>
+  <rect x="0" y="26" width="360" height="46" rx="8" fill="rgba(255,255,255,0.035)"/>
+  <text x="12" y="46" font-size="14.5" fill="#d4d4d8">alk<tspan fill="#f0a24e" font-weight="700">ane</tspan></text>
+  <text x="12" y="63" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CₙH₂ₙ₊₂</text>
+  <text x="156" y="54" font-size="14.5" fill="#86c79b" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">C–C only</text>
+  <text x="248" y="46" font-size="13" fill="#d4d4d8">ethane</text>
+  <text x="248" y="63" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CH₃CH₃</text>
+  <text x="12" y="92" font-size="14.5" fill="#d4d4d8">alk<tspan fill="#f0a24e" font-weight="700">ene</tspan></text>
+  <text x="12" y="109" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CₙH₂ₙ</text>
+  <text x="156" y="100" font-size="14.5" fill="#86c79b" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">C=C</text>
+  <text x="248" y="92" font-size="13" fill="#d4d4d8">ethene</text>
+  <text x="248" y="109" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CH₂=CH₂</text>
+  <rect x="0" y="118" width="360" height="46" rx="8" fill="rgba(255,255,255,0.035)"/>
+  <text x="12" y="138" font-size="14.5" fill="#d4d4d8">alk<tspan fill="#f0a24e" font-weight="700">yne</tspan></text>
+  <text x="12" y="155" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CₙH₂ₙ₋₂</text>
+  <text x="156" y="146" font-size="14.5" fill="#86c79b" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">C≡C</text>
+  <text x="248" y="138" font-size="13" fill="#d4d4d8">ethyne</text>
+  <text x="248" y="155" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CH≡CH</text>
+  <text x="12" y="184" font-size="14.5" fill="#d4d4d8"><tspan fill="#f0a24e" font-weight="700">chloro-</tspan>, bromo-</text>
+  <text x="12" y="201" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">R–X</text>
+  <text x="156" y="192" font-size="14.5" fill="#86c79b" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">–Cl, –Br, –I</text>
+  <text x="248" y="184" font-size="13" fill="#d4d4d8">chloroethane</text>
+  <text x="248" y="201" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CH₃CH₂Cl</text>
+  <rect x="0" y="210" width="360" height="46" rx="8" fill="rgba(255,255,255,0.035)"/>
+  <text x="12" y="230" font-size="14.5" fill="#d4d4d8">alkan<tspan fill="#f0a24e" font-weight="700">ol</tspan></text>
+  <text x="12" y="247" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">R–OH</text>
+  <text x="156" y="238" font-size="14.5" fill="#86c79b" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">–OH</text>
+  <text x="248" y="230" font-size="13" fill="#d4d4d8">ethanol</text>
+  <text x="248" y="247" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CH₃CH₂OH</text>
+  <text x="12" y="276" font-size="14.5" fill="#d4d4d8">alkan<tspan fill="#f0a24e" font-weight="700">al</tspan></text>
+  <text x="12" y="293" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">R–CHO</text>
+  <text x="156" y="284" font-size="14.5" fill="#86c79b" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">–CHO</text>
+  <text x="248" y="276" font-size="13" fill="#d4d4d8">ethanal</text>
+  <text x="248" y="293" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CH₃CHO</text>
+  <rect x="0" y="302" width="360" height="46" rx="8" fill="rgba(255,255,255,0.035)"/>
+  <text x="12" y="322" font-size="14.5" fill="#d4d4d8">alkan<tspan fill="#f0a24e" font-weight="700">one</tspan></text>
+  <text x="12" y="339" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">R–CO–R′</text>
+  <text x="156" y="330" font-size="14.5" fill="#86c79b" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">–CO–</text>
+  <text x="248" y="322" font-size="13" fill="#d4d4d8">propanone</text>
+  <text x="248" y="339" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CH₃COCH₃</text>
+  <text x="12" y="368" font-size="14.5" fill="#d4d4d8">alkan<tspan fill="#f0a24e" font-weight="700">oic acid</tspan></text>
+  <text x="12" y="385" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">R–COOH</text>
+  <text x="156" y="376" font-size="14.5" fill="#86c79b" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">–COOH</text>
+  <text x="248" y="368" font-size="13" fill="#d4d4d8">ethanoic acid</text>
+  <text x="248" y="385" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CH₃COOH</text>
+  <rect x="0" y="394" width="360" height="46" rx="8" fill="rgba(255,255,255,0.035)"/>
+  <text x="12" y="414" font-size="14.5" fill="#d4d4d8">alkyl alkan<tspan fill="#f0a24e" font-weight="700">oate</tspan></text>
+  <text x="12" y="431" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">R–COO–R′</text>
+  <text x="156" y="422" font-size="14.5" fill="#86c79b" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">–COO–</text>
+  <text x="248" y="414" font-size="13" fill="#d4d4d8">ethyl ethanoate</text>
+  <text x="248" y="431" font-size="12.5" fill="#a1a1aa" style="font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif">CH₃COOC₂H₅</text>
+</svg>

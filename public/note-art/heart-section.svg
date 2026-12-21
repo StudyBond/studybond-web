@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 350" width="400" height="350" style="font-family: var(--ui-body, 'Segoe UI', sans-serif)">
+  
+  <g stroke-linecap="butt" transform="translate(58 0)">
+    <path d="M76 190 C 62 216, 50 246, 40 278" stroke="#7ea7dc" stroke-width="20" fill="none"/><path d="M76 190 C 62 216, 50 246, 40 278" stroke="#41526a" stroke-width="17" fill="none"/>
+    <path d="M58 118 C 50 160, 52 205, 70 240 C 95 290, 140 325, 178 342 C 215 318, 240 270, 242 215 C 244 170, 232 130, 222 112 C 180 100, 100 100, 58 118 Z" fill="#30282a" stroke="#c9968c" stroke-width="1.6"/>
+    <path d="M216 144 C 230 142, 240 140, 250 139" stroke="#e8796b" stroke-width="13" fill="none"/><path d="M214 170 C 228 172, 240 174, 250 175" stroke="#e8796b" stroke-width="13" fill="none"/><path d="M216 144 C 230 142, 240 140, 250 139" stroke="#6e3f3b" stroke-width="10" fill="none"/><path d="M214 170 C 228 172, 240 174, 250 175" stroke="#6e3f3b" stroke-width="10" fill="none"/>
+    <g stroke-width="1.3">
+      <path d="M70 132 C 62 150, 62 182, 74 198 C 90 204, 108 204, 116 196 C 120 172, 120 146, 112 130 C 98 124, 82 124, 70 132 Z" fill="#474e5f" stroke="#7ea7dc"/>
+      <path d="M74 214 C 92 210, 126 210, 142 214 C 148 244, 152 272, 152 296 C 128 290, 100 270, 86 248 C 78 236, 74 226, 74 214 Z" fill="#474e5f" stroke="#7ea7dc"/>
+      <path d="M178 130 C 192 122, 210 122, 218 132 C 224 154, 222 178, 210 196 C 198 202, 186 202, 178 196 C 174 176, 174 150, 178 130 Z" fill="#67403d" stroke="#e8796b"/>
+      <path d="M152 216 C 170 210, 194 206, 206 210 C 214 242, 208 284, 184 322 C 174 296, 168 262, 166 238 C 162 228, 158 220, 152 216 Z" fill="#67403d" stroke="#e8796b"/>
+    </g>
+    <rect x="88" y="198" width="22" height="16" fill="#474e5f"/>
+    <rect x="184" y="197" width="18" height="15" fill="#67403d"/>
+    <path d="M88 200 L95 224" stroke="#f4f4f5" stroke-width="2.6" stroke-linecap="round"/><path d="M110 200 L103 224" stroke="#f4f4f5" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M184 199 L189 222" stroke="#f4f4f5" stroke-width="2.6" stroke-linecap="round"/><path d="M202 199 L197 222" stroke="#f4f4f5" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M76 134 C 76 100, 74 70, 74 34" stroke="#7ea7dc" stroke-width="20" fill="none"/><path d="M76 134 C 76 100, 74 70, 74 34" stroke="#41526a" stroke-width="17" fill="none"/>
+    <path d="M130 224 C 130 170, 130 124, 132 100" stroke="#7ea7dc" stroke-width="20" fill="none"/><path d="M134 104 C 128 88, 112 82, 92 80" stroke="#7ea7dc" stroke-width="20" fill="none"/><path d="M130 104 C 140 88, 170 84, 248 84" stroke="#7ea7dc" stroke-width="20" fill="none"/><path d="M130 224 C 130 170, 130 124, 132 100" stroke="#41526a" stroke-width="17" fill="none"/><path d="M134 104 C 128 88, 112 82, 92 80" stroke="#41526a" stroke-width="17" fill="none"/><path d="M130 104 C 140 88, 170 84, 248 84" stroke="#41526a" stroke-width="17" fill="none"/>
+    <path d="M180 44 C 180 34, 179 24, 178 14" stroke="#e8796b" stroke-width="10" fill="none"/><path d="M200 40 C 201 30, 202 20, 203 12" stroke="#e8796b" stroke-width="10" fill="none"/><path d="M180 44 C 180 34, 179 24, 178 14" stroke="#6e3f3b" stroke-width="7" fill="none"/><path d="M200 40 C 201 30, 202 20, 203 12" stroke="#6e3f3b" stroke-width="7" fill="none"/>
+    <path d="M161 224 C 161 150, 160 84, 168 58 C 176 30, 214 26, 224 52 C 230 68, 230 92, 228 112" stroke="#e8796b" stroke-width="20" fill="none"/><path d="M161 224 C 161 150, 160 84, 168 58 C 176 30, 214 26, 224 52 C 230 68, 230 92, 228 112" stroke="#6e3f3b" stroke-width="17" fill="none"/>
+    <path d="M121 220 Q 125 212 129 220 M131 220 Q 135 212 139 220 M152 220 Q 156 212 160 220 M162 220 Q 166 212 170 220" stroke="#f4f4f5" stroke-width="1.6" fill="none"/>
+  </g>
+  <text x="90" y="52" fill="#d4d4d8" font-size="13.5" text-anchor="end">Superior</text><text x="90" y="67.5" fill="#d4d4d8" font-size="13.5" text-anchor="end">vena cava</text><path d="M94 48 L123 48" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="90" y="152" fill="#d4d4d8" font-size="13.5" text-anchor="end">Right</text><text x="90" y="167.5" fill="#d4d4d8" font-size="13.5" text-anchor="end">auricle</text><path d="M94 148 L142 160" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="90" y="206" fill="#d4d4d8" font-size="13.5" text-anchor="end">Tricuspid</text><text x="90" y="221.5" fill="#d4d4d8" font-size="13.5" text-anchor="end">valve</text><path d="M94 202 L148 210" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="90" y="254" fill="#d4d4d8" font-size="13.5" text-anchor="end">Right</text><text x="90" y="269.5" fill="#d4d4d8" font-size="13.5" text-anchor="end">ventricle</text><path d="M94 250 L162 254" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="90" y="300" fill="#d4d4d8" font-size="13.5" text-anchor="end">Inferior</text><text x="90" y="315.5" fill="#d4d4d8" font-size="13.5" text-anchor="end">vena cava</text><path d="M94 296 L98 272" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="318" y="30" fill="#d4d4d8" font-size="13.5">Aorta</text><path d="M314 26 L288 46" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="318" y="80" fill="#d4d4d8" font-size="13.5">Pulmonary</text><text x="318" y="95.5" fill="#d4d4d8" font-size="13.5">artery</text><path d="M314 84 L307 84" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="318" y="152" fill="#d4d4d8" font-size="13.5">Pulmonary</text><text x="318" y="167.5" fill="#d4d4d8" font-size="13.5">veins</text><path d="M314 156 L309 156" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="318" y="198" fill="#d4d4d8" font-size="13.5">Left</text><text x="318" y="213.5" fill="#d4d4d8" font-size="13.5">auricle</text><path d="M314 194 L264 184" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="318" y="236" fill="#d4d4d8" font-size="13.5">Bicuspid</text><text x="318" y="251.5" fill="#d4d4d8" font-size="13.5">valve</text><path d="M314 232 L257 214" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="318" y="280" fill="#d4d4d8" font-size="13.5">Left</text><text x="318" y="295.5" fill="#d4d4d8" font-size="13.5">ventricle</text><path d="M314 276 L290 264" stroke="#71717a" stroke-width="1" fill="none"/>
+  <text x="318" y="313" fill="#a1a1aa" font-size="11">thickest wall</text>
+</svg>

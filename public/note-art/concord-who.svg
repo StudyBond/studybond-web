@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 152" width="360" height="152" style="font-family: var(--ui-body, 'Segoe UI', sans-serif)">
+  
+  <rect x="1" y="1" width="358" height="150" rx="12" fill="#1c1c20" stroke="#3f3f46" stroke-width="1.2"/>
+  <rect x="10" y="60" width="38" height="26.5" rx="8" fill="#1c1c20" stroke="#f0a24e" stroke-width="1.5"/>
+  <text x="29" y="77.75" font-size="12.5" fill="#f0a24e" text-anchor="middle" font-weight="700">One</text>
+  <rect x="52" y="60" width="110" height="26.5" rx="8" fill="#1c1c20" stroke="#7ea7dc" stroke-width="1.5"/>
+  <text x="107" y="77.75" font-size="12.5" fill="#7ea7dc" text-anchor="middle" font-weight="700">of my friends</text>
+  <rect x="166" y="60" width="110" height="26.5" rx="8" fill="#1c1c20" stroke="#7ea7dc" stroke-width="1.5"/>
+  <text x="221" y="77.75" font-size="12.5" fill="#7ea7dc" text-anchor="middle" font-weight="700">who live here</text>
+  <rect x="280" y="60" width="67" height="26.5" rx="8" fill="#1c1c20" stroke="#f0a24e" stroke-width="1.5"/>
+  <text x="313.5" y="77.75" font-size="12.5" fill="#f0a24e" text-anchor="middle" font-weight="700">is ill.</text>
+  <path d="M29 58 C29 24, 313.5 24, 313.5 52" stroke="#f0a24e" stroke-width="1.8" fill="none"/>
+  <path d="M313.5 58 l-4.5 -7 h9 z" fill="#f0a24e"/>
+  <path d="M107 88.5 C107 110.5, 221 110.5, 221 94.5" stroke="#7ea7dc" stroke-width="1.8" fill="none"/>
+  <path d="M221 88.5 l-4.5 7 h9 z" fill="#7ea7dc"/>
+  <text x="180" y="22" font-size="12" fill="#f0a24e" text-anchor="middle" font-weight="700">One … is: the sentence is about one friend</text>
+  <text x="180" y="128" font-size="12" fill="#7ea7dc" text-anchor="middle" font-weight="700">who → friends: many friends live here</text>
+</svg>

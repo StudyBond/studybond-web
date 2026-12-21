@@ -1,0 +1,83 @@
+/* The feature pages (/features, /features/duel) and the video pages
+   (/videos, /videos/<slug>). Built from the homepage's pieces (landing.css)
+   and the exam pages' (exam-pages.css); this file only adds what those two
+   don't have. Scoped under .lp; laptop rules switch on at 900px of its width. */
+
+/* /features: a contents page. Name on the left, what it is, who gets it. */
+.lp .fx-list { border-top: 1px solid var(--rule2); }
+.lp .fx-row { display: grid; gap: 8px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.lp .fx-row h2 { font-size: 21px; font-weight: 700; line-height: 1.2; }
+.lp .fx-row p { max-width: 620px; font-size: 15.5px; line-height: 1.6; color: var(--ink2); }
+.lp .fx-who { font-size: 13.5px; line-height: 1.5; color: var(--ink3); }
+.lp .fx-who b { display: block; color: var(--ink); font-weight: 600; }
+.lp .fx-more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; font-size: 15px; color: var(--amber-ink); }
+.lp .fx-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lp .fx-more .ic { width: 17px; height: 17px; }
+
+/* Pictures of a feature beside its words */
+.lp .fx-pair { display: grid; gap: 28px; align-items: center; }
+.lp .fx-pair + .fx-pair { margin-top: 48px; }
+.lp .fx-pair h3 { font-size: 23px; font-weight: 700; line-height: 1.2; margin-bottom: 10px; }
+.lp .fx-pair p { font-size: 16px; line-height: 1.6; color: var(--ink2); }
+.lp .fx-pair p + p { margin-top: 12px; }
+.lp .fx-pair b { color: var(--ink); font-weight: 600; }
+
+/* The watch page: the video first, the question beside it */
+.lp .vx-top { display: grid; gap: 28px; padding: 22px 0 56px; }
+.lp .vx-head h1 { font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+.lp .vx-head p { margin-top: 12px; max-width: 600px; font-size: 16.5px; line-height: 1.55; color: var(--ink2); }
+.lp .vx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; font-size: 14px; color: var(--ink3); }
+.lp .vx-meta a { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; font-weight: 600; color: var(--ink2); }
+.lp .vx-meta a:hover { color: var(--ink); }
+.lp .vx-frame { width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #000; box-shadow: inset 0 0 0 1px var(--rule2); }
+.lp .vx-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* A question as it is printed: source, words, lettered options */
+.lp .vx-q { border-radius: 16px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); padding: 18px; display: grid; gap: 14px; }
+.lp .vx-q .src { font-size: 13px; font-weight: 600; color: var(--ink3); }
+.lp .vx-q .words { font-size: 17px; line-height: 1.55; color: var(--ink); }
+.lp .vx-q ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lp .vx-q li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; font-size: 15.5px; line-height: 1.5; color: var(--ink2); }
+.lp .vx-q li b { font-family: var(--f-head); color: var(--ink3); }
+.lp .vx-ans summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; color: var(--amber-ink); cursor: pointer; }
+.lp .vx-ans p { font-size: 15.5px; color: var(--ink2); }
+.lp .vx-ans p b { color: var(--good); }
+
+/* The working, line by line */
+.lp .vx-work { display: grid; gap: 12px; max-width: 700px; margin: 0; padding: 0; list-style: none; counter-reset: line; }
+.lp .vx-work li { counter-increment: line; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; font-size: 16.5px; line-height: 1.6; color: var(--ink2); }
+.lp .vx-work li::before { content: counter(line); font: 700 15px/1.75 var(--f-head); color: var(--ink3); }
+.lp .vx-key { margin-top: 22px; font-size: 18px; color: var(--ink); }
+.lp .vx-key b { color: var(--good); }
+
+.lp .vx-solve { display: grid; gap: 44px; }
+.lp .vx-solve h2 { margin-bottom: 18px; font-size: 27px; font-weight: 700; line-height: 1.15; }
+.lp .vx-slips { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.lp .vx-slips li { padding-left: 16px; border-left: 2px solid var(--rule2); font-size: 16px; line-height: 1.6; color: var(--ink2); }
+
+/* The spoken words */
+.lp .vx-said { display: grid; gap: 12px; max-width: 720px; }
+.lp .vx-said p { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; font-size: 15.5px; line-height: 1.6; color: var(--ink2); }
+.lp .vx-said time { font-size: 13px; line-height: 1.9; color: var(--ink3); font-variant-numeric: tabular-nums; }
+
+/* Lists of videos */
+.lp .vx-subject + .vx-subject { margin-top: 44px; }
+.lp .vx-subject > h3 { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; font-size: 21px; font-weight: 700; }
+.lp .vx-list { display: grid; gap: 12px; }
+.lp .vx-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: center; padding: 10px; border-radius: 14px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); }
+.lp .vx-item:hover { box-shadow: inset 0 0 0 1px var(--rule2); }
+.lp .vx-item img { display: block; width: 64px; height: 114px; object-fit: cover; border-radius: 9px; background: #000; }
+.lp .vx-item b { display: block; font-size: 15.5px; line-height: 1.35; font-weight: 600; color: var(--ink); }
+.lp .vx-item small { display: block; margin-top: 5px; font-size: 13px; color: var(--ink3); }
+
+@container lp (min-width: 900px) {
+  .lp .fx-row { grid-template-columns: 230px minmax(0, 1fr) 170px; gap: 32px; padding: 28px 0; }
+  .lp .fx-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
+  .lp .fx-pair + .fx-pair { margin-top: 80px; }
+  .lp .fx-pair.flip > :first-child { order: 2; }
+  .lp .vx-top { grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 26px 56px; padding: 28px 0 80px; }
+  .lp .vx-frame { grid-row: 1 / span 2; margin: 0; }
+  .lp .vx-head h1 { font-size: 42px; }
+  .lp .vx-solve { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 72px; }
+  .lp .vx-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}

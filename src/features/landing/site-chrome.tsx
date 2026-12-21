@@ -26,7 +26,9 @@ export function SiteNav() {
           <div className="nav-links">
             <Link href={"/jamb" as Route}>JAMB</Link>
             <Link href="/ui-post-utme">UI Post-UTME</Link>
-            <Link href="/#duel">Duel</Link>
+            <Link href={"/features/study-mode" as Route}>Study Mode</Link>
+            <Link href={"/features/duel" as Route}>Duel</Link>
+            <Link href={"/videos" as Route}>Videos</Link>
             <Link href="/#pricing">Pricing</Link>
             <Link href="/blog">Guides</Link>
           </div>
@@ -67,7 +69,11 @@ export function SiteFooter() {
               </div>
               <div className="foot-col">
                 <h3>StudyBond</h3>
-                <Link href="/#duel">Duel</Link>
+                <Link href={"/features" as Route}>All features</Link>
+                <Link href={"/features/study-mode" as Route}>Study Mode</Link>
+                <Link href={"/features/smart-notes" as Route}>Smart notes</Link>
+                <Link href={"/features/duel" as Route}>Duel</Link>
+                <Link href={"/videos" as Route}>Video lessons</Link>
                 <Link href="/#pricing">Pricing</Link>
                 <Link href="/blog">Guides</Link>
                 <Link href={"/word-of-the-day" as Route}>Word of the day</Link>
