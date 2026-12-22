@@ -200,7 +200,7 @@ export function LoginForm() {
           {keep.isError ? (
             <AuthAlert>
               {keepDevices
-                ? "Your premium account already has 2 devices. Log in on one of them and remove one in Settings, under Security. Then try here again."
+                ? "Your premium account already has 2 devices. Log in on one of them, or email studybondapp@gmail.com from your account's address and tell us which device to remove."
                 : safeErrorMessage(keep.error)}
             </AuthAlert>
           ) : null}
@@ -253,7 +253,7 @@ export function LoginForm() {
             <div className="au-note-main">
               <h2>Your premium account already has 2 devices</h2>
               <p>
-                Log in on one of them and remove one in Settings, under Security. Then try here again.
+                Log in on one of them, or email studybondapp@gmail.com from your account&apos;s address and tell us which device to remove.
               </p>
             </div>
           </div>
