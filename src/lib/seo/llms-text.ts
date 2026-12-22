@@ -70,7 +70,7 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
     "## Features",
     "- Every answer explained, step by step, like a tutor sitting next to you.",
     "- Duels: a live practice race between two students with the same real questions and the same clock. Each can see which question the other is on, and whoever gets more marks wins (speed alone doesn't). Challenge a friend with a link or code on WhatsApp, get matched with another student writing the same exam, or race a \"ghost\": a real student's earlier run replayed answer by answer.",
-    "- Weekly league, one per exam: papers, the daily challenge and duels earn Study Points (SP). A new week starts every Sunday at 11:59 pm, and the week's Top 10 stay on show all of the next week.",
+    "- Weekly league, one per exam: papers, the daily challenge and duels earn Study Points (SP). A new week starts at midnight every Sunday, and the week's Top 10 stay on show all of the next week.",
     "- Report card: each subject's average over the student's last 10 papers, a WAEC-style grade and which way it is heading. It shows what the student actually scored, never a made-up prediction.",
     "- Daily challenge: one question from each of the student's subjects, three minutes, free for everyone, worth up to 40 league points.",
     "- Daily streak: study on any day to grow it; reaching day 7 earns a freeze that covers one missed day.",

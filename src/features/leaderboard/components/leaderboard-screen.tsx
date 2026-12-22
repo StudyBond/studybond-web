@@ -72,7 +72,7 @@ export function LeaderboardScreen(props: Readonly<ScreenProps>) {
   if (data) {
     if (tab === "all") whenLeft = `${props.boardLabel} · never resets`;
     else if (tab === "group") whenLeft = data.group?.label ? `${data.group.label}${props.departmentBoard ? "" : " hopefuls"} · this week` : "This week";
-    else whenLeft = `${props.boardLabel} · week ${data.week ? isoWeek(data.week.weekStartDate) : ""} · ends Sun 11:59 PM`;
+    else whenLeft = `${props.boardLabel} · week ${data.week ? isoWeek(data.week.weekStartDate) : ""} · ends Sun midnight`;
   }
 
   return (
@@ -169,7 +169,7 @@ function Ranked({ data, tab, viewerId, fullPaperSp, departmentBoard }: { data: L
     made = true;
     cutText = group
       ? `You are in the top 10 of ${groupName} this week.`
-      : "You're in the Top 10. Hold #10 or better until Sunday, 11:59 PM.";
+      : "You're in the Top 10. Hold #10 or better until midnight on Sunday.";
   } else if (tenth && data.me.rank !== null) {
     const need = tenth.points - data.me.points + 1;
     cutText = group
