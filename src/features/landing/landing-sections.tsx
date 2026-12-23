@@ -126,7 +126,7 @@ export function LandingSections() {
       <div className="two">
       <div className="sec-h" style={{ marginBottom: "0" }}>
       <h2>You&apos;re not studying alone.</h2>
-      <p>Each exam is its own league. JAMB candidates play only in the JAMB League, UI candidates only in the UI League. Papers, the daily challenge and duels all earn points, and a new week starts at midnight every Sunday. Finish the week in the Top 10 and your name and avatar stay up all of next week.</p>
+      <p>Each exam is its own league. JAMB candidates play only in the JAMB League, UI candidates only in the UI League. Papers, the daily challenge and duels all earn points, and a new week starts on Sunday night at midnight. Finish the week in the Top 10 and your name and avatar stay up all of next week.</p>
       </div>
       <div className="board">
       <div className="bd-h"><b>JAMB League</b><span>This week</span></div>
@@ -139,7 +139,7 @@ export function LandingSections() {
       <div className="cutline">Top 10</div>
       <div className="mr"><span className="rk">13</span><span>Zainab M.</span><span className="sp">1,450<small>SP</small></span></div>
       <div className="mr me"><span className="rk">14</span><span>You</span><span className="sp">1,395<small>SP</small></span></div>
-      <div className="bd-f">245 SP behind Kunle at number 10. The list closes at midnight on Sunday.</div>
+      <div className="bd-f">245 SP behind Kunle at number 10. The list closes on Sunday night at midnight.</div>
       </div>
       </div>
       </div>
