@@ -13,6 +13,7 @@ import { getDashboardHome, getMonthDays, homeKeys } from "./api";
 import { monthName, nextFreezeDay, weekday } from "./format";
 import { MonthGrid } from "./home-page";
 import { ChevronLeft, ChevronRight, FreezeIcon, TickIcon } from "./icons";
+import { WeekStrip } from "./week-strip";
 import h from "./home.module.css";
 import s from "./me.module.css";
 
@@ -38,7 +39,6 @@ export function StreakPage() {
   const monthData = d && month === d.month.month ? d.month : monthQuery.data ?? null;
 
   const streak = d?.streak;
-  const today = d?.clock.date ?? "";
   const ticked = Boolean(streak?.studiedToday);
 
   let stateLine = "";
@@ -49,18 +49,6 @@ export function StreakPage() {
     else if (streak.freezeMissedDate) stateLine = `You missed ${weekday(streak.freezeMissedDate)}. Finish any paper before midnight and your freeze covers it.`;
     else stateLine = `Today isn’t ticked yet. Finish any paper before midnight to make it ${streak.count + 1}.`;
   }
-
-  /* This week, Monday to Sunday */
-  const week = d ? (() => {
-    const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
-    const st = new Set(d.month.studied);
-    const fz = new Set(d.month.frozen);
-    return Array.from({ length: 7 }, (_, i) => {
-      const key = new Date(Date.parse(`${today}T00:00:00Z`) + (i - dow) * 86_400_000).toISOString().slice(0, 10);
-      const cls = st.has(key) ? h.dayDone : fz.has(key) ? h.dayFreeze : key === today ? h.dayToday : key > today ? h.dayLater : "";
-      return { key, n: Number(key.slice(8)), label: "MTWTFSS"[i], cls, done: st.has(key), frz: fz.has(key) };
-    });
-  })() : [];
 
   const freezeSub = !streak
     ? ""
@@ -93,16 +81,7 @@ export function StreakPage() {
             <section className={s.hero} aria-label="Streak now">
               <div className={s.big}><b>{streak!.count}</b><span>day{streak!.count === 1 ? "" : "s"} in a row</span></div>
               <p className={s.state}>{stateLine}</p>
-              <div className={s.week} aria-label="This week">
-                {week.map((day, i) => (
-                  <div key={day.key} className={cn(h.day, day.cls)}>
-                    <span className={h.mark} style={{ animationDelay: `${i * 60}ms` }}>
-                      {day.done ? <TickIcon /> : day.frz ? <FreezeIcon /> : <span className={h.num}>{day.n}</span>}
-                    </span>
-                    {day.label}
-                  </div>
-                ))}
-              </div>
+              <WeekStrip data={d} className={s.week} />
               {!ticked && (d.challenge.state === "OPEN" || d.challenge.state === "IN_PROGRESS") ? (
                 <>
                   <Link href={"/dashboard/practice?mode=DAILY_CHALLENGE" as Route} className={h.btn} style={{ width: "100%", marginTop: 16 }}>
