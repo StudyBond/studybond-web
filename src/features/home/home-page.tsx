@@ -31,6 +31,7 @@ import {
   FreezeIcon, OfflineIcon, SwordsIcon, TickIcon,
 } from "./icons";
 import { useHome } from "./use-home";
+import { WeekStrip } from "./week-strip";
 import { WordsCard } from "./words-card";
 import s from "./home.module.css";
 
@@ -263,7 +264,7 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
           <p>{helloLine}</p>
           <span className={cn(s.plan, s.planChip, planCls)}>{planText}</span>
         </div>
-        <WeekStrip data={data} />
+        <WeekStrip data={data} className={s.week} />
       </header>
 
       <div className={s.cols}>
@@ -393,32 +394,6 @@ function planLine(data: DashboardHome): string {
   return plan.freeSubjectsLeft !== null && plan.freeSubjectsLeft > 0
     ? `${plan.freeSubjectsLeft} of ${plan.freeSubjectsTotal} free subjects left`
     : "Free plan";
-}
-
-/* ── Laptop week strip (Mon to Sun) ── */
-function WeekStrip({ data }: { data: DashboardHome }) {
-  const today = data.clock.date;
-  const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
-  const studied = new Set(data.month.studied);
-  const frozen = new Set(data.month.frozen);
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const key = new Date(Date.parse(`${today}T00:00:00Z`) + (i - dow) * 86_400_000).toISOString().slice(0, 10);
-    const n = Number(key.slice(8, 10));
-    const cls = studied.has(key) ? s.dayDone : frozen.has(key) ? s.dayFreeze : key === today ? s.dayToday : key > today ? s.dayLater : "";
-    return { key, n, cls, label: "MTWTFSS"[i], done: studied.has(key), frz: frozen.has(key) };
-  });
-  return (
-    <div className={s.week} aria-label="This week">
-      {days.map((d, i) => (
-        <div key={d.key} className={cn(s.day, d.cls)}>
-          <span className={s.mark} style={{ animationDelay: `${i * 60}ms` }}>
-            {d.done ? <TickIcon /> : d.frz ? <FreezeIcon /> : <span className={s.num}>{d.n}</span>}
-          </span>
-          {d.label}
-        </div>
-      ))}
-    </div>
-  );
 }
 
 /* ── Next up ── */
