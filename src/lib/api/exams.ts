@@ -247,8 +247,8 @@ export async function getExamDetail(examId: number) {
   return response.data;
 }
 
-/** Create a retake of a completed exam. */
-export async function retakeExam(examId: number) {
+/** Create a retake of a completed exam, or of just one of its subjects. */
+export async function retakeExam(examId: number, subject?: string) {
   const response = await apiClient<SuccessEnvelope<ExamSessionData>>(
     `/api/exams/${examId}/retake`,
     {
@@ -256,6 +256,7 @@ export async function retakeExam(examId: number) {
       headers: {
         "idempotency-key": `exam-retake-${examId}-${Date.now()}`,
       },
+      body: subject ? JSON.stringify({ subject }) : undefined,
     },
   );
   return withClockOffset(response.data);

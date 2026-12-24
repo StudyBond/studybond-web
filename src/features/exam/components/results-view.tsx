@@ -56,6 +56,8 @@ type ResultsViewProps = {
   restricted: boolean;
 };
 
+const CAN_RETAKE = new Set<string>(["REAL_PAST_QUESTION", "PRACTICE", "MIXED", "BOOKMARK_EXAM"]);
+
 /**
  * The results screen: the mark on the paper's own board's scale (JAMB out of
  * 400, each paper out of 100), a row of ticks per paper, then the review. On a laptop
@@ -74,13 +76,16 @@ export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
   const paperColourOn = useExamPrefs((p) => p.paperColour);
   const textSize = useExamPrefs((p) => p.textSize);
   const isPhone = useIsPhone();
-  const { retake, isLoading: retaking } = useRetake(examId);
   const [shareOpen, setShareOpen] = useState(false);
 
   const marks = useMemo(
     () => computeMarks(questions, scaleOf(result.board, profile ?? null)),
     [questions, result.board, profile],
   );
+  const retakePapers = CAN_RETAKE.has(result.examType)
+    ? marks.papers.map((p) => ({ subject: p.subject, score: p.right, total: p.indices.length }))
+    : [];
+  const { retake, isLoading: retaking, choosing, sheet: retakeSheet } = useRetake(examId, retakePapers);
   const statuses = useMemo(() => questions.map(statusOf), [questions]);
   const paperOf = useMemo(() => {
     const map = new Array<number>(questions.length).fill(0);
@@ -198,7 +203,7 @@ export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
   // ─── Keys: N / → next, P / ← previous ───
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.ctrlKey || e.metaKey || e.altKey || busy.current || shareOpen) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || busy.current || shareOpen || choosing) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
       const key = e.key.toLowerCase();
@@ -214,7 +219,7 @@ export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [step, shareOpen, view.drawer]);
+  }, [step, shareOpen, choosing, view.drawer]);
 
   // ─── Keep the open question in sight ───
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -327,6 +332,7 @@ export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
           </button>
         )}
       </header>
+      {retakeSheet}
 
       <div className={cn(s.scroll, "sb-exam-content")} ref={scrollRef}>
         <div className={s.wrap}>

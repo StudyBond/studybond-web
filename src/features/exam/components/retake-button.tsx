@@ -8,31 +8,49 @@ import { retakeExam } from "@/lib/api/exams";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils/cn";
 
+import { RetakeSheet, type RetakePaper } from "./retake-sheet";
+
 type RetakeButtonProps = {
   examId: number;
   retakesRemaining?: number | null; // From API or Summary
   className?: string;
 };
 
-/** Starts a retake of this exam and opens it. Shared by every retake button. */
-export function useRetake(examId: number) {
+/**
+ * Retakes this exam and opens the new one. Shared by every retake button.
+ * An exam of two or more subjects asks which first: render `sheet` for that.
+ */
+export function useRetake(examId: number, papers: RetakePaper[] = [], retakesLeft?: number) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [choosing, setChoosing] = useState(false);
 
-  const retake = async () => {
+  const start = async (subject?: string) => {
     setIsLoading(true);
     try {
-      const session = await retakeExam(examId);
+      const session = await retakeExam(examId, subject);
       toast.success("Retake session initiated.");
       router.push(`/exams/${session.examId}`);
     } catch (err: unknown) {
+      setChoosing(false);
       toast.error((err instanceof Error && err.message) || "Failed to initiate retake session.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  return { retake, isLoading };
+  const retake = () => (papers.length > 1 ? setChoosing(true) : void start());
+  const sheet = choosing ? (
+    <RetakeSheet
+      papers={papers}
+      retakesLeft={retakesLeft}
+      isStarting={isLoading}
+      onStart={start}
+      onClose={() => setChoosing(false)}
+    />
+  ) : null;
+
+  return { retake, isLoading, choosing, sheet };
 }
 
 export function RetakeButton({ examId, retakesRemaining, className }: RetakeButtonProps) {

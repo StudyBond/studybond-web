@@ -111,6 +111,13 @@ function dayLabel(day: string, today: string): { label: string; sub: string } {
   return { label: shortDate(day), sub: "" };
 }
 
+/** The first try's mark in just the subjects this retake has. */
+function firstTryScore(first: ExamSummary, retake: ExamSummary): number | null {
+  if (retake.subjects.length === first.subjects.length) return first.score;
+  const same = (first.subjectScores ?? []).filter((x) => retake.subjects.includes(x.subject));
+  return same.length === retake.subjects.length ? same.reduce((sum, x) => sum + x.score, 0) : null;
+}
+
 type Item = { paper: ExamSummary; tries: ExamSummary[] };
 
 export function HistoryPageClient() {
@@ -335,19 +342,21 @@ function PaperRow({ item, subjects, picked, panelId, onPick, today }: {
         )}
       </button>
       {item.tries.map((t) => {
-        const diff = t.score - p.score;
+        const before = firstTryScore(p, t);
+        const diff = before === null ? null : t.score - before;
+        const oneOf = t.subjects.length < p.subjects.length ? `${t.subjects.join(", ")} · ` : "";
         const done = t.status === "COMPLETED";
         return (
           <button key={t.id} type="button" className={cn(s.retake, panelId === t.id && s.rowSel)} onClick={() => onPick(t.id)} aria-expanded={picked === t.id}>
             <span className={s.hook} aria-hidden="true" />
             <span className={s.rT}>
-              <b>Try {t.attemptNumber} · {lagosTime(t.completedAt ?? t.startedAt)}</b>
+              <b>Try {t.attemptNumber} · {oneOf}{lagosTime(t.completedAt ?? t.startedAt)}</b>
               {done ? <Ticks marks={t.marks ?? ""} /> : <span className={s.dash} aria-hidden="true" />}
             </span>
             {done ? (
               <span className={s.sc}>
                 <b>{Math.round(t.percentage)}%</b>
-                <span className={diff > 0 ? s.up : s.same}>{diff > 0 ? `+${diff} right` : diff === 0 ? "same score" : `${diff} right`}</span>
+                {diff !== null ? <span className={diff > 0 ? s.up : s.same}>{diff > 0 ? `+${diff} right` : diff === 0 ? "same score" : `${diff} right`}</span> : null}
               </span>
             ) : <span className={s.pillDim}>Not sent</span>}
           </button>
@@ -363,7 +372,7 @@ function PaperRow({ item, subjects, picked, panelId, onPick, today }: {
 }
 
 function Script({ paper: p, today }: { paper: ExamSummary; subjects: ExamProfileSubject[]; today: string }) {
-  const { retake, isLoading } = useRetake(p.id);
+  const { retake, isLoading, sheet: retakeSheet } = useRetake(p.id, p.subjectScores ?? [], p.retakesRemaining);
   const sent = p.status === "COMPLETED";
   const duel = p.duel && p.duel.opponentScore !== null ? p.duel : null;
   const pct = Math.round(p.percentage);
@@ -444,6 +453,7 @@ function Script({ paper: p, today }: { paper: ExamSummary; subjects: ExamProfile
             {isLoading ? "Starting…" : `Retake · ${p.retakesRemaining} left`}
           </button>
         ) : null}
+        {retakeSheet}
       </div>
     </div>
   );
