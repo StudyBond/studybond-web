@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils/cn";
@@ -22,6 +22,24 @@ type RetakeSheetProps = {
 /** Retake the whole exam, or just one of its subjects. */
 export function RetakeSheet({ papers, retakesLeft, isStarting, onStart, onClose }: RetakeSheetProps) {
   const [picked, setPicked] = useState<string | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
+  /* Focus starts on the picked choice and goes back to the Retake button on close. */
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    sheetRef.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+    return () => opener?.focus();
+  }, []);
+
+  /* Tab stops: the picked choice (arrow keys move between choices), then the buttons. */
+  const keepTabInside = (event: ReactKeyboardEvent) => {
+    if (event.key !== "Tab") return;
+    const stops = [...(sheetRef.current?.querySelectorAll<HTMLElement>("input:checked:enabled, button:enabled") ?? [])];
+    const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (stops.length > 0 && document.activeElement !== edge) return;
+    event.preventDefault();
+    (event.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -46,11 +64,13 @@ export function RetakeSheet({ papers, retakesLeft, isStarting, onStart, onClose 
   return createPortal(
     <div className={cn("sb-ui", s.scrim)} onClick={() => !isStarting && onClose()}>
       <div
+        ref={sheetRef}
         className={s.sheet}
         role="dialog"
         aria-modal="true"
         aria-labelledby="retake-sheet-title"
         onClick={(event) => event.stopPropagation()}
+        onKeyDown={keepTabInside}
       >
         <h2 id="retake-sheet-title">What do you want to retake?</h2>
         <p>
