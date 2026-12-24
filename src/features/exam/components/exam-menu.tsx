@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils/cn";
 import s from "./exam-shell.module.css";
 
 type ExamMenuProps = {
+  isDuel: boolean;
   autoAdvance: boolean;
   onCalculator: () => void;
   onToggleAutoAdvance: () => void;
@@ -23,7 +24,7 @@ type ExamMenuProps = {
  * Text size is the exception: a student who can't read the question needs it
  * now, not after the exam. It saves to the account, same as in Settings.
  */
-export function ExamMenu({ autoAdvance, onCalculator, onToggleAutoAdvance, onLeave, onClose }: ExamMenuProps) {
+export function ExamMenu({ isDuel, autoAdvance, onCalculator, onToggleAutoAdvance, onLeave, onClose }: ExamMenuProps) {
   const first = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export function ExamMenu({ autoAdvance, onCalculator, onToggleAutoAdvance, onLea
         <hr />
         <button type="button" role="menuitem" className={cn(s.menuItem, s.danger)} onClick={onLeave}>
           <LogOut aria-hidden="true" />
-          <span>Leave exam</span>
+          <span>{isDuel ? "Leave duel" : "Leave exam"}</span>
         </button>
       </div>
     </>

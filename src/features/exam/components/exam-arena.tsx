@@ -813,6 +813,7 @@ export function ExamArena({ examId }: ExamArenaProps) {
         menu={
           menuOpen ? (
             <ExamMenu
+              isDuel={hasRival}
               autoAdvance={autoAdvance}
               onCalculator={() => {
                 setMenuOpen(false);
