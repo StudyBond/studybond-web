@@ -366,6 +366,11 @@ export const NOVEL_FAQ: { question: string; answer: string }[] = [
       "Yes. It is the prescribed reading text for Use of English in the 2027 UTME. It takes over from *The Lekki Headmaster*.",
   },
   {
+    question: "Does StudyBond have practice questions on Wounds to Wings?",
+    answer:
+      "Yes. Our JAMB English papers include questions we wrote on the book, from the first chapter to the last, each with the answer explained. They are marked as StudyBond questions, because JAMB has not set any on this book yet. You can [start a free JAMB paper](/signup?board=JAMB).",
+  },
+  {
     question: "What is Wounds to Wings about?",
     answer:
       "Ade loses his father after his WAEC exams and goes to live with his uncle's family, where he is mistreated, then thrown out over drugs found in his bag. He refuses a friend's offer to join a gang of robbers, helps clear an innocent woman of murder, is adopted by her, and becomes an eye surgeon. In the end he restores the sight of the aunt who once sent him away.",

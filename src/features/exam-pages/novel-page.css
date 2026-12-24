@@ -17,6 +17,7 @@
 .lp .nv-card-rows dt { font: 500 12.5px/1.3 var(--f-body); color: var(--slip-ink2); }
 .lp .nv-card-rows dd { margin: 0; font: 600 15px/1.35 var(--f-head); color: var(--slip-ink); }
 .lp .nv-card-hole { position: absolute; left: 50%; bottom: 11px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
+.lp .nv-ours { margin-top: 14px; max-width: 520px; padding: 2px 0 2px 12px; border-left: 2px solid var(--amber); font-size: 15.5px; line-height: 1.5; color: var(--ink2); }
 
 /* ── The story in brief, with the journey chart ── */
 .lp .nv-brief { display: grid; gap: 36px; }

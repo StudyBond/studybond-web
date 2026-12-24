@@ -127,6 +127,10 @@ export default function WoundsToWingsPage() {
               <b>2027 UTME</b>. Here is the whole story, chapter by chapter, with the people in it, what it is really
               about, and how the writer tells it. Read the book itself first. Then use this page to revise.
             </p>
+            <p className="nv-ours">
+              Our JAMB English papers now include practice questions we wrote on Wounds to Wings, with every answer
+              explained.
+            </p>
             <div className="xp-cta">
               <a className="btn btn-p" href="#chapters">
                 Read the chapter summaries
@@ -369,6 +373,11 @@ export default function WoundsToWingsPage() {
               <p className="xp-note">
                 The rest of the paper is laid out on our <Link href="/jamb/english">JAMB Use of English page</Link>.
               </p>
+              <p className="xp-note">
+                On StudyBond, your JAMB English papers include questions we wrote on the book, marked as ours, with
+                every answer explained. JAMB has not set any questions on it yet. You can leave them out before you
+                start a paper.
+              </p>
             </div>
             <div>
               <h3 className="nv-h3">What the questions ask about</h3>
@@ -429,7 +438,7 @@ export default function WoundsToWingsPage() {
       <Close
         title="Know the book."
         accent="Then practise the paper."
-        text="Real past UTME questions on a screen built like the exam, every answer explained. Free to start."
+        text="Real past UTME questions and our own questions on Wounds to Wings, on a screen built like the exam. Every answer explained. Free to start."
         href="/signup?board=JAMB"
         cta="Start your free JAMB paper"
       />

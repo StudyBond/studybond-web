@@ -98,6 +98,7 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
     `- ${NOVEL.chapterCount} chapters: ${NOVEL_CHAPTERS.map((chapter) => chapter.title).join(", ")}.`,
     "- Told by Ade in the first person and set in present-day Nigeria (no city is named). Main theme: triumph over adversity. Others: discipline and hard work, the get-rich-quick spirit, family beyond blood, forgiveness, speaking up against wrong, respect for culture, purpose, and love and marriage.",
     "- In the UTME, usually about 10 of the 60 Use of English questions come from the novel.",
+    "- StudyBond's JAMB English papers include practice questions StudyBond wrote on the book, marked as StudyBond's own, each with the answer explained.",
     "",
     `## ${JAMB_CALENDAR.cycle} dates (as of ${JAMB_CALENDAR.asOf})`,
     ...JAMB_CALENDAR.dates.map((row) => `- ${row.label}: ${row.value}`),
