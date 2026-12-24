@@ -18,6 +18,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { ChristmasCap } from "@/components/ui/christmas-cap";
 import { LogoLockup } from "@/components/ui/logo";
 import { PageTransition } from "@/components/ui/page-transition";
 import { Avatar } from "@/features/avatar/components/avatar";
@@ -204,7 +205,10 @@ export function LearnerShell({
           const active = isActive(pathname, item);
           return (
             <Link key={item.href} href={item.href as Route} className={cn(s.tab, active && s.tabOn)} aria-current={active ? "page" : undefined}>
-              <Icon strokeWidth={1.9} aria-hidden="true" />
+              <span style={{ position: "relative", display: "grid" }}>
+                <Icon strokeWidth={1.9} aria-hidden="true" />
+                {item.href === "/dashboard" ? <ChristmasCap on="home" /> : null}
+              </span>
               {item.label}
             </Link>
           );
