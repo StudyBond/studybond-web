@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { Close, Crumbs, Faq, SectionHead, Tick } from "@/features/exam-pages/parts";
+import { NovelLink } from "@/features/exam-pages/novel-link";
 import { SampleScreen } from "@/features/exam-pages/sample-screen";
 import { getPublicAppUrl } from "@/lib/env/server";
 import { JAMB_BROCHURE_NOTE, JAMB_SUBJECTS, jambSubject, quizQuestion } from "@/lib/seo/jamb-content";
@@ -187,6 +188,9 @@ export default async function JambSubjectPage({ params }: SubjectPageProps) {
               <p className="xp-note">Older papers were shared out a little differently.</p>
             </div>
           ) : null}
+
+          {/* English: the novel those reading-text questions come from */}
+          {subject.slug === "english" ? <NovelLink className="xp-novel-sp" /> : null}
         </div>
       </section>
 
