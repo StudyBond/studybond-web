@@ -456,7 +456,7 @@ export function ExamArena({ examId }: ExamArenaProps) {
           reason: st.timeExpiredModalOpen ? "timeup" : "manual",
           error: null,
           // When the server stops taking it: the clock's end plus the window.
-          deadline: offlineSendDeadline(st.remainingSeconds, !!duelCode),
+          deadline: offlineSendDeadline(st.remainingSeconds, hasRival),
         };
       });
       return "queued" as const;
@@ -530,6 +530,7 @@ export function ExamArena({ examId }: ExamArenaProps) {
     router,
     duelSession,
     duelCode,
+    hasRival,
     refetchDuelSession,
     myUserId,
     markOpponentFinished,
