@@ -8,27 +8,50 @@ import {
   BookOpen,
   Brain,
   Calculator,
+  ChartLine,
+  Church,
   Coins,
+  CookingPot,
   Cpu,
   Dna,
+  Feather,
   FlaskConical,
   Gavel,
   Globe,
   HeartPulse,
+  Hourglass,
   Landmark,
   Languages,
   Leaf,
   Map as MapIcon,
   Microscope,
+  Monitor,
   Music,
   Palette,
+  ReceiptText,
   Scale,
   Scroll,
   Sigma,
+  Store,
   TestTube,
+  Tractor,
+  Volleyball,
+  createLucideIcon,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+
+/** Lucide has no mosque, so this one is drawn to match its line style. */
+const Mosque = createLucideIcon("Mosque", [
+  ["path", { d: "M2 21h20", key: "mosque-1" }],
+  ["path", { d: "M4 21V7", key: "mosque-2" }],
+  ["path", { d: "M20 21V7", key: "mosque-3" }],
+  ["path", { d: "M7 21v-7", key: "mosque-4" }],
+  ["path", { d: "M17 21v-7", key: "mosque-5" }],
+  ["path", { d: "M7 14h10", key: "mosque-6" }],
+  ["path", { d: "M7.5 14C6.5 9.5 11 9 12 5c1 4 5.5 4.5 4.5 9", key: "mosque-7" }],
+  ["path", { d: "M10.5 21v-2a1.5 1.5 0 0 1 3 0v2", key: "mosque-8" }],
+]);
 
 /**
  * Subjects come from the backend now, so a school can add one we have never
@@ -60,6 +83,7 @@ const ICONS: Record<string, LucideIcon> = {
   gavel: Gavel,
   scale: Scale,
   scroll: Scroll,
+  mosque: Mosque,
   coins: Coins,
   banknote: Banknote,
   globe: Globe,
@@ -67,6 +91,16 @@ const ICONS: Record<string, LucideIcon> = {
   languages: Languages,
   music: Music,
   palette: Palette,
+  church: Church,
+  feather: Feather,
+  "chart-line": ChartLine,
+  "receipt-text": ReceiptText,
+  store: Store,
+  hourglass: Hourglass,
+  tractor: Tractor,
+  "cooking-pot": CookingPot,
+  volleyball: Volleyball,
+  monitor: Monitor,
 };
 
 export interface SubjectPalette {
