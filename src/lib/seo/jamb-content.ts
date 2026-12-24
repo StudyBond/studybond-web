@@ -161,7 +161,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
       {
         question: "Does JAMB English include a novel?",
         answer:
-          "Yes. JAMB prescribes a reading text (a novel) for each UTME cycle, and about 10 Use of English questions come from it. Check the JAMB portal for the current cycle's book.",
+          "Yes. JAMB prescribes a reading text (a novel) for each UTME cycle, and about 10 Use of English questions come from it. For the 2027 UTME the book is **Wounds to Wings** by Samuel Adekoya: read our [chapter-by-chapter guide to Wounds to Wings](/jamb/wounds-to-wings).",
       },
     ],
   },
