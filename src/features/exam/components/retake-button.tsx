@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
+import { useStartPaper } from "@/features/exam/hooks/use-start-paper";
 import { retakeExam } from "@/lib/api/exams";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils/cn";
@@ -17,18 +17,19 @@ type RetakeButtonProps = {
 /** Starts a retake of this exam and opens it. Shared by every retake button. */
 export function useRetake(examId: number) {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const { start, busy: isLoading } = useStartPaper();
 
   const retake = async () => {
-    setIsLoading(true);
     try {
-      const session = await retakeExam(examId);
-      toast.success("Retake session initiated.");
-      router.push(`/exams/${session.examId}`);
+      await start({
+        send: (endIds) => retakeExam(examId, endIds),
+        onStarted: (session) => {
+          toast.success("Retake session initiated.");
+          router.push(`/exams/${session.examId}`);
+        },
+      });
     } catch (err: unknown) {
       toast.error((err instanceof Error && err.message) || "Failed to initiate retake session.");
-    } finally {
-      setIsLoading(false);
     }
   };
 

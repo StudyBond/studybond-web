@@ -102,11 +102,38 @@ function safeRunningExams(details: unknown) {
   return safe.length > 0 ? { exams: safe } : null;
 }
 
+const isDateText = (value: unknown): value is string => typeof value === "string" && !Number.isNaN(Date.parse(value));
+
+/* Every paper must pass, or none does: ending them means sending every id. */
+function safeRunningPapers(details: unknown) {
+  if (!details || typeof details !== "object") return null;
+  const { papers, canStartNew, reason, serverNow } = details as Record<string, unknown>;
+  if (!Array.isArray(papers) || papers.length === 0 || typeof canStartNew !== "boolean" || !isDateText(serverNow)) return null;
+  const safe = papers.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const { examId, examType, isRetake, subjects, endsAt } = item as Record<string, unknown>;
+    if (typeof examId !== "number" || !Number.isInteger(examId) || examId <= 0) return [];
+    if (typeof examType !== "string" || typeof isRetake !== "boolean" || !isDateText(endsAt)) return [];
+    if (!Array.isArray(subjects) || !subjects.every((name) => typeof name === "string")) return [];
+    return [{ examId, examType, isRetake, subjects, endsAt }];
+  });
+  if (safe.length !== papers.length) return null;
+  return { papers: safe, canStartNew, serverNow, ...(typeof reason === "string" ? { reason: reason.slice(0, 300) } : {}) };
+}
+
+function safeHandingIn(details: unknown) {
+  const secondsLeft = details && typeof details === "object" ? (details as Record<string, unknown>).secondsLeft : undefined;
+  if (typeof secondsLeft !== "number" || !Number.isFinite(secondsLeft)) return null;
+  return { secondsLeft: Math.max(0, Math.ceil(secondsLeft)) };
+}
+
 function extractSafeDetails(payload: unknown, code: string | null): Record<string, unknown> | null {
   if (!payload || typeof payload !== "object") return null;
   const error = (payload as Record<string, unknown>).error;
   const details = error && typeof error === "object" ? (error as Record<string, unknown>).details : undefined;
   if (code === "EXAM_RUNNING_ELSEWHERE") return safeRunningExams(details);
+  if (code === "PAPER_RUNNING") return safeRunningPapers(details);
+  if (code === "PAPER_BEING_HANDED_IN") return safeHandingIn(details);
   if (code !== "ACCOUNT_DELETION_PENDING") return null;
   const scheduledFor = details && typeof details === "object" ? (details as Record<string, unknown>).scheduledFor : undefined;
   if (typeof scheduledFor !== "string" || Number.isNaN(Date.parse(scheduledFor))) return null;

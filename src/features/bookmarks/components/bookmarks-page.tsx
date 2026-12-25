@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { LearnerShell } from "@/features/dashboard/components/learner-shell";
 import { ExamSecurityOverlay } from "@/features/exam/components/exam-security-overlay";
 import { useExamGuard } from "@/features/exam/hooks/use-exam-guard";
+import { useStartPaper } from "@/features/exam/hooks/use-start-paper";
 import { getDashboardHome, homeKeys } from "@/features/home/api";
 import { priceLine } from "@/features/home/format";
 import { caveat } from "@/features/home/home-fonts";
@@ -44,7 +45,7 @@ export function BookmarksPageClient() {
   const [tab, setTab] = useState<string | null>(null);
   const [sort, setSort] = useState<"soon" | "new">("soon");
   const [reviewing, setReviewing] = useState(false);
-  const [starting, setStarting] = useState(false);
+  const { start, busy: starting } = useStartPaper();
   const { guardState, dismissViolation } = useExamGuard({ mode: "review", enabled: true });
 
   const list = useInfiniteQuery({
@@ -70,13 +71,13 @@ export function BookmarksPageClient() {
   const tabCount = tab ? summary?.subjects.find((x) => x.subject === tab)?.count ?? first?.pagination.total ?? 0 : saved;
 
   async function makePaper() {
-    setStarting(true);
     try {
-      const session = await startBookmarkExam(tab ? { subject: tab } : undefined);
-      router.push(`/exams/${session.examId}`);
+      await start({
+        send: (endIds) => startBookmarkExam(tab ? { subject: tab } : undefined, endIds),
+        onStarted: (session) => router.push(`/exams/${session.examId}`),
+      });
     } catch (err: unknown) {
       toast.error((err instanceof Error && err.message) || "The paper didn't start. Try again.");
-      setStarting(false);
     }
   }
 

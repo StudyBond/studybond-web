@@ -6,9 +6,9 @@ import type { ExamSessionData } from "@/lib/api/types";
 export function useStartExamMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<ExamSessionData, ApiError, StartExamPayload>({
-    mutationFn: async (payload) => {
-      return await startExam(payload);
+  return useMutation<ExamSessionData, ApiError, { payload: StartExamPayload; endIds?: number[] }>({
+    mutationFn: async ({ payload, endIds }) => {
+      return await startExam(payload, endIds);
     },
     onSuccess: () => {
       // Invalidate relevant queries (history, active sessions etc)

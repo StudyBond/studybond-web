@@ -37,6 +37,12 @@ export function holdQueuedSubmit(examId: number): () => void {
   };
 }
 
+/** True while a hand-in saved on this device is still waiting to be sent. */
+export async function hasUnsentHandIns(): Promise<boolean> {
+  const ids = await offlineStore.getAllQueuedSubmitIds();
+  return ids.some((id) => !heldByExamScreen.has(id));
+}
+
 /**
  * Hook that automatically drains queued offline exam submissions
  * when the browser regains network connectivity.
@@ -54,13 +60,10 @@ export function holdQueuedSubmit(examId: number): () => void {
  */
 export function useOfflineSync() {
   const queryClient = useQueryClient();
-  const isDrainingRef = useRef(false);
+  const drainingRef = useRef<Promise<void> | null>(null);
   const periodicTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const drainQueue = useCallback(async () => {
-    // Prevent concurrent drain runs
-    if (isDrainingRef.current) return;
-
+  const drain = useCallback(async () => {
     // Don't attempt if we're definitely offline
     if (typeof navigator !== "undefined" && !navigator.onLine) return;
 
@@ -72,8 +75,6 @@ export function useOfflineSync() {
     }
 
     if (queuedIds.length === 0) return;
-
-    isDrainingRef.current = true;
 
     let successCount = 0;
     let failCount = 0;
@@ -153,8 +154,6 @@ export function useOfflineSync() {
       }
     }
 
-    isDrainingRef.current = false;
-
     // Dismiss the loading toast
     toast.dismiss(toastId);
 
@@ -180,6 +179,14 @@ export function useOfflineSync() {
       );
     }
   }, [queryClient]);
+
+  // One run at a time. A caller that arrives during a run waits for that run.
+  const drainQueue = useCallback(() => {
+    drainingRef.current ??= drain().finally(() => {
+      drainingRef.current = null;
+    });
+    return drainingRef.current;
+  }, [drain]);
 
   useEffect(() => {
     // 1. Drain on mount (user may return to the app with pending submissions)
