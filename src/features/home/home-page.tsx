@@ -426,6 +426,7 @@ function NextUp({ data, offline, now, firstPaper }: { data: DashboardHome; offli
   const { nextUp, streak, challenge, plan } = data;
   const chalCount = challenge.subjects.length || data.board.maxSubjects;
   const challengeAvailable = challenge.state === "OPEN" || challenge.state === "IN_PROGRESS";
+  const freeUsedUp = !plan.isPremium && !plan.freeSubjectsLeft && !challengeAvailable;
   let kicker = "Next up";
   let title = "";
   let body = "";
@@ -433,6 +434,7 @@ function NextUp({ data, offline, now, firstPaper }: { data: DashboardHome; offli
   let href: Route = CHALLENGE;
   let showSubjects = false;
   let left: string | null = null;
+  let other: { href: Route; label: string } = { href: PRACTICE, label: "Something else" };
 
   if (nextUp.kind === "RESCUE") {
     kicker = "Save your streak";
@@ -449,7 +451,28 @@ function NextUp({ data, offline, now, firstPaper }: { data: DashboardHome; offli
       btn = "Start today’s challenge";
       showSubjects = true;
     }
-  } else if (nextUp.kind === "PREMIUM_ENDED") {
+  } else if (freeUsedUp) {
+    /* No free subjects left and today's challenge is over: reviewing is the
+       useful free thing until midnight. */
+    const done = challenge.state === "DONE";
+    const todays = done
+      ? data.recentPapers.find((p) => p.examType === "DAILY_CHALLENGE" && lagosKey(p.completedAt) === data.clock.date)
+      : undefined;
+    const paper = todays ?? data.recentPapers[0];
+    title = done ? "Today’s challenge is done" : "Today’s challenge has closed";
+    body = "A new one opens at midnight, and it’s free.";
+    if (paper) {
+      body += todays
+        ? " Until then, go through your answers and read the explanations."
+        : " Until then, go through your last paper and read the explanations.";
+      btn = todays ? "Review my answers" : "Review my last paper";
+      href = `/exams/${paper.examId}/results` as Route;
+      other = { href: PLAN, label: "See premium" };
+    } else {
+      btn = "See premium";
+      href = PLAN;
+    }
+  } else if (nextUp.kind === "PREMIUM_ENDED" && challengeAvailable) {
     const endedDay = plan.endedAt ? lagosKey(plan.endedAt) : data.clock.date;
     const when = dayGap(endedDay, data.clock.date) <= 1 ? "yesterday" : `on ${shortDate(endedDay)}`;
     title = "Today’s challenge is still free";
@@ -510,7 +533,7 @@ function NextUp({ data, offline, now, firstPaper }: { data: DashboardHome; offli
       </div>
       <div className={s.row}>
         <Go href={href} offline={offline} className={s.grow}>{btn}</Go>
-        <Link href={PRACTICE} className={s.ghost}>Something else</Link>
+        <Link href={other.href} className={s.ghost}>{other.label}</Link>
       </div>
     </section>
   );
