@@ -430,18 +430,16 @@ function NextUp({ data, offline, now, firstPaper }: { data: DashboardHome; offli
     /* No free subjects left and today's challenge is over: reviewing is the
        useful free thing until midnight. */
     const done = challenge.state === "DONE";
-    const todays = done
-      ? data.recentPapers.find((p) => p.examType === "DAILY_CHALLENGE" && lagosKey(p.completedAt) === data.clock.date)
-      : undefined;
-    const paper = todays ?? data.recentPapers[0];
+    const todays = done ? challenge.examId : null;
+    const reviewId = todays ?? data.recentPapers[0]?.examId;
     title = done ? "Today’s challenge is done" : "Today’s challenge has closed";
     body = "A new one opens at midnight, and it’s free.";
-    if (paper) {
+    if (reviewId) {
       body += todays
         ? " Until then, go through your answers and read the explanations."
         : " Until then, go through your last paper and read the explanations.";
       btn = todays ? "Review my answers" : "Review my last paper";
-      href = `/exams/${paper.examId}/results` as Route;
+      href = `/exams/${reviewId}/results` as Route;
       other = { href: PLAN, label: "See premium" };
     } else {
       btn = "See premium";
