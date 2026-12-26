@@ -21,7 +21,7 @@ import { TextSizeButton } from "@/features/exam/components/text-size-picker";
 import { useExamPrefs, useSyncExamPrefs } from "@/features/exam/stores/exam-prefs-store";
 import { FLAT_COLOUR, paperColours, paperLabel } from "@/features/exam/lib/papers";
 import { sharedGroup } from "@/features/exam/lib/options";
-import { STATUS_WORD, computeMarks, formatDuration, statusOf, type Status } from "@/features/exam/lib/results";
+import { STATUS_WORD, computeMarks, formatDuration, scaleOf, statusOf, type Status } from "@/features/exam/lib/results";
 import { noteSwipeHintShown, noteSwiped, shouldShowSwipeHint } from "@/features/exam/lib/swipe-hint";
 import { noteTapHintShown, noteTapped, shouldShowTapHint } from "@/features/exam/lib/tap-hint";
 import { textScale } from "@/features/exam/lib/text-size";
@@ -57,8 +57,8 @@ type ResultsViewProps = {
 };
 
 /**
- * The results screen: the mark on the board's scale (JAMB out of 400, each
- * paper out of 100), a row of ticks per paper, then the review. On a laptop
+ * The results screen: the mark on the paper's own board's scale (JAMB out of
+ * 400, each paper out of 100), a row of ticks per paper, then the review. On a laptop
  * the review sits beside a question picker; on a phone a question opens in a
  * drawer, and a sideways swipe moves between questions. N / P (or the arrow
  * keys) move too, following the active filter.
@@ -66,6 +66,9 @@ type ResultsViewProps = {
 export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
   const questions = result.questions;
   const isStudy = result.examType === "STUDY";
+  const noScale = result.board === null;
+  // A study session, or a paper with no board, shows right answers out of the questions.
+  const counted = isStudy || noScale;
   const { data: profile } = useExamProfile();
   useSyncExamPrefs();
   const paperColourOn = useExamPrefs((p) => p.paperColour);
@@ -75,12 +78,8 @@ export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
   const [shareOpen, setShareOpen] = useState(false);
 
   const marks = useMemo(
-    () =>
-      computeMarks(
-        questions,
-        profile ? { targetScoreMax: profile.targetScoreMax, maxSubjects: profile.maxSubjects } : null,
-      ),
-    [questions, profile],
+    () => computeMarks(questions, scaleOf(result.board, profile ?? null)),
+    [questions, result.board, profile],
   );
   const statuses = useMemo(() => questions.map(statusOf), [questions]);
   const paperOf = useMemo(() => {
@@ -231,21 +230,21 @@ export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
   }, [view.idx, isPhone]);
 
   // ─── The slip ───
-  const total = isStudy ? marks.right : marks.total;
-  const totalMax = isStudy ? questions.length : marks.totalMax;
+  const total = counted ? marks.right : marks.total;
+  const totalMax = counted ? questions.length : marks.totalMax;
   const ranked = marks.papers.map((p, k) => ({ ...p, k })).sort((a, b) => b.mark - a.mark);
   const best = ranked[0];
   const worst = ranked[ranked.length - 1];
   const blankClause = (lead: string) => (marks.blank ? `${lead}${plural(marks.blank, "blank answer")} scored zero.` : ".");
   let note: ReactNode;
-  if (marks.papers.length >= 2 && best && worst && best.mark !== worst.mark) {
+  if (!noScale && marks.papers.length >= 2 && best && worst && best.mark !== worst.mark) {
     note = (
       <>
         <b>{paperLabel(best.subject)}</b> carried you at {best.mark}. <b>{paperLabel(worst.subject)}</b> at {worst.mark}{" "}
         is where the marks are hiding{blankClause(", and ")}
       </>
     );
-  } else if (marks.papers.length >= 2 && best) {
+  } else if (!noScale && marks.papers.length >= 2 && best) {
     note = (
       <>
         Every paper scored <b>{best.mark}</b>
@@ -397,8 +396,8 @@ export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
                     ))}
                   </span>
                   <span className={s.pmark}>
-                    {isStudy ? p.right : p.mark}
-                    <small>/{isStudy ? p.indices.length : marks.paperMax}</small>
+                    {counted ? p.right : p.mark}
+                    <small>/{counted ? p.indices.length : marks.paperMax}</small>
                   </span>
                 </div>
               ))}

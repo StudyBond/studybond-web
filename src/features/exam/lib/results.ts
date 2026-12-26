@@ -30,6 +30,17 @@ export type ResultMarks = {
   blank: number;
 };
 
+type Scale = { targetScoreMax: number; maxSubjects: number };
+
+/**
+ * The scale to mark a paper on: its own board's. Null means no scale, so right
+ * answers are counted instead. A reply that doesn't name the board falls back
+ * to `current`, the board the student is on now.
+ */
+export function scaleOf(board: Scale | null | undefined, current: Scale | null): Scale | null {
+  return board === undefined ? current : board;
+}
+
 /**
  * Marks the way the board does. A full exam is scored out of
  * `targetScoreMax` (JAMB 400, UI Post-UTME 100) across `maxSubjects` papers,
@@ -38,7 +49,7 @@ export type ResultMarks = {
  */
 export function computeMarks(
   questions: QuestionWithAnswer[],
-  scale: { targetScoreMax: number; maxSubjects: number } | null,
+  scale: Scale | null,
 ): ResultMarks {
   const order: string[] = [];
   const bySubject = new Map<string, number[]>();

@@ -424,6 +424,12 @@ export type QuestionWithAnswer = ExamQuestion & {
 export type ExamResult = {
   examId: number;
   examType: string;
+  /**
+   * The board this paper was sat on, whatever board the student is on now.
+   * Null when the paper has none. Missing from a backend, or a copy saved on
+   * the device, from before the field existed.
+   */
+  board?: { code: string; targetScoreMax: number; maxSubjects: number } | null;
   subjects: string[];
   sessionNumber: number;
   displayNameLong: string;
