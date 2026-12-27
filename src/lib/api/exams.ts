@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api/client";
+import { onceSender } from "@/lib/api/send-once";
 import type {
   ExamSessionData,
   ExamResult,
@@ -255,20 +256,23 @@ export async function getExamDetail(examId: number) {
   return response.data;
 }
 
-/** Create a retake of a completed exam, or of just one of its subjects. */
-export async function retakeExam(examId: number, subject?: string, endIds?: number[]) {
-  const response = await apiClient<SuccessEnvelope<ExamSessionData>>(
-    `/api/exams/${examId}/retake`,
-    {
+const retakes = onceSender("exam-retake");
+
+/**
+ * Create a retake of a completed exam, or of just one of its subjects. After a
+ * lost reply, the next try for the same choice doesn't make a second one.
+ */
+export async function retakeExam(studentId: number, examId: number, subject?: string, endIds?: number[]) {
+  /* The server ties a key to the body, so the body is part of the choice. */
+  const body = JSON.stringify({ ...(subject ? { subject } : {}), ...runningChoice(endIds) });
+  return retakes.send(`${studentId}:${examId}:${body}`, async (key) => {
+    const response = await apiClient<SuccessEnvelope<ExamSessionData>>(`/api/exams/${examId}/retake`, {
       method: "POST",
-      body: JSON.stringify({ ...(subject ? { subject } : {}), ...runningChoice(endIds) }),
-      headers: {
-        /* One key per choice, so a second try after a lost reply isn't a second retake. */
-        "idempotency-key": subject ? `retake:${examId}:${subject}` : `retake:${examId}`,
-      },
-    },
-  );
-  return withClockOffset(response.data);
+      body,
+      headers: { "idempotency-key": key },
+    });
+    return withClockOffset(response.data);
+  });
 }
 
 /** Start a bookmark exam from the user's saved questions. */

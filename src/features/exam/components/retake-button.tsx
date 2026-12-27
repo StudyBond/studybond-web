@@ -1,11 +1,13 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
 import { useStartPaper } from "@/features/exam/hooks/use-start-paper";
 import { retakeExam } from "@/lib/api/exams";
+import { getUserProfile } from "@/lib/api/users";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils/cn";
 
@@ -30,13 +32,17 @@ type RetakeButtonProps = {
  */
 export function useRetake(examId: number, papers: RetakePaper[] = [], retakesLeft?: number) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { start: startPaper, busy: isLoading } = useStartPaper();
   const [choosing, setChoosing] = useState(false);
 
   const start = async (subject?: string) => {
     try {
       await startPaper({
-        send: (endIds) => retakeExam(examId, subject, endIds),
+        send: async (endIds) => {
+          const student = await queryClient.ensureQueryData({ queryKey: ["dashboard", "profile"], queryFn: getUserProfile });
+          return retakeExam(student.id, examId, subject, endIds);
+        },
         onStarted: (session) => {
           toast.success("Retake session initiated.");
           router.push(`/exams/${session.examId}`);
