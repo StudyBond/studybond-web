@@ -35,6 +35,11 @@ function boardLabel(name: string | undefined, trackName: string | undefined) {
   return trackName && !name.includes(trackName) ? `${name} ${trackName}` : name;
 }
 
+/** The duel's exam board. The reply only has it at the front of the name: "JAMB Duel • Physics • Session 01". */
+function boardCodeOf(displayNameLong: string) {
+  return /^(\S.*?) Duel • /.exec(displayNameLong)?.[1] ?? null;
+}
+
 export function DuelRoomPage({ code }: { code: string }) {
   return (
     <DuelScreen errorText="Could not load this duel.">
@@ -66,7 +71,12 @@ function DuelRoom({ code, profile, stats }: { code: string; profile: UserProfile
   const rival = duel?.participants.find((participant) => participant.userId !== profile.id) ?? null;
   const isHost = Boolean(duel && duel.hostUserId === profile.id);
   const host = duel?.participants.find((participant) => participant.userId === duel.hostUserId) ?? null;
-  const board = boardLabel(examProfile?.institution.name, examProfile?.trackName);
+  // The duel's own board, which may not be the one this student is on now.
+  const duelBoard = duel ? boardCodeOf(duel.displayNameLong) : null;
+  const board =
+    duelBoard === null || duelBoard === examProfile?.institution.code
+      ? boardLabel(examProfile?.institution.name, examProfile?.trackName)
+      : duelBoard;
 
   // The host stays on the slip after a friend joins until they tap "Go to the duel".
   const printed = params.get("printed") === "1";
