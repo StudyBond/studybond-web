@@ -174,6 +174,7 @@ function DuelRoom({ code, profile, stats }: { code: string; profile: UserProfile
             setEntered(true);
           }}
           onCountdownDone={openPaper}
+          onChanged={refetch}
           onLeave={leaveDuel}
           leaving={leave.isPending || cancel.isPending}
         />
@@ -207,6 +208,7 @@ function RoomBody({
   onCountdownDone,
   onLeave,
   leaving,
+  onChanged,
 }: {
   duel: DuelSessionFull;
   profile: UserProfile;
@@ -224,6 +226,7 @@ function RoomBody({
   onCountdownDone: () => void;
   onLeave: () => void;
   leaving: boolean;
+  onChanged: () => Promise<{ data?: { session: DuelSessionFull } }>;
 }) {
   const expired = duel.status === "WAITING" && !rival && Boolean(duel.expiresAt && new Date(duel.expiresAt).getTime() <= now);
 
@@ -277,6 +280,7 @@ function RoomBody({
         onCountdownDone={onCountdownDone}
         onLeave={onLeave}
         leaving={leaving}
+        onChanged={onChanged}
       />
     );
   }
