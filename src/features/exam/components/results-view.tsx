@@ -56,8 +56,6 @@ type ResultsViewProps = {
   restricted: boolean;
 };
 
-const CAN_RETAKE = new Set<string>(["REAL_PAST_QUESTION", "PRACTICE", "MIXED", "BOOKMARK_EXAM"]);
-
 /**
  * The results screen: the mark on the paper's own board's scale (JAMB out of
  * 400, each paper out of 100), a row of ticks per paper, then the review. On a laptop
@@ -82,9 +80,7 @@ export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
     () => computeMarks(questions, scaleOf(result.board, profile ?? null)),
     [questions, result.board, profile],
   );
-  const retakePapers = CAN_RETAKE.has(result.examType)
-    ? marks.papers.map((p) => ({ subject: p.subject, score: p.right, total: p.indices.length }))
-    : [];
+  const retakePapers = marks.papers.map((p) => ({ subject: p.subject, score: p.right, total: p.indices.length }));
   const { retake, isLoading: retaking, choosing, sheet: retakeSheet } = useRetake(examId, retakePapers);
   const statuses = useMemo(() => questions.map(statusOf), [questions]);
   const paperOf = useMemo(() => {

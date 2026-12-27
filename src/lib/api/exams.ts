@@ -263,7 +263,8 @@ export async function retakeExam(examId: number, subject?: string, endIds?: numb
       method: "POST",
       body: JSON.stringify({ ...(subject ? { subject } : {}), ...runningChoice(endIds) }),
       headers: {
-        "idempotency-key": `exam-retake-${examId}-${Date.now()}`,
+        /* One key per choice, so a second try after a lost reply isn't a second retake. */
+        "idempotency-key": subject ? `retake:${examId}:${subject}` : `retake:${examId}`,
       },
     },
   );
