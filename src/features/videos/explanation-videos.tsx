@@ -94,7 +94,10 @@ export function ExplanationVideos({ videos, questionId, className }: Props) {
   const open = (id: number) => {
     const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
     setOpened({ questionId, videoId: isOffline ? null : id, offline: isOffline });
-    if (!isOffline) void reportVideoCard({ videoId: id, questionId, event: "CLICKED" });
+    if (isOffline) return;
+    // The server counts the tap as seen too, so this card is now counted.
+    counted.current.add(`${questionId}:${id}`);
+    void reportVideoCard({ videoId: id, questionId, event: "CLICKED" });
   };
 
   return (
