@@ -8,6 +8,13 @@ import { retakeExam } from "@/lib/api/exams";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils/cn";
 
+/* The server makes these with no retakes at all, on the free plan and on premium. */
+const NO_RETAKE_TYPES = new Set(["ONE_V_ONE_DUEL", "GROUP_COLLAB", "GHOST_RACE", "DAILY_CHALLENGE", "BOOKMARK_EXAM", "STUDY"]);
+
+export function canEverRetake(examType: string): boolean {
+  return !NO_RETAKE_TYPES.has(examType);
+}
+
 type RetakeButtonProps = {
   examId: number;
   retakesRemaining?: number | null; // From API or Summary

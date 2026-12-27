@@ -7,7 +7,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import { SubjectIcon, subjectPalette } from "@/components/ui/subject-icon";
 import { LearnerShell } from "@/features/dashboard/components/learner-shell";
-import { useRetake } from "@/features/exam/components/retake-button";
+import { canEverRetake, useRetake } from "@/features/exam/components/retake-button";
 import { getDashboardHome, homeKeys } from "@/features/home/api";
 import { boardLabel, dayGap, dayMonth, lagosKey, lagosTime, paperTitle, shortDate, thousands, weekday } from "@/features/home/format";
 import { BookmarkIcon, ChallengeIcon, ChevronLeft, SwordsIcon } from "@/features/home/icons";
@@ -40,7 +40,6 @@ const KINDS: Array<{ id: HistoryKind; label: string }> = [
 ];
 
 const DUEL_TYPES = new Set(["ONE_V_ONE_DUEL", "GROUP_COLLAB", "GHOST_RACE"]);
-const NO_RETAKE_TYPES = new Set(["ONE_V_ONE_DUEL", "GROUP_COLLAB", "GHOST_RACE", "DAILY_CHALLENGE", "STUDY"]);
 
 function findSubject(name: string, list: ExamProfileSubject[]): ExamProfileSubject | undefined {
   const x = name.trim().toLowerCase();
@@ -373,7 +372,7 @@ function Script({ paper: p, today }: { paper: ExamSummary; subjects: ExamProfile
   const scores = p.subjectScores ?? [];
   const marks = p.marks ?? "";
   const split = scores.length > 1;
-  const retakable = !NO_RETAKE_TYPES.has(p.examType);
+  const retakable = canEverRetake(p.examType);
   const canRetake = sent && retakable && p.retakesRemaining > 0;
   const href = (p.duelSessionCode ? `/exams/${p.id}/results?duel=${p.duelSessionCode}` : `/exams/${p.id}/results`) as Route;
 

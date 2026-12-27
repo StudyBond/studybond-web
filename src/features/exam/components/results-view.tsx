@@ -16,7 +16,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, MoveHorizontal, RotateCcw, Share2
 
 import { ShareSheet } from "@/features/duel/share/share-sheet";
 import { ReviewCard } from "@/features/exam/components/review-card";
-import { useRetake } from "@/features/exam/components/retake-button";
+import { canEverRetake, useRetake } from "@/features/exam/components/retake-button";
 import { TextSizeButton } from "@/features/exam/components/text-size-picker";
 import { useExamPrefs, useSyncExamPrefs } from "@/features/exam/stores/exam-prefs-store";
 import { FLAT_COLOUR, paperColours, paperLabel } from "@/features/exam/lib/papers";
@@ -320,12 +320,12 @@ export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
           <Link href={"/dashboard/study" as Route} className={cn(s.btn, s.btnPrimary)}>
             New study session
           </Link>
-        ) : (
+        ) : canEverRetake(result.examType) ? (
           <button type="button" className={cn(s.btn, s.btnPrimary)} onClick={retake} disabled={retaking} aria-busy={retaking}>
             <RotateCcw aria-hidden="true" />
             <span>{retaking ? "Starting…" : "Retake"}</span>
           </button>
-        )}
+        ) : null}
       </header>
 
       <div className={cn(s.scroll, "sb-exam-content")} ref={scrollRef}>
