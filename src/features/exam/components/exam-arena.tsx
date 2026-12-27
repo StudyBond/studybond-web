@@ -820,6 +820,10 @@ export function ExamArena({ examId }: ExamArenaProps) {
                 setIsCalculatorOpen((v) => !v);
               }}
               onToggleAutoAdvance={() => setAutoAdvanceOverride(!autoAdvance)}
+              onSubmit={() => {
+                setMenuOpen(false);
+                setSubmitDialogOpen(true);
+              }}
               onLeave={() => {
                 setMenuOpen(false);
                 setAbandonDialogOpen(true);
