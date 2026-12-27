@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Route } from "next";
 
 import { JsonLdScript } from "@/components/seo/json-ld-script";
+import { NovelLink } from "@/features/exam-pages/novel-link";
 import { Arrow, Close, Crumbs, Faq, SectionHead, Tick } from "@/features/exam-pages/parts";
 import { SampleScreen } from "@/features/exam-pages/sample-screen";
 import { getPublicAppUrl } from "@/lib/env/server";
@@ -306,6 +307,15 @@ export default async function JambPage() {
               </Link>
             ))}
           </nav>
+
+          <div style={{ marginTop: 40 }}>
+            <h3 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>The Use of English novel</h3>
+            <p className="xp-note" style={{ fontSize: 15, maxWidth: 680, marginBottom: 18 }}>
+              Every candidate writes Use of English, and about 10 of its questions come from a novel JAMB sets for the
+              year.
+            </p>
+            <NovelLink />
+          </div>
 
           <div style={{ marginTop: 48 }}>
             <h3 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>Choosing your subject combination</h3>

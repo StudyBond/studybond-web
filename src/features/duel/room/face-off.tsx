@@ -5,12 +5,14 @@ import { toast } from "sonner";
 
 import { useDuelFaceOff, useTapReady } from "@/features/duel/hooks/use-duel-play";
 import type { DuelSessionFull, FaceOffPlayer } from "@/lib/api/duel";
+import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/utils/cn";
 
 import s from "../ui/duel.module.css";
 import {
   DuelAvatar,
   FormGuide,
+  apiErrorCode,
   apiErrorMessage,
   firstName,
   headToHeadLine,
@@ -19,6 +21,14 @@ import {
 } from "../ui/parts";
 import { playDuelSound } from "../ui/sfx";
 import r from "./room.module.css";
+
+/** Both ready and still nothing after this long: the start failed, here or on the rival's side. */
+const START_WAIT_MS = 6000;
+
+/** The server's answer is no, and asking again gets the same answer. */
+function startRefused(error: unknown) {
+  return error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 429 && apiErrorCode(error) !== "IDEMPOTENCY_IN_PROGRESS";
+}
 
 function recordText(player: FaceOffPlayer | undefined) {
   if (!player) return "0–0–0";
@@ -40,6 +50,7 @@ export function FaceOff({
   onCountdownDone,
   onLeave,
   leaving,
+  onChanged,
 }: {
   duel: DuelSessionFull;
   myUserId: number;
@@ -50,6 +61,8 @@ export function FaceOff({
   onCountdownDone: () => void;
   onLeave: () => void;
   leaving: boolean;
+  /** Looks at the duel again. */
+  onChanged: () => Promise<{ data?: { session: DuelSessionFull } }>;
 }) {
   const faceOff = useDuelFaceOff(duel.id);
   const ready = useTapReady(duel.code);
@@ -63,6 +76,23 @@ export function FaceOff({
   const [tapped, setTapped] = useState(false);
   const iAmReady = Boolean(me?.readyAt) || tapped;
   const rivalReady = Boolean(rival?.readyAt) || started;
+  const bothReady = iAmReady && rivalReady;
+
+  // The server saves "ready" before it starts the duel, so a failed start leaves both ready and nothing running.
+  const [stuck, setStuck] = useState(false);
+  const { isPending } = ready;
+  useEffect(() => {
+    if (!bothReady || started || isPending) return;
+    const timer = window.setTimeout(() => setStuck(true), START_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [bothReady, started, isPending]);
+  const refused = startRefused(ready.error);
+  const canRetry = bothReady && !started && !isPending && !refused && (stuck || ready.isError);
+  const refusal = !refused
+    ? null
+    : apiErrorCode(ready.error) === "DUEL_FREE_PASS_USED"
+      ? "One of you has already used this week’s free duel, so this duel can’t start."
+      : apiErrorMessage(ready.error, "Could not tell the duel you're ready. Try again.");
 
   // The countdown: 3, 2, 1, then "Begin." with the button.
   const [count, setCount] = useState(0);
@@ -88,15 +118,24 @@ export function FaceOff({
     lastRivalReady.current = rivalReady;
   }, [rivalReady]);
 
+  const sending = useRef(false);
   async function tapReady() {
-    if (iAmReady) return;
+    if (sending.current) return;
+    sending.current = true;
     setTapped(true);
+    setStuck(false);
     playDuelSound("ready");
     try {
       await ready.mutateAsync(duel.id);
     } catch (error) {
+      // A lost reply says nothing once the server shows this student as ready.
+      const fresh = (await onChanged()).data?.session;
+      const saved = Boolean(fresh?.participants.find((participant) => participant.userId === myUserId)?.readyAt);
       setTapped(false);
-      toast.error(apiErrorMessage(error, "Could not tell the duel you're ready. Try again."));
+      // Once saved, a refusal is shown where "Starting" was.
+      if (!saved) toast.error(apiErrorMessage(error, "Could not tell the duel you're ready. Try again."));
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -158,8 +197,17 @@ export function FaceOff({
           <button type="button" className={cn(s.btn, s.ink, s.wide)} style={{ minHeight: 52 }} onClick={tapReady}>
             I&apos;m ready
           </button>
+        ) : canRetry ? (
+          <>
+            <div className={r.waitline} aria-live="polite">The duel hasn’t started yet</div>
+            <button type="button" className={cn(s.btn, s.ink, s.wide)} style={{ minHeight: 52 }} disabled={leaving} onClick={tapReady}>
+              Try again
+            </button>
+          </>
+        ) : bothReady && !started && refusal ? (
+          <div className={r.waitline} aria-live="polite">{refusal}</div>
         ) : !started ? (
-          <div className={r.waitline} aria-live="polite">Waiting for {rivalFirst} to tap ready</div>
+          <div className={r.waitline} aria-live="polite">{rivalReady ? "Starting" : `Waiting for ${rivalFirst} to tap ready`}</div>
         ) : null}
         {!started && (
           <button type="button" className={r.leave} disabled={leaving} onClick={onLeave}>

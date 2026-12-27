@@ -3,7 +3,7 @@
 import { Bell, Captions, Maximize2, Minimize2, Pause, Play, RotateCcw, ThumbsUp, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { reportVideoWatch, type ExplanationVideo } from "@/lib/api/videos";
+import { reportVideoCard, reportVideoWatch, type ExplanationVideo } from "@/lib/api/videos";
 import { cn } from "@/lib/utils/cn";
 import { YT_STATE, loadYouTubeApi, type YouTubePlayer } from "@/lib/youtube/iframe-api";
 
@@ -28,6 +28,8 @@ function youtubePage(video: ExplanationVideo): string {
     : `https://www.youtube.com/watch?v=${video.youtubeId}&t=${video.startSeconds}s`;
 }
 const REPORT_EVERY_MS = 15_000;
+/* Scrolling past is not seeing: the card must stay in view this long. */
+const SEEN_MS = 1000;
 
 function clock(seconds: number): string {
   const total = Math.max(0, Math.round(seconds));
@@ -71,6 +73,18 @@ export function ExplanationVideos({ videos, questionId, className }: Props) {
   const mine = opened?.questionId === questionId ? opened : null;
   const openId = mine?.videoId ?? null;
   const offline = mine?.offline ?? false;
+  // Cards already counted as shown on this visit: closing the player or
+  // coming back to a question doesn't count them again.
+  const counted = useRef(new Set<string>());
+  const seen = useCallback(
+    (videoId: number) => {
+      const key = `${questionId}:${videoId}`;
+      if (counted.current.has(key)) return;
+      counted.current.add(key);
+      void reportVideoCard({ videoId, questionId, event: "SHOWN" });
+    },
+    [questionId],
+  );
 
   if (!videos?.length) return null;
   // The server never mixes the two: once a question has its own video, the
@@ -80,6 +94,7 @@ export function ExplanationVideos({ videos, questionId, className }: Props) {
   const open = (id: number) => {
     const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
     setOpened({ questionId, videoId: isOffline ? null : id, offline: isOffline });
+    if (!isOffline) void reportVideoCard({ videoId: id, questionId, event: "CLICKED" });
   };
 
   return (
@@ -95,23 +110,60 @@ export function ExplanationVideos({ videos, questionId, className }: Props) {
         openId === video.id ? (
           <VideoPlayer key={video.id} video={video} questionId={questionId} onClose={() => setOpened(null)} />
         ) : (
-          <button key={video.id} type="button" className={s.slip} onClick={() => open(video.id)}>
-            <span className={s.thumb}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- a small YouTube still, not worth the image optimiser */}
-              <img src={thumbOf(video.youtubeId)} alt="" loading="lazy" decoding="async" />
-              <span className={s.playMark} aria-hidden="true">
-                <Play />
-              </span>
-            </span>
-            <span className={s.info}>
-              <span className={s.title}>{video.title}</span>
-              <span className={s.sub}>{sublineFor(video)}</span>
-            </span>
-          </button>
+          <VideoSlip key={`${questionId}:${video.id}`} video={video} onSeen={seen} onOpen={open} />
         ),
       )}
       {offline ? <p className={s.note}>You&apos;re offline. The video needs internet.</p> : null}
     </section>
+  );
+}
+
+function VideoSlip({
+  video,
+  onSeen,
+  onOpen,
+}: {
+  video: ExplanationVideo;
+  onSeen: (id: number) => void;
+  onOpen: (id: number) => void;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const slip = ref.current;
+    if (!slip || typeof IntersectionObserver === "undefined") return;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        window.clearTimeout(timer);
+        if (!entry?.isIntersecting) return;
+        timer = window.setTimeout(() => {
+          observer.disconnect();
+          onSeen(video.id);
+        }, SEEN_MS);
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(slip);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [video.id, onSeen]);
+
+  return (
+    <button ref={ref} type="button" className={s.slip} onClick={() => onOpen(video.id)}>
+      <span className={s.thumb}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small YouTube still, not worth the image optimiser */}
+        <img src={thumbOf(video.youtubeId)} alt="" loading="lazy" decoding="async" />
+        <span className={s.playMark} aria-hidden="true">
+          <Play />
+        </span>
+      </span>
+      <span className={s.info}>
+        <span className={s.title}>{video.title}</span>
+        <span className={s.sub}>{sublineFor(video)}</span>
+      </span>
+    </button>
   );
 }
 
@@ -152,10 +204,12 @@ function VideoPlayer({
   }, [stop, rate]);
 
   /* Watch reporting. newPlay goes with the first report of each play. */
-  const track = useRef({ newPlay: true, furthest: start, sentFurthest: -1, lastSent: 0 });
+  const track = useRef({ played: false, newPlay: true, furthest: start, sentFurthest: -1, lastSent: 0 });
   const send = useCallback(
     (finished = false) => {
       const t = track.current;
+      // Opened but never played: a click, not a play.
+      if (!t.played) return;
       const furthestSecond = Math.floor(t.furthest);
       if (!finished && !t.newPlay && furthestSecond <= t.sentFurthest) return;
       void reportVideoWatch({
@@ -230,6 +284,7 @@ function VideoPlayer({
               if (cancelled) return;
               if (event.data === YT_STATE.PLAYING) {
                 setStatus("playing");
+                track.current.played = true;
                 // Our Shorts carry their own captions. YouTube may still switch
                 // its subtitles on (viewer settings), which doubles the words.
                 if (video.shape === "SHORT") event.target.unloadModule?.("captions");

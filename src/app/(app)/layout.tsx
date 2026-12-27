@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ParentConsentCard } from "@/features/auth/components/parent-consent-card";
 import { DuelSearchDock } from "@/features/duel-matchmaking/components/duel-search-dock";
+import { RunningPaperDialog } from "@/features/exam/components/running-paper-dialog";
 import { AlertsBridge } from "@/features/notifications/alerts-bridge";
 
 export const metadata: Metadata = {
@@ -19,6 +20,8 @@ export default function AppLayout({
   return (
     <>
       {children}
+      {/* "You have an exam running", for every button that starts a paper. */}
+      <RunningPaperDialog />
       {/* "Find a challenger" follows the student across every page,
           including exams, where it stays hidden but keeps checking in. */}
       <DuelSearchDock />

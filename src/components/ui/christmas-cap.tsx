@@ -2,16 +2,18 @@
 
 import { useSyncExternalStore } from "react";
 
-/* The Christmas cap on the diamond of the logo. It comes off by itself when
+/* The Christmas cap on the diamond of the logo, and on the roof of the Home
+   icon in the phone tab bar, where there is no logo. It comes off by itself when
    26 December ends in Nigeria. The date is read in the browser, because these
    pages are built ahead of time and would keep the cap until the next deploy.
 
-   Put it beside the logo image, inside a wrapper with position: relative. */
+   Put it beside the logo or icon, inside a wrapper with position: relative. */
 
 const ENDS_AT = Date.parse("2026-12-27T00:00:00+01:00");
 
 const ART = {
   mark: { viewBox: "0 0 212 193", place: "translate(69 21) rotate(-14) scale(0.65)" },
+  home: { viewBox: "0 0 24 24", place: "translate(11.2 4.4) rotate(-14) scale(0.1)" },
   lockup: { viewBox: "0 0 712 350", place: "translate(88 102) rotate(-14) scale(0.54)" },
 } as const;
 

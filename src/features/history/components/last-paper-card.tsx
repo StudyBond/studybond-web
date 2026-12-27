@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Route } from "next";
 import Link from "next/link";
 
+import { canEverRetake } from "@/features/exam/components/retake-button";
 import { getDashboardHome, homeKeys } from "@/features/home/api";
 import { paperTitle, thousands, whenLine, lagosKey } from "@/features/home/format";
 import { cn } from "@/lib/utils/cn";
@@ -51,7 +52,7 @@ export function LastPaperCard({ className }: { className?: string }) {
         <span className={s.sc}><b>{Math.round(p.percentage)}%</b><small>{p.score}/{p.totalQuestions}</small></span>
       </Link>
       <div className={s.foot}>
-        <span>See every answer, or retake it</span>
+        <span>{canEverRetake(p.examType) ? "See every answer, or retake it" : "See every answer"}</span>
         <Link href={"/dashboard/history" as Route}>All {thousands(q.data!.total)} paper{q.data!.total === 1 ? "" : "s"}</Link>
       </div>
     </section>

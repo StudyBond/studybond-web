@@ -128,6 +128,14 @@ function withClockOffset(data: ExamSessionData): ExamSessionData {
   return Number.isFinite(serverNow) ? { ...data, clockOffsetMs: serverNow - Date.now() } : data;
 }
 
+/**
+ * Asks the server not to open or close a running paper on its own.
+ * `endIds` are the papers the student chose to end. Older servers ignore both.
+ */
+function runningChoice(endIds?: number[]) {
+  return { whenRunning: "ask" as const, ...(endIds ? { endRunningExamIds: endIds } : {}) };
+}
+
 // ─── API Functions ───
 
 /** Check user's exam limits and credits. */
@@ -147,12 +155,12 @@ export async function getSetBook() {
 }
 
 /** Start a new exam session — returns the full question set + timing. */
-export async function startExam(payload: StartExamPayload) {
+export async function startExam(payload: StartExamPayload, endIds?: number[]) {
   const response = await apiClient<SuccessEnvelope<ExamSessionData>>(
     "/api/exams/start",
     {
       method: "POST",
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, ...runningChoice(endIds) }),
     },
   );
   return withClockOffset(response.data);
@@ -248,27 +256,27 @@ export async function getExamDetail(examId: number) {
 }
 
 /** Create a retake of a completed exam, or of just one of its subjects. */
-export async function retakeExam(examId: number, subject?: string) {
+export async function retakeExam(examId: number, subject?: string, endIds?: number[]) {
   const response = await apiClient<SuccessEnvelope<ExamSessionData>>(
     `/api/exams/${examId}/retake`,
     {
       method: "POST",
+      body: JSON.stringify({ ...(subject ? { subject } : {}), ...runningChoice(endIds) }),
       headers: {
         "idempotency-key": `exam-retake-${examId}-${Date.now()}`,
       },
-      body: subject ? JSON.stringify({ subject }) : undefined,
     },
   );
   return withClockOffset(response.data);
 }
 
 /** Start a bookmark exam from the user's saved questions. */
-export async function startBookmarkExam(payload?: { subject?: string }) {
+export async function startBookmarkExam(payload?: { subject?: string }, endIds?: number[]) {
   const response = await apiClient<SuccessEnvelope<ExamSessionData>>(
     "/api/bookmark-exam/start",
     {
       method: "POST",
-      body: JSON.stringify(payload ?? {}),
+      body: JSON.stringify({ ...payload, ...runningChoice(endIds) }),
     },
   );
   return withClockOffset(response.data);

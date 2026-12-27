@@ -4,11 +4,19 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
+import { useStartPaper } from "@/features/exam/hooks/use-start-paper";
 import { retakeExam } from "@/lib/api/exams";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils/cn";
 
 import { RetakeSheet, type RetakePaper } from "./retake-sheet";
+
+/* The server makes these with no retakes at all, on the free plan and on premium. */
+const NO_RETAKE_TYPES = new Set(["ONE_V_ONE_DUEL", "GROUP_COLLAB", "GHOST_RACE", "DAILY_CHALLENGE", "BOOKMARK_EXAM", "STUDY"]);
+
+export function canEverRetake(examType: string): boolean {
+  return !NO_RETAKE_TYPES.has(examType);
+}
 
 type RetakeButtonProps = {
   examId: number;
@@ -22,20 +30,21 @@ type RetakeButtonProps = {
  */
 export function useRetake(examId: number, papers: RetakePaper[] = [], retakesLeft?: number) {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const { start: startPaper, busy: isLoading } = useStartPaper();
   const [choosing, setChoosing] = useState(false);
 
   const start = async (subject?: string) => {
-    setIsLoading(true);
     try {
-      const session = await retakeExam(examId, subject);
-      toast.success("Retake session initiated.");
-      router.push(`/exams/${session.examId}`);
+      await startPaper({
+        send: (endIds) => retakeExam(examId, subject, endIds),
+        onStarted: (session) => {
+          toast.success("Retake session initiated.");
+          router.push(`/exams/${session.examId}`);
+        },
+      });
     } catch (err: unknown) {
       setChoosing(false);
       toast.error((err instanceof Error && err.message) || "Failed to initiate retake session.");
-    } finally {
-      setIsLoading(false);
     }
   };
 

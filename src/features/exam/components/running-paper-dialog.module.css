@@ -1,0 +1,52 @@
+/* The exam screen's dialog and buttons, for pages outside the exam shell. */
+
+.scrim {
+  composes: scrim from "./exam-shell.module.css";
+  z-index: 90;
+  font-family: var(--f-ui);
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.dialog {
+  composes: dialog dialogNarrow from "./exam-shell.module.css";
+  max-height: 100%;
+}
+
+.lede {
+  composes: lede from "./exam-shell.module.css";
+}
+
+.papers { display: grid; gap: 6px; margin: 10px 0 12px; padding: 0; list-style: none; }
+.paper { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 9px 11px; border-radius: 9px; background: var(--panel); }
+.name { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.meta { display: block; font-size: 12.5px; font-weight: 400; color: var(--t2); font-variant-numeric: tabular-nums; }
+.note { grid-column: 1 / -1; font-size: 12.5px; color: var(--t2); }
+.error { margin: 0 0 12px; font-size: 13px; color: var(--bad); }
+
+.actions { display: flex; flex-direction: column; gap: 8px; }
+
+/* The exam screen's button, a little taller for a thumb. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+.primary { composes: btn; background: var(--amber); color: var(--amber-fg); }
+.primary:hover:not(:disabled) { background: var(--amber-h); }
+.ghost { composes: btn; background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.8); }
+.ghost:hover:not(:disabled) { background: var(--s3); color: var(--text); }
+.danger { composes: btn; background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.3); color: var(--bad); }
+.danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.2); }

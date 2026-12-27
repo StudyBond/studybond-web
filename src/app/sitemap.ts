@@ -4,6 +4,7 @@ import { fetchWordSitemap } from "@/features/words/server";
 import { articlesForExam, blogArticles } from "@/lib/seo/blog-content";
 import { EXAM_HUBS, GUIDE_EXAM_ORDER } from "@/lib/seo/exams";
 import { JAMB_SUBJECT_SLUGS } from "@/lib/seo/jamb-content";
+import { NOVEL } from "@/lib/seo/novel-content";
 import { UI_PAST_QUESTION_YEARS, UI_SUBJECT_PAGES } from "@/lib/seo/public-pages";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://studybond.app";
@@ -25,6 +26,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "weekly" as const,
     priority: 0.9,
   }));
+
+  // The JAMB set novel's study guide
+  const novelPage: MetadataRoute.Sitemap = [
+    { url: `${appUrl}/jamb/${NOVEL.slug}`, lastModified: new Date(NOVEL.dateModified), changeFrequency: "monthly", priority: 0.9 },
+  ];
 
   const uiSubjectPages: MetadataRoute.Sitemap = UI_SUBJECT_PAGES.map((subject) => ({
     url: `${appUrl}/ui-post-utme/${subject}`,
@@ -75,6 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages,
     ...jambSubjectPages,
+    ...novelPage,
     ...uiSubjectPages,
     ...uiYearPages,
     ...guideHubs,
