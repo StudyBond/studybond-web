@@ -27,6 +27,18 @@ export type WatchReport = {
   finished?: boolean;
 };
 
+/** The video's card under the explanation: seen (once a visit), or tapped. */
+export async function reportVideoCard(report: { videoId: number; questionId: number; event: "SHOWN" | "CLICKED" }): Promise<void> {
+  try {
+    await apiClient<SuccessEnvelope<{ saved: boolean }>>("/api/videos/card", {
+      method: "POST",
+      body: JSON.stringify(report),
+    });
+  } catch {
+    // Ignore: a lost count never bothers the student.
+  }
+}
+
 /** Best effort: a lost report never bothers the student. */
 export async function reportVideoWatch(report: WatchReport): Promise<void> {
   try {
