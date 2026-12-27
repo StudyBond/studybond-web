@@ -9,7 +9,7 @@ import { toast } from "sonner";
 
 import { DuelScreen } from "@/features/duel/components/duel-screen";
 import { useCancelDuelMutation, useLeaveDuelMutation } from "@/features/duel/hooks/use-duel";
-import { useDuelFaceOff, useDuelFull } from "@/features/duel/hooks/use-duel-play";
+import { inviteDead, useDuelFaceOff, useDuelFull, useServerSkewMs } from "@/features/duel/hooks/use-duel-play";
 import { useDuelWebsocket } from "@/features/duel/hooks/use-duel-websocket";
 import { offlineStore } from "@/features/exam/stores/offline-store";
 import { shortName } from "@/features/home/format";
@@ -94,8 +94,10 @@ function DuelRoom({ code, profile, stats }: { code: string; profile: UserProfile
 
   // Live: ready taps and the start reach us before the next poll.
   const refetch = query.refetch;
+  const skewMs = useServerSkewMs();
+  const dead = Boolean(duel && inviteDead(duel, query.dataUpdatedAt + skewMs));
   useDuelWebsocket({
-    sessionId: duel && me && duel.status !== "COMPLETED" && duel.status !== "CANCELLED" ? duel.id : null,
+    sessionId: duel && me && !dead && duel.status !== "COMPLETED" && duel.status !== "CANCELLED" ? duel.id : null,
     myUserId: profile.id,
     onPlayerReady: () => void refetch(),
     onSessionStarted: () => void refetch(),

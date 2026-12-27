@@ -15,10 +15,12 @@ import {
   requestRematch,
   tapDuelReady,
   type CreateDuelPayload,
+  type DuelSessionFull,
   type GhostLevel,
 } from "@/lib/api/duel";
 import { startGhostOnce } from "@/features/duel/ghost/ghost-start";
 import { duelSessionQueryKey } from "@/features/duel/hooks/use-duel";
+import { getDashboardHome, homeKeys } from "@/features/home/api";
 
 /* Hooks for the duel features added on 2026-11-08: home, face-off,
    challenges, rematches, review and ghost races. */
@@ -36,15 +38,39 @@ export function useDuelHome(enabled = true) {
   });
 }
 
+/** A yes given just before the end can take this long to show. */
+const LATE_YES_MS = 30_000;
+
+/**
+ * Nobody can take the empty seat any more. `lookedAt` is the server's time when
+ * the reply came: the last one before the end can miss a yes.
+ */
+export function inviteDead(session: DuelSessionFull, lookedAt: number): boolean {
+  return (
+    session.status === "WAITING" &&
+    session.participants.length < session.maxParticipants &&
+    session.expiresAt !== null &&
+    Date.parse(session.expiresAt) <= lookedAt - LATE_YES_MS
+  );
+}
+
+/** How far the server's clock is ahead of this device's, so a wrong device clock doesn't end an invite early. */
+export function useServerSkewMs(): number {
+  const home = useQuery({ queryKey: homeKeys.home, queryFn: getDashboardHome, staleTime: 5 * 60_000, retry: 1 });
+  return home.data?.serverNow ? Date.parse(home.data.serverNow) - home.dataUpdatedAt : 0;
+}
+
 /** The same session as useDuelSession, typed with the phase-two fields. */
 export function useDuelFull(code: string, enabled = true) {
+  const skewMs = useServerSkewMs();
   return useQuery({
     queryKey: [...duelSessionQueryKey(code), "full"] as const,
     queryFn: () => getDuelByCode(code.toUpperCase()),
     enabled: enabled && code.trim().length > 0,
     refetchInterval: (query) => {
-      const status = query.state.data?.session.status;
-      if (status === "WAITING") return 2500;
+      const session = query.state.data?.session;
+      const status = session?.status;
+      if (status === "WAITING") return inviteDead(session!, query.state.dataUpdatedAt + skewMs) ? false : 2500;
       if (status === "IN_PROGRESS") return 5000;
       return false;
     },
