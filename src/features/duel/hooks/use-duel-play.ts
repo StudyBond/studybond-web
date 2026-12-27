@@ -13,11 +13,11 @@ import {
   getGhostResult,
   getRivalAnswers,
   requestRematch,
-  startGhostRace,
   tapDuelReady,
   type CreateDuelPayload,
   type GhostLevel,
 } from "@/lib/api/duel";
+import { startGhostOnce } from "@/features/duel/ghost/ghost-start";
 import { duelSessionQueryKey } from "@/features/duel/hooks/use-duel";
 
 /* Hooks for the duel features added on 2026-11-08: home, face-off,
@@ -119,7 +119,7 @@ export function useGhostOptions(subject: string | null) {
 
 export function useStartGhost() {
   return useMutation({
-    mutationFn: (input: { subject: string; level: GhostLevel }) => startGhostRace(input.subject, input.level),
+    mutationFn: (input: { slot: string; subject: string; level: GhostLevel }) => startGhostOnce(input.slot, input.subject, input.level),
   });
 }
 
