@@ -16,6 +16,16 @@ export const UI_NEWEST_LIVE_YEAR = Math.max(
   ...UI_PAST_QUESTION_YEARS.filter((year) => !UI_YEARS_COMING_SOON.includes(year)),
 );
 
+/** The day each page's content last changed, for the sitemap. Move a date only
+ *  when the words, questions or structured data on that page change. */
+export const PAGE_UPDATED = {
+  home: "2026-12-23",
+  jamb: "2026-12-24",
+  uiPostUtme: "2026-12-13",
+  uiSubjects: "2026-12-13",
+  uiPastQuestions: "2026-12-13",
+} as const;
+
 /** Paths search engines and AI crawlers should keep out of. */
 export const PRIVATE_PATHS = [
   "/dashboard",

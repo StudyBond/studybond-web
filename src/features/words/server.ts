@@ -45,5 +45,5 @@ export const fetchRecentWords = cache(async () =>
   publicRead<WordArchive>("/api/word-of-the-day/archive?limit=14", 3600),
 );
 
-/** Every card that has had its day. Changes once a day at most. */
-export const fetchWordSitemap = cache(async () => publicRead<WordSitemap>("/api/word-of-the-day/sitemap", 3600));
+/** Every card that has had its day. Never cached: a saved copy left the new day's cards out of the sitemap. */
+export const fetchWordSitemap = cache(async () => publicRead<WordSitemap>("/api/word-of-the-day/sitemap"));
