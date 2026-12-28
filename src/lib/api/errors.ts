@@ -74,6 +74,13 @@ export function createApiErrorFromResponse(status: number, payload?: unknown) {
   return new ApiError(message, status, safe.kind, payload);
 }
 
+/** The backend's error code (e.g. DUEL_TARGET_NEEDS_TASTER), if any. */
+export function apiErrorCode(error: unknown): string | null {
+  const payload = (error as { payload?: { error?: { code?: unknown }; code?: unknown } } | null)?.payload;
+  const code = payload?.error?.code ?? payload?.code;
+  return typeof code === "string" ? code : null;
+}
+
 export function createApiErrorFromUnknown(error: unknown) {
   if (error instanceof ApiError) {
     return error;

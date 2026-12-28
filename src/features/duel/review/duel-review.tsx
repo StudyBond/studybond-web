@@ -13,6 +13,7 @@ import { ExamSecurityOverlay } from "@/features/exam/components/exam-security-ov
 import { ReportQuestionModal } from "@/features/exam/components/report-question-modal";
 import { ReviewLockedPage } from "@/features/exam/components/review-locked-page";
 import { SharedStimulus } from "@/features/exam/components/shared-stimulus";
+import { ExplanationVideos } from "@/features/videos/explanation-videos";
 import { useExamDetail } from "@/features/exam/hooks/use-exam-detail";
 import { useExamGuard } from "@/features/exam/hooks/use-exam-guard";
 import { useReviewLockout } from "@/features/exam/hooks/use-review-lockout";
@@ -433,6 +434,7 @@ function QuestionView({
           {q.explanation.additionalNotes && (
             <div className={v.notes}><MathMarkdown content={q.explanation.additionalNotes} /></div>
           )}
+          <ExplanationVideos videos={q.videos} questionId={q.id} />
           <div className={v.times}>
             <span>You took <b>{secondsText(q.timeSpentSeconds)}</b></span>
             {!locked && <span>{rivalName} took <b>{secondsText(rival?.timeSpentSeconds)}</b></span>}

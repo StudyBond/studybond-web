@@ -23,6 +23,7 @@ import { LastPaperCard } from "@/features/history/components/last-paper-card";
 import { getDashboardHome, homeKeys } from "@/features/home/api";
 import { boardLabel, priceLine } from "@/features/home/format";
 import { useExamProfile } from "@/features/institution/hooks/use-exam-profile";
+import { useStartPaper } from "@/features/exam/hooks/use-start-paper";
 import { useStartDailyChallengeMutation, useStartExamMutation } from "@/features/practice/hooks/use-practice-mutations";
 import { getExamEligibility, getExamQuestions, getSetBook, type ExamType } from "@/lib/api/exams";
 import type { ExamProfileSubject } from "@/lib/api/institutions";
@@ -123,7 +124,9 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [premiumFor, setPremiumFor] = useState<string | null>(null);
-  const [starting, setStarting] = useState(false);
+  const [startingChallenge, setStartingChallenge] = useState(false);
+  const { start: startPaper, busy: startingPaper } = useStartPaper();
+  const starting = startingChallenge || startingPaper;
   const [startError, setStartError] = useState<string | null>(null);
   /* null = not touched this visit, so the remembered answer applies. */
   const [includeSetBookTick, setIncludeSetBookTick] = useState<boolean | null>(null);
@@ -276,23 +279,27 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
 
   async function enter() {
     if (starting) return;
-    setStarting(true);
     setStartError(null);
-    try {
-      const res =
-        mode === "DAILY_CHALLENGE"
-          ? await startChallenge.mutateAsync({ subjects: picked })
-          : await startExam.mutateAsync({
-              examType: mode as ExamType,
-              subjects: picked,
-              ...(setBookSubject ? { includeSetBook } : {}),
-            });
+    const open = (res: { examId: number }) => {
       if (setBookSubject) queryClient.invalidateQueries({ queryKey: ["exam-set-book"] }).catch(() => {});
       queryClient.prefetchQuery({ queryKey: ["exam-session", res.examId], queryFn: () => getExamQuestions(res.examId) }).catch(() => {});
       router.push(`/exams/${res.examId}`);
+    };
+    try {
+      if (mode === "DAILY_CHALLENGE") {
+        setStartingChallenge(true);
+        open(await startChallenge.mutateAsync({ subjects: picked }));
+        return;
+      }
+      const payload = {
+        examType: mode as ExamType,
+        subjects: picked,
+        ...(setBookSubject ? { includeSetBook } : {}),
+      };
+      await startPaper({ send: (endIds) => startExam.mutateAsync({ payload, endIds }), onStarted: open });
     } catch (err) {
       setStartError(err instanceof Error ? err.message : "We could not start the paper. Try again.");
-      setStarting(false);
+      setStartingChallenge(false);
     }
   }
 

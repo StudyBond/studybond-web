@@ -1,3 +1,4 @@
+import type { ExplanationVideo } from "@/lib/api/videos";
 import type { AvatarView } from "@/features/avatar/avatar-look";
 
 export type SuccessEnvelope<T> = {
@@ -416,11 +417,19 @@ export type QuestionWithAnswer = ExamQuestion & {
     markedText?: string | null;
     markedNotes?: string | null;
   } | null;
+  /** Our videos that work through this question (newer backends). */
+  videos?: ExplanationVideo[];
 };
 
 export type ExamResult = {
   examId: number;
   examType: string;
+  /**
+   * The board this paper was sat on, whatever board the student is on now.
+   * Null when the paper has none. Missing from a backend, or a copy saved on
+   * the device, from before the field existed.
+   */
+  board?: { code: string; targetScoreMax: number; maxSubjects: number } | null;
   subjects: string[];
   sessionNumber: number;
   displayNameLong: string;
@@ -579,6 +588,7 @@ export type BookmarkQuestion = {
     imageUrl: string | null;
     additionalNotes: string | null;
   } | null;
+  videos?: ExplanationVideo[];
 };
 
 export type Bookmark = {

@@ -7,6 +7,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import type { AvatarView } from "@/features/avatar/avatar-look";
 import { Avatar } from "@/features/avatar/components/avatar";
 import type { DuelResultLetter } from "@/lib/api/duel";
+import { apiErrorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/utils/cn";
 
 import s from "./duel.module.css";
@@ -165,12 +166,7 @@ export function printedCode(code: string): string {
   return clean.length === 6 ? `${clean.slice(0, 3)} ${clean.slice(3)}` : clean;
 }
 
-/** The backend's error code (e.g. DUEL_TARGET_NEEDS_TASTER), if any. */
-export function apiErrorCode(error: unknown): string | null {
-  const payload = (error as { payload?: { error?: { code?: unknown }; code?: unknown } } | null)?.payload;
-  const code = payload?.error?.code ?? payload?.code;
-  return typeof code === "string" ? code : null;
-}
+export { apiErrorCode };
 
 export function apiErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;

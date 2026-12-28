@@ -18,6 +18,7 @@ import s from "../ui/duel.module.css";
 import { BackIcon } from "../ui/icons";
 import { SubjectTile, apiErrorCode, apiErrorMessage } from "../ui/parts";
 import { playDuelSound } from "../ui/sfx";
+import { useStartUnsettled } from "./ghost-start";
 import g from "./ghost.module.css";
 
 export function ghostStoreKey(examId: number) {
@@ -42,6 +43,9 @@ function GhostRace({ profile }: { profile: UserProfile }) {
   const options = useGhostOptions(chosen);
   const start = useStartGhost();
   const data = options.data;
+  const slot = `${profile.id}:${examProfile?.institution.code}:${chosen}:${level}`;
+  // The lost reply may have been for the last race they had, so Start stays open to ask for that one again.
+  const again = useStartUnsettled(slot);
 
   const isPremium = data?.isPremium ?? profile.isPremium;
   const useText = !data
@@ -57,7 +61,7 @@ function GhostRace({ profile }: { profile: UserProfile }) {
     if (!chosen) return;
     playDuelSound("go");
     try {
-      const race = await start.mutateAsync({ subject: chosen, level });
+      const race = await start.mutateAsync({ slot, subject: chosen, level });
       const picked = data?.levels.find((option) => option.level === level);
       try {
         window.sessionStorage.setItem(
@@ -78,6 +82,7 @@ function GhostRace({ profile }: { profile: UserProfile }) {
         }
       }
       toast.error(apiErrorMessage(error, "Could not start the race."));
+      void options.refetch();
     }
   }
 
@@ -189,7 +194,7 @@ function GhostRace({ profile }: { profile: UserProfile }) {
                 </span>
                 <span className={cn(g.use, data?.isPremium && g.left)}>{useText}</span>
               </p>
-              <button type="button" className={cn(s.btn, s.ink, s.wide)} disabled={!chosen || !data || blocked || start.isPending} onClick={go}>
+              <button type="button" className={cn(s.btn, s.ink, s.wide)} disabled={!chosen || !data || (blocked && !again) || start.isPending} onClick={go}>
                 {start.isPending ? "Starting…" : "Start the race"}
               </button>
             </div>

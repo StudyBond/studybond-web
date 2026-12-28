@@ -1,3 +1,4 @@
+import type { ExplanationVideo } from "@/lib/api/videos";
 import { apiClient } from "@/lib/api/client";
 import type { SuccessEnvelope } from "@/lib/api/types";
 import type { Subject } from "@/lib/api/exams";
@@ -71,6 +72,8 @@ export interface StudyQuestion {
     imageUrl: string | null;
     additionalNotes: string | null;
   } | null;
+  /** Our videos that work through this question (newer backends). */
+  videos?: ExplanationVideo[];
 }
 
 export interface StudySessionData {

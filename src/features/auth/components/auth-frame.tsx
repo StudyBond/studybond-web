@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ChristmasCap } from "@/components/ui/christmas-cap";
+
 /* The frame every auth page shares: logo and one link on top, the page's
    content in a narrow column, and a panel on the right on laptops. The
    panel holds the homepage headline unless a page gives its own (sign-up
@@ -32,7 +34,10 @@ export function AuthFrame({
       <div className="au-main">
         <header className="au-top">
           <Link className="au-logo" href="/" aria-label="StudyBond home">
-            <Image src="/studybond-logo.png" alt="" width={28} height={28} priority />
+            <span style={{ position: "relative", flex: "none" }}>
+              <Image src="/studybond-logo.png" alt="" width={28} height={28} priority />
+              <ChristmasCap on="mark" />
+            </span>
             <span>
               Study<b>Bond</b>
             </span>

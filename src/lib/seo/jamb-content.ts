@@ -62,6 +62,8 @@ export type JambSample = {
 
 export type JambSubject = {
   slug: string;
+  /** The day this page's content last changed, for the sitemap. */
+  updated: string;
   /** The subject's colour in the app (tabs, dots). */
   color: string;
   /** "Physics" */
@@ -93,6 +95,7 @@ export const JAMB_BROCHURE_NOTE = BROCHURE_NOTE;
 export const JAMB_SUBJECTS: JambSubject[] = [
   {
     slug: "english",
+    updated: "2026-12-24",
     color: "#fb7185",
     name: "English",
     fullName: "Use of English",
@@ -161,12 +164,13 @@ export const JAMB_SUBJECTS: JambSubject[] = [
       {
         question: "Does JAMB English include a novel?",
         answer:
-          "Yes. JAMB prescribes a reading text (a novel) for each UTME cycle, and about 10 Use of English questions come from it. Check the JAMB portal for the current cycle's book.",
+          "Yes. JAMB prescribes a reading text (a novel) for each UTME cycle, and about 10 Use of English questions come from it. For the 2027 UTME the book is **Wounds to Wings** by Samuel Adekoya: read our [chapter-by-chapter guide to Wounds to Wings](/jamb/wounds-to-wings).",
       },
     ],
   },
   {
     slug: "mathematics",
+    updated: "2026-12-13",
     color: "#38bdf8",
     name: "Mathematics",
     fullName: "Mathematics",
@@ -222,6 +226,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "physics",
+    updated: "2026-12-13",
     color: "#a78bfa",
     name: "Physics",
     fullName: "Physics",
@@ -281,6 +286,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "chemistry",
+    updated: "2026-12-13",
     color: "#34d399",
     name: "Chemistry",
     fullName: "Chemistry",
@@ -333,6 +339,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "biology",
+    updated: "2026-12-13",
     color: "#4ade80",
     name: "Biology",
     fullName: "Biology",
@@ -384,6 +391,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "government",
+    updated: "2026-12-13",
     color: "#818cf8",
     name: "Government",
     fullName: "Government",
@@ -433,6 +441,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "economics",
+    updated: "2026-12-13",
     color: "#2dd4bf",
     name: "Economics",
     fullName: "Economics",
@@ -483,6 +492,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "accounts",
+    updated: "2026-12-16",
     color: "#22d3ee",
     name: "Accounts",
     fullName: "Principles of Accounts",
@@ -535,6 +545,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "literature",
+    updated: "2026-12-16",
     color: "#60a5fa",
     name: "Literature",
     fullName: "Literature in English",
@@ -587,6 +598,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "crs",
+    updated: "2026-12-13",
     color: "#e879f9",
     name: "CRS",
     fullName: "Christian Religious Studies",
@@ -637,6 +649,7 @@ export const JAMB_SUBJECTS: JambSubject[] = [
   },
   {
     slug: "irs",
+    updated: "2026-12-13",
     color: "#a3e635",
     name: "IRS",
     fullName: "Islamic Religious Studies",

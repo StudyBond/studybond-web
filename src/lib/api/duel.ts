@@ -432,12 +432,12 @@ export async function getGhostOptions(subject: string) {
   ).data;
 }
 
-export async function startGhostRace(subject: string, level: GhostLevel) {
+export async function startGhostRace(subject: string, level: GhostLevel, key: string) {
   return (
     await apiClient<SuccessEnvelope<GhostStart>>("/api/duel/ghosts/start", {
       method: "POST",
       body: JSON.stringify({ subject, level }),
-      headers: idem("duel-ghost"),
+      headers: { "idempotency-key": key },
     })
   ).data;
 }

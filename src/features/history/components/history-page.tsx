@@ -7,7 +7,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import { SubjectIcon, subjectPalette } from "@/components/ui/subject-icon";
 import { LearnerShell } from "@/features/dashboard/components/learner-shell";
-import { useRetake } from "@/features/exam/components/retake-button";
+import { canEverRetake, useRetake } from "@/features/exam/components/retake-button";
 import { getDashboardHome, homeKeys } from "@/features/home/api";
 import { boardLabel, dayGap, dayMonth, lagosKey, lagosTime, paperTitle, shortDate, thousands, weekday } from "@/features/home/format";
 import { BookmarkIcon, ChallengeIcon, ChevronLeft, SwordsIcon } from "@/features/home/icons";
@@ -40,7 +40,6 @@ const KINDS: Array<{ id: HistoryKind; label: string }> = [
 ];
 
 const DUEL_TYPES = new Set(["ONE_V_ONE_DUEL", "GROUP_COLLAB", "GHOST_RACE"]);
-const NO_RETAKE_TYPES = new Set(["ONE_V_ONE_DUEL", "GROUP_COLLAB", "GHOST_RACE", "DAILY_CHALLENGE", "STUDY"]);
 
 function findSubject(name: string, list: ExamProfileSubject[]): ExamProfileSubject | undefined {
   const x = name.trim().toLowerCase();
@@ -109,6 +108,13 @@ function dayLabel(day: string, today: string): { label: string; sub: string } {
   if (gap === 1) return { label: "Yesterday", sub: `${weekday(day)} ${date}` };
   if (gap < 7) return { label: weekday(day), sub: date };
   return { label: shortDate(day), sub: "" };
+}
+
+/** The first try's mark in just the subjects this retake has. */
+function firstTryScore(first: ExamSummary, retake: ExamSummary): number | null {
+  if (retake.subjects.length === first.subjects.length) return first.score;
+  const same = (first.subjectScores ?? []).filter((x) => retake.subjects.includes(x.subject));
+  return same.length === retake.subjects.length ? same.reduce((sum, x) => sum + x.score, 0) : null;
 }
 
 type Item = { paper: ExamSummary; tries: ExamSummary[] };
@@ -335,19 +341,21 @@ function PaperRow({ item, subjects, picked, panelId, onPick, today }: {
         )}
       </button>
       {item.tries.map((t) => {
-        const diff = t.score - p.score;
+        const before = firstTryScore(p, t);
+        const diff = before === null ? null : t.score - before;
+        const oneOf = t.subjects.length < p.subjects.length ? `${t.subjects.join(", ")} · ` : "";
         const done = t.status === "COMPLETED";
         return (
           <button key={t.id} type="button" className={cn(s.retake, panelId === t.id && s.rowSel)} onClick={() => onPick(t.id)} aria-expanded={picked === t.id}>
             <span className={s.hook} aria-hidden="true" />
             <span className={s.rT}>
-              <b>Try {t.attemptNumber} · {lagosTime(t.completedAt ?? t.startedAt)}</b>
+              <b>Try {t.attemptNumber} · {oneOf}{lagosTime(t.completedAt ?? t.startedAt)}</b>
               {done ? <Ticks marks={t.marks ?? ""} /> : <span className={s.dash} aria-hidden="true" />}
             </span>
             {done ? (
               <span className={s.sc}>
                 <b>{Math.round(t.percentage)}%</b>
-                <span className={diff > 0 ? s.up : s.same}>{diff > 0 ? `+${diff} right` : diff === 0 ? "same score" : `${diff} right`}</span>
+                {diff !== null ? <span className={diff > 0 ? s.up : s.same}>{diff > 0 ? `+${diff} right` : diff === 0 ? "same score" : `${diff} right`}</span> : null}
               </span>
             ) : <span className={s.pillDim}>Not sent</span>}
           </button>
@@ -363,7 +371,7 @@ function PaperRow({ item, subjects, picked, panelId, onPick, today }: {
 }
 
 function Script({ paper: p, today }: { paper: ExamSummary; subjects: ExamProfileSubject[]; today: string }) {
-  const { retake, isLoading } = useRetake(p.id);
+  const { retake, isLoading, sheet: retakeSheet } = useRetake(p.id, p.subjectScores ?? [], p.retakesRemaining);
   const sent = p.status === "COMPLETED";
   const duel = p.duel && p.duel.opponentScore !== null ? p.duel : null;
   const pct = Math.round(p.percentage);
@@ -373,7 +381,7 @@ function Script({ paper: p, today }: { paper: ExamSummary; subjects: ExamProfile
   const scores = p.subjectScores ?? [];
   const marks = p.marks ?? "";
   const split = scores.length > 1;
-  const retakable = !NO_RETAKE_TYPES.has(p.examType);
+  const retakable = canEverRetake(p.examType);
   const canRetake = sent && retakable && p.retakesRemaining > 0;
   const href = (p.duelSessionCode ? `/exams/${p.id}/results?duel=${p.duelSessionCode}` : `/exams/${p.id}/results`) as Route;
 
@@ -444,6 +452,7 @@ function Script({ paper: p, today }: { paper: ExamSummary; subjects: ExamProfile
             {isLoading ? "Starting…" : `Retake · ${p.retakesRemaining} left`}
           </button>
         ) : null}
+        {retakeSheet}
       </div>
     </div>
   );

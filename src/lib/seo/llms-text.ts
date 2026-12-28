@@ -12,6 +12,7 @@ import { describePlan, planForBoard, type BoardPremiumPlan } from "@/lib/premium
 import { articlesForExam } from "@/lib/seo/blog-content";
 import { EXAM_HUBS, GUIDE_EXAM_ORDER } from "@/lib/seo/exams";
 import { JAMB_CALENDAR, JAMB_SUBJECTS } from "@/lib/seo/jamb-content";
+import { NOVEL, NOVEL_CHAPTERS } from "@/lib/seo/novel-content";
 import { UI_PAST_QUESTION_YEARS, UI_SUBJECT_PAGES } from "@/lib/seo/public-pages";
 
 export type RecentWord = {
@@ -70,7 +71,7 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
     "## Features",
     "- Every answer explained, step by step, like a tutor sitting next to you.",
     "- Duels: a live practice race between two students with the same real questions and the same clock. Each can see which question the other is on, and whoever gets more marks wins (speed alone doesn't). Challenge a friend with a link or code on WhatsApp, get matched with another student writing the same exam, or race a \"ghost\": a real student's earlier run replayed answer by answer.",
-    "- Weekly league, one per exam: papers, the daily challenge and duels earn Study Points (SP). A new week starts every Sunday at 11:59 pm, and the week's Top 10 stay on show all of the next week.",
+    "- Weekly league, one per exam: papers, the daily challenge and duels earn Study Points (SP). A new week starts on Sunday night at midnight, and the week's Top 10 stay on show all of the next week.",
     "- Report card: each subject's average over the student's last 10 papers, a WAEC-style grade and which way it is heading. It shows what the student actually scored, never a made-up prediction.",
     "- Daily challenge: one question from each of the student's subjects, three minutes, free for everyone, worth up to 40 league points.",
     "- Daily streak: study on any day to grow it; reaching day 7 earns a freeze that covers one missed day.",
@@ -80,6 +81,7 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
     "## Main pages",
     `- [Home](${url("/")}): what StudyBond is, both exams, duels, the league, pricing and FAQ`,
     `- [Word of the Day](${url("/word-of-the-day")}): today's word, idiom and phrasal verb from real JAMB English papers`,
+    `- [Wounds to Wings](${url(`/jamb/${NOVEL.slug}`)}): a chapter-by-chapter guide to the JAMB novel for the ${NOVEL.exam}`,
     `- [JAMB UTME](${url("/jamb")}): how the UTME works, the ${JAMB_CALENDAR.cycle} dates, cut-off marks, subject combinations, and a real past question from every subject`,
     `- [UI Post-UTME](${url("/ui-post-utme")}): the University of Ibadan screening exam and how to practise for it`,
     `- [Guides](${url("/blog")}): articles, grouped by exam`,
@@ -89,6 +91,14 @@ export function buildLlmsText({ appUrl, plans, recentWords }: LlmsTextInput): st
     ...JAMB_SUBJECTS.map(
       (subject) => `- [JAMB ${subject.fullName}](${url(`/jamb/${subject.slug}`)}): ${subject.questions} questions. ${subject.short}`,
     ),
+    "",
+    `## The JAMB novel for the ${NOVEL.exam}`,
+    `- [${NOVEL.title} by ${NOVEL.author}: summary, characters and themes](${url(`/jamb/${NOVEL.slug}`)}): StudyBond's free study guide to the prescribed reading text for ${NOVEL.exam} Use of English. Full title: ${NOVEL.title}: ${NOVEL.subtitle}. Published by ${NOVEL.publisher}.`,
+    "- The story: Ade, an orphan who dreams of becoming an eye doctor, is mistreated by his uncle's family, thrown out over drugs found in his bag, refuses his friend Jerry's offer to join a gang of robbers, and helps clear Mrs Bunmi of murder with a chance recording. She adopts him, he becomes an ophthalmologist, and he ends by restoring the sight of the aunt who sent him away.",
+    `- ${NOVEL.chapterCount} chapters: ${NOVEL_CHAPTERS.map((chapter) => chapter.title).join(", ")}.`,
+    "- Told by Ade in the first person and set in present-day Nigeria (no city is named). Main theme: triumph over adversity. Others: discipline and hard work, the get-rich-quick spirit, family beyond blood, forgiveness, speaking up against wrong, respect for culture, purpose, and love and marriage.",
+    "- In the UTME, usually about 10 of the 60 Use of English questions come from the novel.",
+    "- StudyBond's JAMB English papers include practice questions StudyBond wrote on the book, marked as StudyBond's own, each with the answer explained.",
     "",
     `## ${JAMB_CALENDAR.cycle} dates (as of ${JAMB_CALENDAR.asOf})`,
     ...JAMB_CALENDAR.dates.map((row) => `- ${row.label}: ${row.value}`),

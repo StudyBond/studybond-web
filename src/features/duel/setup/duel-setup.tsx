@@ -26,6 +26,8 @@ import u from "./setup.module.css";
 
 const TASTER_QUESTIONS = 15;
 const TASTER_MINUTES = 14;
+/** The server takes no shorter name. */
+const NAME_LEAST = 3;
 
 type Source = { id: DuelQuestionSource; label: string; note: (board: string) => string; tag?: string };
 
@@ -82,6 +84,7 @@ export function DuelSetup({ profile }: { profile: UserProfile }) {
   const setBook = useQuery({ queryKey: ["exam-set-book"], queryFn: getSetBook, staleTime: 5 * 60_000, retry: 1 });
   const [name, setName] = useState("");
   const [warn, setWarn] = useState("");
+  const [nameWarn, setNameWarn] = useState("");
   const [nudge, setNudge] = useState<string | null>(null);
   const nameIdx = useRef(0);
 
@@ -175,6 +178,7 @@ export function DuelSetup({ profile }: { profile: UserProfile }) {
     playDuelSound("tap");
     const ideas = nameIdeas(firstName(profile.fullName), targetName ? firstName(targetName) : null, paper);
     setName(ideas[nameIdx.current % ideas.length]);
+    setNameWarn("");
     nameIdx.current += 1;
   }
 
@@ -182,6 +186,12 @@ export function DuelSetup({ profile }: { profile: UserProfile }) {
 
   async function submit() {
     if (paper.length === 0) return flash("", "Pick a subject first.");
+    const letters = name.trim().length;
+    if (letters > 0 && letters < NAME_LEAST) {
+      playDuelSound("no");
+      setNameWarn(`The name needs at least ${NAME_LEAST} letters. You can also leave it empty.`);
+      return;
+    }
     const payload = {
       subjects: paper,
       questionSource: taster ? undefined : source,
@@ -403,7 +413,10 @@ export function DuelSetup({ profile }: { profile: UserProfile }) {
                   maxLength={40}
                   placeholder="e.g. Saturday paper"
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setNameWarn("");
+                  }}
                 />
                 <button type="button" onClick={rollName}>Make one up</button>
               </div>
@@ -446,9 +459,9 @@ export function DuelSetup({ profile }: { profile: UserProfile }) {
             </section>
 
             <div className={cn(u.foot, u.stickyBar)}>
-              <p className={cn(warn && u.warn)} aria-live="polite">
-                {warn
-                  ? warn
+              <p className={cn((nameWarn || warn) && u.warn)} aria-live="polite">
+                {nameWarn || warn
+                  ? nameWarn || warn
                   : taster
                   ? "Anyone can join, free or premium. A free friend uses their free duel for the week."
                   : "Your friend needs premium and 2 finished exams to join. Free friends can only join tasters."}

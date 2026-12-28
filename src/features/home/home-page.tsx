@@ -31,6 +31,7 @@ import {
   FreezeIcon, OfflineIcon, SwordsIcon, TickIcon,
 } from "./icons";
 import { useHome } from "./use-home";
+import { WeekStrip } from "./week-strip";
 import { WordsCard } from "./words-card";
 import s from "./home.module.css";
 
@@ -263,7 +264,7 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
           <p>{helloLine}</p>
           <span className={cn(s.plan, s.planChip, planCls)}>{planText}</span>
         </div>
-        <WeekStrip data={data} />
+        <WeekStrip data={data} className={s.week} />
       </header>
 
       <div className={s.cols}>
@@ -395,37 +396,12 @@ function planLine(data: DashboardHome): string {
     : "Free plan";
 }
 
-/* ── Laptop week strip (Mon to Sun) ── */
-function WeekStrip({ data }: { data: DashboardHome }) {
-  const today = data.clock.date;
-  const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
-  const studied = new Set(data.month.studied);
-  const frozen = new Set(data.month.frozen);
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const key = new Date(Date.parse(`${today}T00:00:00Z`) + (i - dow) * 86_400_000).toISOString().slice(0, 10);
-    const n = Number(key.slice(8, 10));
-    const cls = studied.has(key) ? s.dayDone : frozen.has(key) ? s.dayFreeze : key === today ? s.dayToday : key > today ? s.dayLater : "";
-    return { key, n, cls, label: "MTWTFSS"[i], done: studied.has(key), frz: frozen.has(key) };
-  });
-  return (
-    <div className={s.week} aria-label="This week">
-      {days.map((d, i) => (
-        <div key={d.key} className={cn(s.day, d.cls)}>
-          <span className={s.mark} style={{ animationDelay: `${i * 60}ms` }}>
-            {d.done ? <TickIcon /> : d.frz ? <FreezeIcon /> : <span className={s.num}>{d.n}</span>}
-          </span>
-          {d.label}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* ── Next up ── */
 function NextUp({ data, offline, now, firstPaper }: { data: DashboardHome; offline: boolean; now: number; firstPaper: FirstPaperProfile }) {
   const { nextUp, streak, challenge, plan } = data;
   const chalCount = challenge.subjects.length || data.board.maxSubjects;
   const challengeAvailable = challenge.state === "OPEN" || challenge.state === "IN_PROGRESS";
+  const freeUsedUp = !plan.isPremium && !plan.freeSubjectsLeft && !challengeAvailable;
   let kicker = "Next up";
   let title = "";
   let body = "";
@@ -433,6 +409,7 @@ function NextUp({ data, offline, now, firstPaper }: { data: DashboardHome; offli
   let href: Route = CHALLENGE;
   let showSubjects = false;
   let left: string | null = null;
+  let other: { href: Route; label: string } = { href: PRACTICE, label: "Something else" };
 
   if (nextUp.kind === "RESCUE") {
     kicker = "Save your streak";
@@ -449,7 +426,26 @@ function NextUp({ data, offline, now, firstPaper }: { data: DashboardHome; offli
       btn = "Start today’s challenge";
       showSubjects = true;
     }
-  } else if (nextUp.kind === "PREMIUM_ENDED") {
+  } else if (freeUsedUp) {
+    /* No free subjects left and today's challenge is over: reviewing is the
+       useful free thing until midnight. */
+    const done = challenge.state === "DONE";
+    const todays = done ? challenge.examId : null;
+    const reviewId = todays ?? data.recentPapers[0]?.examId;
+    title = done ? "Today’s challenge is done" : "Today’s challenge has closed";
+    body = "A new one opens at midnight, and it’s free.";
+    if (reviewId) {
+      body += todays
+        ? " Until then, go through your answers and read the explanations."
+        : " Until then, go through your last paper and read the explanations.";
+      btn = todays ? "Review my answers" : "Review my last paper";
+      href = `/exams/${reviewId}/results` as Route;
+      other = { href: PLAN, label: "See premium" };
+    } else {
+      btn = "See premium";
+      href = PLAN;
+    }
+  } else if (nextUp.kind === "PREMIUM_ENDED" && challengeAvailable) {
     const endedDay = plan.endedAt ? lagosKey(plan.endedAt) : data.clock.date;
     const when = dayGap(endedDay, data.clock.date) <= 1 ? "yesterday" : `on ${shortDate(endedDay)}`;
     title = "Today’s challenge is still free";
@@ -510,7 +506,7 @@ function NextUp({ data, offline, now, firstPaper }: { data: DashboardHome; offli
       </div>
       <div className={s.row}>
         <Go href={href} offline={offline} className={s.grow}>{btn}</Go>
-        <Link href={PRACTICE} className={s.ghost}>Something else</Link>
+        <Link href={other.href} className={s.ghost}>{other.label}</Link>
       </div>
     </section>
   );

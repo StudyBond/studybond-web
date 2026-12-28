@@ -96,6 +96,8 @@ export function ExamArena({ examId }: ExamArenaProps) {
   const duelSession = duelData?.session;
 
   const { data: session, isLoading, isError, error } = useExamSession(examId);
+  // From the paper itself, because ?duel= can be missing from the address. A ghost race isn't one of these.
+  const hasRival = session?.examType === "ONE_V_ONE_DUEL" || session?.examType === "GROUP_COLLAB";
 
   const initSession = useExamStore((s) => s.initSession);
   const storeExamId = useExamStore((s) => s.examId);
@@ -454,7 +456,7 @@ export function ExamArena({ examId }: ExamArenaProps) {
           reason: st.timeExpiredModalOpen ? "timeup" : "manual",
           error: null,
           // When the server stops taking it: the clock's end plus the window.
-          deadline: offlineSendDeadline(st.remainingSeconds, !!duelCode),
+          deadline: offlineSendDeadline(st.remainingSeconds, hasRival),
         };
       });
       return "queued" as const;
@@ -528,14 +530,16 @@ export function ExamArena({ examId }: ExamArenaProps) {
     router,
     duelSession,
     duelCode,
+    hasRival,
     refetchDuelSession,
     myUserId,
     markOpponentFinished,
     isGhostRace,
   ]);
 
+  /** True once the paper is sent, or saved on this device to send later. */
   const handleSubmit = useCallback(async () => {
-    if (!session) return;
+    if (!session) return false;
 
     const currentQuestion = session.questions[currentIndex];
     if (currentQuestion) {
@@ -544,6 +548,7 @@ export function ExamArena({ examId }: ExamArenaProps) {
 
     try {
       await sendPaper(buildSubmitPayload());
+      return true;
     } catch (error) {
       const message =
         error instanceof Error && error.message
@@ -552,6 +557,7 @@ export function ExamArena({ examId }: ExamArenaProps) {
 
       toast.error(message);
       dismissViolation({ showToast: false });
+      return false;
     }
   }, [session, currentIndex, recordTimeSpent, buildSubmitPayload, sendPaper, dismissViolation]);
 
@@ -676,6 +682,10 @@ export function ExamArena({ examId }: ExamArenaProps) {
       toast.error("Failed to abandon exam. Try again.");
     }
   }, [examId, abandonMutation, setAbandonDialogOpen, reset, router]);
+
+  const handInAndLeave = useCallback(async () => {
+    if (await handleSubmit()) setAbandonDialogOpen(false);
+  }, [handleSubmit, setAbandonDialogOpen]);
 
   const ghost = useGhostPosition(examId, session?.questions.length ?? 0, isGhostRace);
   const tints = useMemo(() => {
@@ -803,12 +813,17 @@ export function ExamArena({ examId }: ExamArenaProps) {
         menu={
           menuOpen ? (
             <ExamMenu
+              isDuel={hasRival}
               autoAdvance={autoAdvance}
               onCalculator={() => {
                 setMenuOpen(false);
                 setIsCalculatorOpen((v) => !v);
               }}
               onToggleAutoAdvance={() => setAutoAdvanceOverride(!autoAdvance)}
+              onSubmit={() => {
+                setMenuOpen(false);
+                setSubmitDialogOpen(true);
+              }}
               onLeave={() => {
                 setMenuOpen(false);
                 setAbandonDialogOpen(true);
@@ -911,8 +926,9 @@ export function ExamArena({ examId }: ExamArenaProps) {
         tints={tints}
       />
       <AbandonDialog
-        onConfirm={handleAbandon}
-        isAbandoning={abandonMutation.isPending}
+        onConfirm={hasRival ? handInAndLeave : handleAbandon}
+        isAbandoning={hasRival ? submitMutation.isPending : abandonMutation.isPending}
+        handsIn={hasRival}
       />
       <TimeExpiredModal
         onAutoSubmit={handleSubmit}

@@ -2,6 +2,8 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { ChristmasCap } from "@/components/ui/christmas-cap";
+
 /* The nav and footer every public page shares (the (marketing) layout).
    Styles are in landing.css under .lp. The nav sits in the page flow; the
    homepage hero slides up under it so the grid runs to the top edge. */
@@ -9,7 +11,10 @@ import Link from "next/link";
 function Logo() {
   return (
     <Link className="logo" href="/" aria-label="StudyBond home">
-      <Image src="/studybond-logo.png" alt="" width={28} height={28} priority />
+      <span style={{ position: "relative", flex: "none" }}>
+        <Image src="/studybond-logo.png" alt="" width={28} height={28} priority />
+        <ChristmasCap on="mark" />
+      </span>
       <span>
         Study<b>Bond</b>
       </span>

@@ -3,39 +3,51 @@ import type { MetadataRoute } from "next";
 import { fetchWordSitemap } from "@/features/words/server";
 import { articlesForExam, blogArticles } from "@/lib/seo/blog-content";
 import { EXAM_HUBS, GUIDE_EXAM_ORDER } from "@/lib/seo/exams";
-import { JAMB_SUBJECT_SLUGS } from "@/lib/seo/jamb-content";
-import { UI_PAST_QUESTION_YEARS, UI_SUBJECT_PAGES } from "@/lib/seo/public-pages";
+import { JAMB_SUBJECTS } from "@/lib/seo/jamb-content";
+import { NOVEL } from "@/lib/seo/novel-content";
+import { PAGE_UPDATED, UI_PAST_QUESTION_YEARS, UI_SUBJECT_PAGES } from "@/lib/seo/public-pages";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://studybond.app";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
+/* Built on each request, so a new day's words are listed that same day. */
+export const dynamic = "force-dynamic";
 
+/** The date of the newest guide in a list. */
+function newestGuide(articles: { dateModified: string }[]): Date {
+  return new Date(Math.max(...articles.map((article) => Date.parse(article.dateModified))));
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
-    { url: appUrl, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: appUrl, lastModified: new Date(PAGE_UPDATED.home), changeFrequency: "weekly", priority: 1 },
     // The two exam pillar pages
-    { url: `${appUrl}/jamb`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
-    { url: `${appUrl}/ui-post-utme`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
-    { url: `${appUrl}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${appUrl}/jamb`, lastModified: new Date(PAGE_UPDATED.jamb), changeFrequency: "weekly", priority: 0.95 },
+    { url: `${appUrl}/ui-post-utme`, lastModified: new Date(PAGE_UPDATED.uiPostUtme), changeFrequency: "weekly", priority: 0.95 },
+    { url: `${appUrl}/blog`, lastModified: newestGuide(Object.values(blogArticles)), changeFrequency: "weekly", priority: 0.9 },
   ];
 
-  const jambSubjectPages: MetadataRoute.Sitemap = JAMB_SUBJECT_SLUGS.map((slug) => ({
-    url: `${appUrl}/jamb/${slug}`,
-    lastModified: now,
+  const jambSubjectPages: MetadataRoute.Sitemap = JAMB_SUBJECTS.map((subject) => ({
+    url: `${appUrl}/jamb/${subject.slug}`,
+    lastModified: new Date(subject.updated),
     changeFrequency: "weekly" as const,
     priority: 0.9,
   }));
 
+  // The JAMB set novel's study guide
+  const novelPage: MetadataRoute.Sitemap = [
+    { url: `${appUrl}/jamb/${NOVEL.slug}`, lastModified: new Date(NOVEL.dateModified), changeFrequency: "monthly", priority: 0.9 },
+  ];
+
   const uiSubjectPages: MetadataRoute.Sitemap = UI_SUBJECT_PAGES.map((subject) => ({
     url: `${appUrl}/ui-post-utme/${subject}`,
-    lastModified: now,
+    lastModified: new Date(PAGE_UPDATED.uiSubjects),
     changeFrequency: "weekly" as const,
     priority: 0.9,
   }));
 
   const uiYearPages: MetadataRoute.Sitemap = UI_PAST_QUESTION_YEARS.map((year) => ({
     url: `${appUrl}/ui-post-utme/past-questions/${year}`,
-    lastModified: now,
+    lastModified: new Date(PAGE_UPDATED.uiPastQuestions),
     changeFrequency: "monthly" as const,
     priority: 0.85,
   }));
@@ -44,7 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const guideHubs: MetadataRoute.Sitemap = GUIDE_EXAM_ORDER.filter((exam) => articlesForExam(exam).length > 0).map(
     (exam) => ({
       url: `${appUrl}${EXAM_HUBS[exam].guides}`,
-      lastModified: now,
+      lastModified: newestGuide(articlesForExam(exam)),
       changeFrequency: "weekly" as const,
       priority: 0.85,
     }),
@@ -75,6 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages,
     ...jambSubjectPages,
+    ...novelPage,
     ...uiSubjectPages,
     ...uiYearPages,
     ...guideHubs,

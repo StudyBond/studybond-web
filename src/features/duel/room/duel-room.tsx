@@ -9,7 +9,7 @@ import { toast } from "sonner";
 
 import { DuelScreen } from "@/features/duel/components/duel-screen";
 import { useCancelDuelMutation, useLeaveDuelMutation } from "@/features/duel/hooks/use-duel";
-import { useDuelFaceOff, useDuelFull } from "@/features/duel/hooks/use-duel-play";
+import { inviteDead, useDuelFaceOff, useDuelFull, useServerSkewMs } from "@/features/duel/hooks/use-duel-play";
 import { useDuelWebsocket } from "@/features/duel/hooks/use-duel-websocket";
 import { offlineStore } from "@/features/exam/stores/offline-store";
 import { shortName } from "@/features/home/format";
@@ -33,6 +33,11 @@ import { SlipView } from "./slip-view";
 function boardLabel(name: string | undefined, trackName: string | undefined) {
   if (!name) return "";
   return trackName && !name.includes(trackName) ? `${name} ${trackName}` : name;
+}
+
+/** The duel's exam board. The reply only has it at the front of the name: "JAMB Duel • Physics • Session 01". */
+function boardCodeOf(displayNameLong: string) {
+  return /^(\S.*?) Duel • /.exec(displayNameLong)?.[1] ?? null;
 }
 
 export function DuelRoomPage({ code }: { code: string }) {
@@ -66,7 +71,12 @@ function DuelRoom({ code, profile, stats }: { code: string; profile: UserProfile
   const rival = duel?.participants.find((participant) => participant.userId !== profile.id) ?? null;
   const isHost = Boolean(duel && duel.hostUserId === profile.id);
   const host = duel?.participants.find((participant) => participant.userId === duel.hostUserId) ?? null;
-  const board = boardLabel(examProfile?.institution.name, examProfile?.trackName);
+  // The duel's own board, which may not be the one this student is on now.
+  const duelBoard = duel ? boardCodeOf(duel.displayNameLong) : null;
+  const board =
+    duelBoard === null || duelBoard === examProfile?.institution.code
+      ? boardLabel(examProfile?.institution.name, examProfile?.trackName)
+      : duelBoard;
 
   // The host stays on the slip after a friend joins until they tap "Go to the duel".
   const printed = params.get("printed") === "1";
@@ -84,8 +94,10 @@ function DuelRoom({ code, profile, stats }: { code: string; profile: UserProfile
 
   // Live: ready taps and the start reach us before the next poll.
   const refetch = query.refetch;
+  const skewMs = useServerSkewMs();
+  const dead = Boolean(duel && inviteDead(duel, query.dataUpdatedAt + skewMs));
   useDuelWebsocket({
-    sessionId: duel && me && duel.status !== "COMPLETED" && duel.status !== "CANCELLED" ? duel.id : null,
+    sessionId: duel && me && !dead && duel.status !== "COMPLETED" && duel.status !== "CANCELLED" ? duel.id : null,
     myUserId: profile.id,
     onPlayerReady: () => void refetch(),
     onSessionStarted: () => void refetch(),
@@ -174,6 +186,7 @@ function DuelRoom({ code, profile, stats }: { code: string; profile: UserProfile
             setEntered(true);
           }}
           onCountdownDone={openPaper}
+          onChanged={refetch}
           onLeave={leaveDuel}
           leaving={leave.isPending || cancel.isPending}
         />
@@ -207,6 +220,7 @@ function RoomBody({
   onCountdownDone,
   onLeave,
   leaving,
+  onChanged,
 }: {
   duel: DuelSessionFull;
   profile: UserProfile;
@@ -224,6 +238,7 @@ function RoomBody({
   onCountdownDone: () => void;
   onLeave: () => void;
   leaving: boolean;
+  onChanged: () => Promise<{ data?: { session: DuelSessionFull } }>;
 }) {
   const expired = duel.status === "WAITING" && !rival && Boolean(duel.expiresAt && new Date(duel.expiresAt).getTime() <= now);
 
@@ -277,6 +292,7 @@ function RoomBody({
         onCountdownDone={onCountdownDone}
         onLeave={onLeave}
         leaving={leaving}
+        onChanged={onChanged}
       />
     );
   }

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ChristmasCap } from "@/components/ui/christmas-cap";
 import { cn } from "@/lib/utils/cn";
 
 export type LogoSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
@@ -43,7 +44,7 @@ export function Logo({
     
     return (
       <>
-        <div className={cn("md:hidden flex items-center justify-center", sizeMap[mobileSize].container, className)}>
+        <div className={cn("relative md:hidden flex items-center justify-center", sizeMap[mobileSize].container, className)}>
           <Image
             src="/studybond-logo.png"
             alt="StudyBond"
@@ -52,8 +53,9 @@ export function Logo({
             priority={priority}
             className="h-full w-full object-contain"
           />
+          <ChristmasCap on="mark" />
         </div>
-        <div className={cn("hidden md:flex lg:hidden items-center justify-center", sizeMap[tabletSize].container, className)}>
+        <div className={cn("relative hidden md:flex lg:hidden items-center justify-center", sizeMap[tabletSize].container, className)}>
           <Image
             src="/studybond-logo.png"
             alt="StudyBond"
@@ -62,8 +64,9 @@ export function Logo({
             priority={priority}
             className="h-full w-full object-contain"
           />
+          <ChristmasCap on="mark" />
         </div>
-        <div className={cn("hidden lg:flex items-center justify-center", sizeMap[desktopSize].container, className)}>
+        <div className={cn("relative hidden lg:flex items-center justify-center", sizeMap[desktopSize].container, className)}>
           <Image
             src="/studybond-logo.png"
             alt="StudyBond"
@@ -72,6 +75,7 @@ export function Logo({
             priority={priority}
             className="h-full w-full object-contain"
           />
+          <ChristmasCap on="mark" />
         </div>
       </>
     );
@@ -79,7 +83,7 @@ export function Logo({
 
   const config = sizeMap[size];
   return (
-    <div className={cn("flex items-center justify-center", config.container, className)}>
+    <div className={cn("relative flex items-center justify-center", config.container, className)}>
       <Image
         src="/studybond-logo.png"
         alt="StudyBond"
@@ -88,6 +92,7 @@ export function Logo({
         priority={priority}
         className="h-full w-full object-contain"
       />
+      <ChristmasCap on="mark" />
     </div>
   );
 }
@@ -105,7 +110,7 @@ export function LogoLockup({
     
     return (
       <>
-        <div className={cn("md:hidden flex items-center", className)} style={{ height: lockupSizeMap[mobileSize].h, width: lockupSizeMap[mobileSize].w }}>
+        <div className={cn("relative md:hidden flex items-center", className)} style={{ height: lockupSizeMap[mobileSize].h, width: lockupSizeMap[mobileSize].w }}>
           <Image
             src="/studybond-lockup.png"
             alt="StudyBond"
@@ -114,8 +119,9 @@ export function LogoLockup({
             priority={priority}
             className="h-full w-full object-contain"
           />
+          <ChristmasCap on="lockup" />
         </div>
-        <div className={cn("hidden md:flex lg:hidden items-center", className)} style={{ height: lockupSizeMap[tabletSize].h, width: lockupSizeMap[tabletSize].w }}>
+        <div className={cn("relative hidden md:flex lg:hidden items-center", className)} style={{ height: lockupSizeMap[tabletSize].h, width: lockupSizeMap[tabletSize].w }}>
           <Image
             src="/studybond-lockup.png"
             alt="StudyBond"
@@ -124,8 +130,9 @@ export function LogoLockup({
             priority={priority}
             className="h-full w-full object-contain"
           />
+          <ChristmasCap on="lockup" />
         </div>
-        <div className={cn("hidden lg:flex items-center", className)} style={{ height: lockupSizeMap[desktopSize].h, width: lockupSizeMap[desktopSize].w }}>
+        <div className={cn("relative hidden lg:flex items-center", className)} style={{ height: lockupSizeMap[desktopSize].h, width: lockupSizeMap[desktopSize].w }}>
           <Image
             src="/studybond-lockup.png"
             alt="StudyBond"
@@ -134,6 +141,7 @@ export function LogoLockup({
             priority={priority}
             className="h-full w-full object-contain"
           />
+          <ChristmasCap on="lockup" />
         </div>
       </>
     );
@@ -141,7 +149,7 @@ export function LogoLockup({
 
   const config = lockupSizeMap[size];
   return (
-    <div className={cn("flex items-center", className)} style={{ height: config.h, width: config.w }}>
+    <div className={cn("relative flex items-center", className)} style={{ height: config.h, width: config.w }}>
       <Image
         src="/studybond-lockup.png"
         alt="StudyBond"
@@ -150,6 +158,7 @@ export function LogoLockup({
         priority={priority}
         className="h-full w-full object-contain"
       />
+      <ChristmasCap on="lockup" />
     </div>
   );
 }

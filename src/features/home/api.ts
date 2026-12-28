@@ -83,6 +83,8 @@ export type DashboardHome = {
   };
   challenge: {
     state: "OPEN" | "IN_PROGRESS" | "DONE" | "CLOSED";
+    /** Set once today's challenge is handed in. */
+    examId: number | null;
     right: number | null;
     total: number | null;
     spEarned: number | null;

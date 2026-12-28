@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ALargeSmall, ArrowRight, Calculator, LogOut } from "lucide-react";
+import { ALargeSmall, ArrowRight, Calculator, LogOut, SendHorizontal } from "lucide-react";
 
 import { TextSizePicker } from "@/features/exam/components/text-size-picker";
 import { cn } from "@/lib/utils/cn";
@@ -9,9 +9,12 @@ import { cn } from "@/lib/utils/cn";
 import s from "./exam-shell.module.css";
 
 type ExamMenuProps = {
+  isDuel: boolean;
   autoAdvance: boolean;
   onCalculator: () => void;
   onToggleAutoAdvance: () => void;
+  /** Opens the submit check, never hands the paper in directly. */
+  onSubmit: () => void;
   onLeave: () => void;
   onClose: () => void;
 };
@@ -19,11 +22,11 @@ type ExamMenuProps = {
 /**
  * The exam's ... menu. Only what is needed mid-paper: Calculator,
  * Auto-advance (this sitting only; the default lives in Settings), Text size,
- * Leave. Preferences such as paper colour belong in Settings, not here.
+ * Submit, Leave. Preferences such as paper colour belong in Settings, not here.
  * Text size is the exception: a student who can't read the question needs it
  * now, not after the exam. It saves to the account, same as in Settings.
  */
-export function ExamMenu({ autoAdvance, onCalculator, onToggleAutoAdvance, onLeave, onClose }: ExamMenuProps) {
+export function ExamMenu({ isDuel, autoAdvance, onCalculator, onToggleAutoAdvance, onSubmit, onLeave, onClose }: ExamMenuProps) {
   const first = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -71,9 +74,13 @@ export function ExamMenu({ autoAdvance, onCalculator, onToggleAutoAdvance, onLea
           <kbd className={s.kbd}>P</kbd> back · <kbd className={s.kbd}>F</kbd> mark · <kbd className={s.kbd}>S</kbd> submit
         </div>
         <hr />
+        <button type="button" role="menuitem" className={s.menuItem} onClick={onSubmit}>
+          <SendHorizontal aria-hidden="true" />
+          <span>{isDuel ? "Submit duel" : "Submit exam"}</span>
+        </button>
         <button type="button" role="menuitem" className={cn(s.menuItem, s.danger)} onClick={onLeave}>
           <LogOut aria-hidden="true" />
-          <span>Leave exam</span>
+          <span>{isDuel ? "Leave duel" : "Leave exam"}</span>
         </button>
       </div>
     </>

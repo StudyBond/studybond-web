@@ -9,9 +9,11 @@ import s from "./exam-shell.module.css";
 type AbandonDialogProps = {
   onConfirm: () => void;
   isAbandoning: boolean;
+  /** In a duel, leaving hands in the answers so far, so the rival still gets a result. */
+  handsIn: boolean;
 };
 
-export function AbandonDialog({ onConfirm, isAbandoning }: AbandonDialogProps) {
+export function AbandonDialog({ onConfirm, isAbandoning, handsIn }: AbandonDialogProps) {
   const open = useExamStore((st) => st.abandonDialogOpen);
   const setOpen = useExamStore((st) => st.setAbandonDialogOpen);
 
@@ -39,9 +41,13 @@ export function AbandonDialog({ onConfirm, isAbandoning }: AbandonDialogProps) {
         aria-describedby="leave-exam-text"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="leave-exam-title">Leave this exam?</h2>
+        <h2 id="leave-exam-title">{handsIn ? "Leave this duel?" : "Leave this exam?"}</h2>
         <p id="leave-exam-text" className={s.lede}>
-          Your answers will be lost and you won&rsquo;t earn points for this exam. You can&rsquo;t undo this.
+          {handsIn ? (
+            <>Your answers so far will be handed in and marked. You can&rsquo;t come back to this paper.</>
+          ) : (
+            <>Your answers will be lost and you won&rsquo;t earn points for this exam. You can&rsquo;t undo this.</>
+          )}
         </p>
         <div className={s.dialogActions}>
           <button
@@ -60,7 +66,7 @@ export function AbandonDialog({ onConfirm, isAbandoning }: AbandonDialogProps) {
             disabled={isAbandoning}
             aria-busy={isAbandoning}
           >
-            {isAbandoning ? "Leaving…" : "Leave exam"}
+            {handsIn ? (isAbandoning ? "Handing in…" : "Hand in and leave") : isAbandoning ? "Leaving…" : "Leave exam"}
           </button>
         </div>
       </div>
