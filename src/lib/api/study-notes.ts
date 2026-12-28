@@ -23,30 +23,6 @@ export type StudyNoteResponse = {
   noteView: NoteView;
 };
 
-export type StudyNoteSummary = {
-  slug: string;
-  title: string;
-  subject: string;
-  topic: string;
-  subTopic: string;
-  askedCount: number;
-  papersRead: number;
-  readMinutes: number;
-  level: NoteLevel;
-  lastCard: number | null;
-  furthestCard: number | null;
-};
-
-export type StudyNotesList = { isPremium: boolean; notes: StudyNoteSummary[] };
-
-export async function listStudyNotes(subject?: string) {
-  const params = new URLSearchParams();
-  if (subject) params.set("subject", subject);
-  const qs = params.toString();
-  const response = await apiClient<SuccessEnvelope<StudyNotesList>>(`/api/study/notes${qs ? `?${qs}` : ""}`);
-  return response.data;
-}
-
 export async function getStudyNote(slug: string) {
   const response = await apiClient<SuccessEnvelope<StudyNoteResponse>>(`/api/study/notes/${encodeURIComponent(slug)}`);
   return response.data;

@@ -319,7 +319,7 @@ export function ResultsView({ result, examId, restricted }: ResultsViewProps) {
         ) : null}
         {isStudy ? (
           <Link href={"/dashboard/study" as Route} className={cn(s.btn, s.btnPrimary)}>
-            New study session
+            Study by topic
           </Link>
         ) : canEverRetake(result.examType) ? (
           <button type="button" className={cn(s.btn, s.btnPrimary)} onClick={retake} disabled={retaking} aria-busy={retaking}>

@@ -160,7 +160,7 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
 
   const usedFree = (eligibility.data?.freeSubjectsTaken ?? []).map((x) => x.toLowerCase());
   const creditsLeft = eligibility.data?.creditsRemaining;
-  const cap = mode === "MIXED" ? mixedCap : maxSubjects;
+  const cap = mode === "STUDY" ? 1 : mode === "MIXED" ? mixedCap : maxSubjects;
 
   /** Why a subject can't be shaded right now, if it can't. */
   function lockOf(subject: ExamProfileSubject): "USED" | "PREMIUM" | null {
@@ -183,7 +183,7 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
       return;
     }
     setMode(next);
-    const nextCap = next === "MIXED" ? mixedCap : maxSubjects;
+    const nextCap = next === "STUDY" ? 1 : next === "MIXED" ? mixedCap : maxSubjects;
     if (next !== "DAILY_CHALLENGE") setPicked((now) => now.slice(0, nextCap));
     const url = new URL(window.location.href);
     url.searchParams.set("mode", next);
@@ -201,6 +201,11 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
     const name = subject.name;
     if (picked.includes(name)) {
       setPicked((now) => now.filter((n) => n !== name));
+      return;
+    }
+    // Study Mode opens one subject at a time: shading another moves the mark.
+    if (mode === "STUDY") {
+      setPicked([name]);
       return;
     }
     if (picked.length >= cap) {
@@ -238,7 +243,7 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
     if (mode === "DAILY_CHALLENGE") {
       slipLine = <><span className={s.num}>{chosen.length}</span> questions · <span className={s.num}>3</span> minutes</>;
     } else if (mode === "STUDY") {
-      slipLine = <>{plural(chosen.length, "subject")} · no clock</>;
+      slipLine = <>{chosen[0].name} · no clock</>;
     } else {
       slipLine = (
         <>
@@ -270,7 +275,7 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
       return;
     }
     if (mode === "STUDY") {
-      router.push(`/dashboard/study?subjects=${encodeURIComponent(picked.join(","))}` as Route);
+      router.push(`/dashboard/study?subject=${encodeURIComponent(picked[0])}` as Route);
       return;
     }
     setStartError(null);
@@ -333,7 +338,7 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
       note = <>Free for everyone. One question from each subject in 3 minutes, up to <b>40 SP</b>, and it ticks today on your streak.</>;
     }
   } else if (mode === "STUDY") {
-    note = <>One question at a time with no clock. You see the answer and the explanation as soon as you choose.</>;
+    note = <>Pick a topic and practise it with no clock. You see the answer and why after each question.</>;
   } else if (mode === "PRACTICE") {
     note = <>Questions our team wrote to drill each topic. They are <b>not</b> past questions.</>;
   } else if (mode === "MIXED") {
@@ -429,7 +434,7 @@ export function PracticePage({ profile }: { profile: UserProfile }) {
                 const order = picked.indexOf(subject.name);
                 const on = order >= 0;
                 const lock = lockOf(subject);
-                const atCap = !on && !lock && picked.length >= cap;
+                const atCap = !on && !lock && mode !== "STUDY" && picked.length >= cap;
                 const fixedSet = mode === "DAILY_CHALLENGE" && (challengeDone || challengeClosed);
                 const q = questionsFor(subject);
                 const sub =

@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, ChevronRight } from "lucide-react";
 
-import type { NoteBlock, NoteContent, StudyNote } from "./note-types";
+import type { NoteBlock, NoteContent, NoteFact, StudyNote } from "./note-types";
 import { cn } from "@/lib/utils/cn";
 import { NoteBlocks, NoteBlockView, NoteText, Reveal } from "./note-blocks";
 import s from "./note.module.css";
@@ -130,6 +130,31 @@ export function questionsLabel(count: number) {
   return count === 1 ? "See the past question it answers" : `See the ${count} past questions it answers`;
 }
 
+/** What the fact says, with its pictures. */
+export function FactRule({ fact, large }: { fact: NoteFact; large?: boolean }) {
+  return (
+    <>
+      <p style={large ? { fontSize: "calc(16px * var(--ts))" } : undefined}><NoteText text={fact.text} /></p>
+      {fact.blocks ? <div style={{ marginTop: 12 }}><NoteBlocks blocks={fact.blocks} /></div> : null}
+    </>
+  );
+}
+
+/** A past question worked through with the fact. */
+export function FactExample({ example, label }: { example: NonNullable<NoteFact["example"]>; label: string }) {
+  return (
+    <div className={s.ex}>
+      <p className={s.exLabel}>{label}</p>
+      <p className={s.exQ}><NoteText text={example.question} /></p>
+      <ol>
+        {example.steps.map((step, i) => (
+          <Reveal key={i} i={i + 1}><li><NoteText text={step} /></li></Reveal>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export function FactBody({
   content,
   index,
@@ -145,32 +170,15 @@ export function FactBody({
   part?: "rule" | "example";
 }) {
   const fact = content.facts[index];
-  if (part === "rule") {
-    return (
-      <div>
-        <p style={large ? { fontSize: "calc(16px * var(--ts))" } : undefined}><NoteText text={fact.text} /></p>
-        {fact.blocks ? <div style={{ marginTop: 12 }}><NoteBlocks blocks={fact.blocks} /></div> : null}
-      </div>
-    );
-  }
+  if (part === "rule") return <div><FactRule fact={fact} large={large} /></div>;
   return (
     <div>
-      {part === "example" ? null : (
-        <>
-          <p style={large ? { fontSize: "calc(16px * var(--ts))" } : undefined}><NoteText text={fact.text} /></p>
-          {fact.blocks ? <div style={{ marginTop: 12 }}><NoteBlocks blocks={fact.blocks} /></div> : null}
-        </>
-      )}
+      {part === "example" ? null : <FactRule fact={fact} large={large} />}
       {fact.example ? (
-        <div className={s.ex}>
-          <p className={s.exLabel}>{part === "example" ? `JAMB ${fact.example.from}` : `Example · ${fact.example.from}`}</p>
-          <p className={s.exQ}><NoteText text={fact.example.question} /></p>
-          <ol>
-            {fact.example.steps.map((step, i) => (
-              <Reveal key={i} i={i + 1}><li><NoteText text={step} /></li></Reveal>
-            ))}
-          </ol>
-        </div>
+        <FactExample
+          example={fact.example}
+          label={part === "example" ? `JAMB ${fact.example.from}` : `Example · ${fact.example.from}`}
+        />
       ) : null}
       <button type="button" className={s.qbtn} onClick={() => onQuestions(index)}>
         {questionsLabel(fact.refs.length)}

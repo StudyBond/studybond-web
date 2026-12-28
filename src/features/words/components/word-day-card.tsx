@@ -218,7 +218,7 @@ function CardPart({ field, mine, compact = false }: { field: Field; mine: MyCard
                         {explain ? "Hide the explanation" : "Read the full explanation"}
                       </button>
                     ) : null}
-                    <Link className={s.link} href={"/dashboard/study" as Route}>
+                    <Link className={s.link} href={"/dashboard/study?subject=English" as Route}>
                       Practise more English questions
                       <ArrowIcon className={s.arrow} />
                     </Link>

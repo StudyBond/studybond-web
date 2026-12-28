@@ -1,0 +1,45 @@
+name: Study tests
+
+# Type check, lint and a browser run of Study Mode, whenever it changes.
+on:
+  push:
+    paths:
+      - 'src/features/study/**'
+      - 'src/app/(app)/dashboard/study/**'
+      - 'src/lib/api/**'
+      - 'tests/**'
+      - '.github/workflows/study-tests.yml'
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        run:
+          - npx tsc --noEmit
+          - npx eslint src/features/study "src/app/(app)/dashboard/study" src/features/practice src/lib/api
+          - node --test tests/set-logic.test.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: npm }
+      - run: npm ci
+      - run: ${{ matrix.run }}
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: |
+          npx next start -p 3000 &
+          timeout 60 sh -c 'until curl -sf http://localhost:3000/login >/dev/null; do sleep 1; done'
+          node tests/topic-practice.browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: tests/shots, retention-days: 5 }

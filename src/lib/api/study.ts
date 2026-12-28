@@ -1,51 +1,11 @@
 import type { ExplanationVideo } from "@/lib/api/videos";
 import { apiClient } from "@/lib/api/client";
 import type { SuccessEnvelope } from "@/lib/api/types";
-import type { Subject } from "@/lib/api/exams";
 
-export interface StartStudySessionPayload {
-  institutionCode?: string;
-  subjects: Subject[];
-  mode?: "random" | "topic";
-  selectedTopics?: string[];
-  limit?: number;
-}
+/* A study session: questions with their answers and explanations, for a
+   topic set or the questions behind a study note. */
 
-export interface SubtopicInfo {
-  name: string;
-  questionCount: number;
-  rawTopics: string[];
-}
-
-export interface TopicFamilyInfo {
-  topicFamily: string;
-  totalQuestions: number;
-  subtopics: SubtopicInfo[];
-}
-
-export interface SubjectTopicTree {
-  subject: string;
-  totalQuestions: number;
-  topicFamilies: TopicFamilyInfo[];
-}
-
-export interface GetStudyTopicsResponse {
-  subjects: SubjectTopicTree[];
-}
-
-export interface CompleteStudySessionPayload {
-  correctCount: number;
-  wrongCount: number;
-  revealedCount: number;
-  skippedCount: number;
-  bestStreak: number;
-  timeSpentSeconds: number;
-  subjectMastery?: {
-    subject: string;
-    correct: number;
-    total: number;
-  }[];
-}
+export type OptionKey = "A" | "B" | "C" | "D" | "E";
 
 export interface StudyQuestion {
   id: number;
@@ -84,40 +44,19 @@ export interface StudySessionData {
   questions: StudyQuestion[];
 }
 
-export async function startStudySession(payload: StartStudySessionPayload) {
-  const response = await apiClient<SuccessEnvelope<StudySessionData>>(
-    "/api/study/start",
-    {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }
-  );
-  return response.data;
+export interface CompleteStudySessionPayload {
+  correctCount: number;
+  wrongCount: number;
+  revealedCount: number;
+  skippedCount: number;
+  bestStreak: number;
+  timeSpentSeconds: number;
 }
 
 export async function completeStudySession(examId: number, payload: CompleteStudySessionPayload) {
   const response = await apiClient<SuccessEnvelope<{ examId: number; status: string }>>(
     `/api/study/${examId}/complete`,
-    {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }
+    { method: "POST", body: JSON.stringify(payload) },
   );
-  return response.data;
-}
-
-export async function getStudyTopics(subjects?: Subject[], institutionCode?: string) {
-  const params = new URLSearchParams();
-  if (subjects && subjects.length > 0) {
-    params.set("subjects", subjects.join(","));
-  }
-  if (institutionCode) {
-    params.set("institutionCode", institutionCode);
-  }
-  const queryString = params.toString();
-  const url = `/api/study/topics${queryString ? `?${queryString}` : ""}`;
-  const response = await apiClient<SuccessEnvelope<GetStudyTopicsResponse>>(url, {
-    method: "GET",
-  });
   return response.data;
 }

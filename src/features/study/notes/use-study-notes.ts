@@ -7,14 +7,13 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api/errors";
 import {
   getStudyNote,
-  listStudyNotes,
   saveStudyNoteProgress,
   startStudyNotePractice,
 } from "@/lib/api/study-notes";
-import { useStudyStore } from "@/features/study/stores/study-store";
+import { SET_HREF } from "@/features/study/practice/queries";
+import { useSetStore } from "@/features/study/practice/set-store";
 
 export const studyNoteKeys = {
-  list: (subject?: string) => ["study-notes", "list", subject ?? "all"] as const,
   one: (slug: string) => ["study-notes", "note", slug] as const,
 };
 
@@ -23,15 +22,6 @@ export function isPremiumRequired(error: unknown): boolean {
   if (!(error instanceof ApiError) || error.status !== 403) return false;
   const code = (error.payload as { code?: unknown } | undefined)?.code;
   return code === "STUDY_NOTES_PREMIUM_REQUIRED";
-}
-
-export function useStudyNotesList(subject?: string, enabled = true) {
-  return useQuery({
-    queryKey: studyNoteKeys.list(subject),
-    queryFn: () => listStudyNotes(subject),
-    enabled,
-    staleTime: 60 * 1000,
-  });
 }
 
 export function useStudyNote(slug: string) {
@@ -53,15 +43,15 @@ export function useSaveNotePlace(slug: string) {
   });
 }
 
-/** Starts the check, or one fact's past questions, and opens the study session. */
+/** Starts the check, or one fact's past questions, and opens them. */
 export function useNotePractice(slug: string) {
   const router = useRouter();
-  const initSession = useStudyStore((s) => s.initSession);
+  const begin = useSetStore((s) => s.beginNoteSet);
   return useMutation({
     mutationFn: (body: { kind: "check" } | { kind: "fact"; factIndex: number }) => startStudyNotePractice(slug, body),
-    onSuccess: (session) => {
-      initSession(session.examId, session.questions, session.isPremiumSession);
-      router.push("/dashboard/study");
+    onSuccess: (session, body) => {
+      begin(session, { kind: "note", slug, subject: session.subjects[0] ?? "", check: body.kind === "check" });
+      router.push(SET_HREF);
     },
     onError: (error) => {
       const message = error instanceof ApiError && error.status === 422

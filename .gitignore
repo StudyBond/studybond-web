@@ -32,3 +32,6 @@ yarn-error.log*
 # Satoshi is downloaded at build time (scripts/fetch-satoshi.js). Its licence
 # forbids putting the font files in a public repository, so never commit them.
 public/fonts/Satoshi-*.woff2
+
+# pictures from the browser test
+/tests/shots
