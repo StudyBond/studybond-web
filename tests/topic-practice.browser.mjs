@@ -116,6 +116,9 @@ function backend(premium) {
 
 const browser = await chromium.launch();
 
+/** Every open page, so a failure can show where it stopped. */
+const running = new Map();
+
 async function open(name, { premium, viewport, failFinish = 0 }) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: viewport !== LAPTOP, serviceWorkers: "block" });
   await context.addCookies([{ name: "studybond_web_access_token", value: "x", url: BASE }]);
@@ -142,6 +145,7 @@ async function open(name, { premium, viewport, failFinish = 0 }) {
     await page.waitForTimeout(2000);
     await page.screenshot({ path: new URL(`${name}-${label}.png`, SHOTS).pathname, fullPage: true });
   };
+  running.set(name, { page, errors });
   return { page, state, errors, shot, full, done: async () => { assert.deepEqual(errors, [], `${name}: errors in the browser`); await context.close(); } };
 }
 
@@ -367,7 +371,12 @@ const scenarios = {
 };
 
 const results = await Promise.allSettled(Object.entries(scenarios).map(async ([name, run]) => {
-  const unknown = await run();
+  const unknown = await run().catch(async (error) => {
+    const { page, errors } = running.get(name);
+    await page.screenshot({ path: new URL(`${name}-FAILED.png`, SHOTS).pathname }).catch(() => {});
+    error.stack += `\n  on ${page.url()}\n  browser errors: ${JSON.stringify(errors)}`;
+    throw error;
+  });
   console.log(`ok   ${name}${unknown?.length ? `  (not stood in for: ${unknown.join(", ")})` : ""}`);
 }));
 await browser.close();

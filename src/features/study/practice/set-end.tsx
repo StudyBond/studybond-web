@@ -132,7 +132,7 @@ function comeBackLine(items: SetItem[]): string {
   if (missed + doubts === 0) return "";
   const which = doubts === 0
     ? ""
-    : `, including the ${doubts === 1 ? "one" : doubts} you got right but ${doubts === 1 ? "was" : "were"} not sure of`;
+    : `, including the ${doubts === 1 ? "one" : doubts} you got right but were not sure of`;
   return ` ${plural(missed + doubts, "question comes", "questions come")} back in a few days${which}.`;
 }
 
