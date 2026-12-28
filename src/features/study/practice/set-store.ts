@@ -32,6 +32,8 @@ type SetState = {
   answer: (given: GivenAnswer) => void;
   finish: (result: TopicSetResult | null) => void;
   setFree: (free: FreeUse) => void;
+  /** On log out, so the next student on this device does not get this set. */
+  clear: () => void;
 };
 
 export const useSetStore = create<SetState>()(
@@ -74,6 +76,7 @@ export const useSetStore = create<SetState>()(
         })),
         finish: (result) => change((now) => ({ finished: true, result, free: result ? result.free : now.free })),
         setFree: (free) => change(() => ({ free })),
+        clear: () => set({ set: null }),
       };
     },
     {

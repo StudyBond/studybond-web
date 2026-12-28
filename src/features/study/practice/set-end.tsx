@@ -184,13 +184,13 @@ export function TopicSetEnd({ items, result, free, starting, onReview, onCard, o
         ) : null}
 
         <CardsBehind cards={cards} allRight={score === total} free={free} onCard={onCard} onPremium={onPremium} />
-        {more ? <MoreInTopic result={result} more={more} items={items} free={free} onKeepGoing={keepGoing} /> : null}
+        {more && free ? <MoreInTopic result={result} more={more} items={items} free={free} onKeepGoing={keepGoing} /> : null}
         {free ? <p className={cn(s.muted, s.centre)}>That was your free {subject} set. Each subject has one of its own.</p> : null}
       </div>
       <div className={s.actions}>
         <Link href={subjectHref(subject)} className={cn(s.btn, s.quiet)}>All topics</Link>
         <button type="button" className={cn(s.btn, s.amber)} disabled={starting} onClick={free ? keepGoing : onMore}>
-          {free ? "Keep going" : starting ? "Starting…" : "10 more"}
+          {free ? "Keep going" : starting ? "Starting…" : `${total} more`}
         </button>
       </div>
     </>

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils/cn";
 import { NoteCardSheet, SaveCardSheet } from "./card-sheets";
 import { PremiumSheet, type PremiumAsk } from "./premium-sheet";
 import { QuestionView } from "./question-view";
-import { STUDY_HREF, noteHref, topicHref, useFinishSet, useOpenCard, useSendAnswer, useStartSet } from "./queries";
+import { STUDY_HREF, noteHref, topicHref, useFinishSet, useOpenCard, usePremiumPlan, useSendAnswer, useStartSet } from "./queries";
 import { NoteSetEnd, TopicSetEnd } from "./set-end";
 import { cardAccess, shouldGuardCard } from "./set-logic";
 import { useSetStore, type PracticeSet } from "./set-store";
@@ -52,7 +52,10 @@ function SetPlayer({ set }: { set: PracticeSet }) {
   const startAgain = useStartSet(() => askPremium({ for: "topics" }));
   const openCard = useOpenCard();
 
-  const { items, source, free } = set;
+  const { items, source } = set;
+  // They may have paid since this set began: nothing in it is locked any more.
+  const { data: plan } = usePremiumPlan(set.free !== null);
+  const free = plan?.isPremium ? null : set.free;
   const firstOpen = items.findIndex((item) => !item.answer);
   const [index, setIndex] = useState(firstOpen === -1 ? items.length - 1 : firstOpen);
   /** Looking back at one question from the score. */

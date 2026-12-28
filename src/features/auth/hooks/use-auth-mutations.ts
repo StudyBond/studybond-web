@@ -11,6 +11,7 @@ import {
   verifyOtp,
 } from "@/lib/api/auth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSetStore } from "@/features/study/practice/set-store";
 
 export function useLoginMutation() {
   const queryClient = useQueryClient();
@@ -75,6 +76,7 @@ export function useLogoutMutation() {
     mutationFn: logout,
     onSuccess: () => {
       queryClient.clear();
+      useSetStore.getState().clear();
     },
   });
 }

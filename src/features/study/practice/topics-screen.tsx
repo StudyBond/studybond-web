@@ -94,6 +94,7 @@ export function TopicsScreen() {
 function SubjectTopics({ data }: { data: PracticeTopics }) {
   const [filter, setFilter] = useState(FILTERS[0]);
   const { subject, topics, upNext, free } = data;
+  const nextSize = Math.min(data.setSize, topics.find((t) => t.topic === upNext?.topic)?.questions ?? data.setSize);
   const groups = useMemo(() => byBranch(topics.filter(filter.keep)), [topics, filter]);
 
   if (topics.length === 0) return <p className={s.empty}>There are no {subject} topics to practise yet.</p>;
@@ -113,7 +114,7 @@ function SubjectTopics({ data }: { data: PracticeTopics }) {
           </div>
           <div className={s.perf} />
           <div className={s.nextFoot}>
-            <p><b>{plural(data.setSize, "question")}</b>about {minutesFor(data.setSize)} minutes</p>
+            <p><b>{plural(nextSize, "question")}</b>about {plural(minutesFor(nextSize), "minute")}</p>
             <Link href={topicHref(subject, upNext.topic)} className={cn(s.btn, s.ink)}>Practise</Link>
           </div>
         </section>

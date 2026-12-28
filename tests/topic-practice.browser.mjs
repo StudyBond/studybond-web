@@ -36,6 +36,8 @@ function backend(premium) {
   const reply = (method, path, body, query) => {
     if (path === "/api/auth/me") return { status: 200, json: { id: 1, email: "ada@example.com", fullName: "Ada Obi", role: "USER" } };
     if (path === "/api/users/profile") return ok({ id: 1, email: "ada@example.com", fullName: "Ada Obi", isVerified: true, role: "USER", isPremium: premium, emailUnsubscribed: false, createdAt: "2026-01-01", updatedAt: "2026-01-01" });
+    if (path === "/api/users/stats") return ok({ sp: 0, weeklySp: 0, currentStreak: 0, totalExams: 0 });
+    if (path === "/api/streaks") return ok({ currentStreak: 0, longestStreak: 0 });
     if (path === "/api/subscriptions/status") return ok({ isPremium: premium, planType: "X", priceNaira: 4321, currency: "NGN", durationMonths: 6, currentSubscription: null });
     if (path === "/api/institutions/exam-profile") {
       return ok({
@@ -223,7 +225,7 @@ const scenarios = {
     await t.full("7-end");
     await button(page, "Question 7, missed").click();
     await page.getByText("Not this one. It is A").waitFor();
-    await button(page, "Back to my score").click();
+    await page.getByText("Back to my score").click();
     await button(page, "10 more").click();
     await page.getByText("JAMB 1981 · 1 of 10").waitFor();
     assert.equal(state.sets, 2);
