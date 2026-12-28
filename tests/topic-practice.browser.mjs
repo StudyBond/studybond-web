@@ -33,7 +33,7 @@ function backend(premium) {
   });
   const ok = (data, status = 200) => ({ status, json: { success: true, data } });
   const no = (status, code) => ({ status, json: { success: false, message: code, code, error: { code, message: code } } });
-  const reply = (method, path, body) => {
+  const reply = (method, path, body, query) => {
     if (path === "/api/auth/me") return { status: 200, json: { id: 1, email: "ada@example.com", fullName: "Ada Obi", role: "USER" } };
     if (path === "/api/users/profile") return ok({ id: 1, email: "ada@example.com", fullName: "Ada Obi", isVerified: true, role: "USER", isPremium: premium, emailUnsubscribed: false, createdAt: "2026-01-01", updatedAt: "2026-01-01" });
     if (path === "/api/subscriptions/status") return ok({ isPremium: premium, planType: "X", priceNaira: 4321, currency: "NGN", durationMonths: 6, currentSubscription: null });
@@ -48,7 +48,7 @@ function backend(premium) {
     }
     if (path === "/api/study/practice/topics") {
       return ok({
-        subject: "Biology", isPremium: premium, setSize: premium ? 10 : 5, free: free(), upNext: premium ? { topic: "Heredity", missed: 4, of: 6 } : null,
+        subject: query.get("subject"), isPremium: premium, setSize: premium ? 10 : 5, free: free(), upNext: premium ? { topic: "Heredity", missed: 4, of: 6 } : null,
         topics: [
           topicRow("Heredity", "Heredity and Variations", "LEARNING", 11, 19, true), topicRow("Variation in Population", "Heredity and Variations", "NEW", 0, 0),
           topicRow("Ecosystem: Food Chains, Energy Flow and Nutrient Cycling in Nature", "Ecology", "SOLID", 17, 20, true), topicRow("Growth", "Form and Functions", "MASTERED", 12, 12),
@@ -83,6 +83,22 @@ function backend(premium) {
         more: premium ? null : { total: 83, done: 5, next: { part: PARTS[0], missed: score < total, questions: 23, year: 1994, preview: "In a cross between two heterozygous tall plants, the ratio of tall to short…" } },
       });
     }
+    if (path === "/api/study/notes/heredity") {
+      return ok({
+        note: { slug: "heredity", title: "Heredity", subject: "Biology", topic: "Heredity", subTopic: "Terms", version: 1, askedYears: [2010], papersRead: 1, content: {
+          schema: 1, readMinutes: 11, syllabus: "Heredity", papers: [2010], kinds: [{ name: "Terms", desc: "Name it", count: 1, years: 1 }],
+          start: { paras: ["Genes come in pairs."], words: [{ term: "Allele", meaning: "One form of a gene" }] },
+          facts: FACTS.map((title) => ({ title, text: `${title}, taught.`, refs: [{ year: 2010, q: 21, asks: "the word", stem: "x", inApp: true }] })),
+          worked: { title: "Worked", intro: "See it done.", blocks: [] }, slips: [{ title: "A slip", text: "Mind it." }], check: [{ year: 2010, q: 21, asks: "the word", stem: "x", label: "The word", inApp: true }],
+        } },
+        progress: { lastCard: null, furthestCard: null, level: "NEW", bestCheck: null }, noteView: "scroll",
+      });
+    }
+    if (path === "/api/study/notes/heredity/practice") {
+      state.set = { examId: 9 };
+      return ok({ examId: 9, subjects: ["Biology"], totalQuestions: 2, isPremiumSession: true, questions: [question(1), question(2)] }, 201);
+    }
+    if (path === "/api/study/9/complete") { state.completed = body; return ok({ examId: 9, status: "COMPLETED" }); }
     const card = path.match(/\/notes\/heredity\/cards\/(\d)\/open$/);
     if (card) {
       const factIndex = Number(card[1]);
@@ -101,7 +117,7 @@ function backend(premium) {
 const browser = await chromium.launch();
 
 async function open(name, { premium, viewport, failFinish = 0 }) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: viewport !== LAPTOP });
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: viewport !== LAPTOP, serviceWorkers: "block" });
   await context.addCookies([{ name: "studybond_web_access_token", value: "x", url: BASE }]);
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
@@ -109,12 +125,12 @@ async function open(name, { premium, viewport, failFinish = 0 }) {
   state.failFinish = failFinish;
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|_vercel/.test(m.text())) errors.push(m.text()); });
   await page.route("**/api/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (!url.pathname.startsWith("/api/")) return route.continue();
-    return route.fulfill(reply(request.method(), url.pathname, request.postDataJSON()));
+    return route.fulfill(reply(request.method(), url.pathname, request.postDataJSON(), url.searchParams));
   });
   const shot = async (label) => {
     await page.waitForTimeout(900); // let the entrance motion end
@@ -185,6 +201,8 @@ const scenarios = {
     // A refresh keeps the place.
     await page.reload();
     await page.getByText("JAMB 1983 · 3 of 10").waitFor();
+    await page.waitForTimeout(1500);
+    assert.match(page.url(), /study\/set$/, "a refresh must not leave the set");
     for (let i = 3; i <= 10; i += 1) {
       await answer(page, i === 7 ? "C" : "A");
       if (i === 5) await t.shot("6-streak");
@@ -308,18 +326,42 @@ const scenarios = {
     await t.done();
   },
 
-  /** The questions behind a note end differently, and a lost set goes to the topics. */
+  /** The questions behind a note are played the same way, and end back at the note. */
   async note() {
     const t = await open("note", { premium: true, viewport: PHONE });
-    const { page } = t;
+    const { page, state } = t;
     await page.goto(`${BASE}/dashboard/study/set`);
-    await page.getByText("Up next for you").waitFor();
-    const items = [1, 2].map((id) => ({ question: question(id), year: null, part: null, card: null, answer: { questionId: id, answer: id === 1 ? "A" : "B", unsure: false } }));
-    await page.evaluate((set) => sessionStorage.setItem("sb-practice-set", JSON.stringify({ state: { set }, version: 0 })),
-      { examId: 9, source: { kind: "note", subject: "Biology", slug: "heredity", check: true }, items, startedAt: Date.now(), free: null, result: null, finished: true });
-    await page.goto(`${BASE}/dashboard/study/set`);
+    await page.getByText("Up next for you").waitFor(); // no set under way: the topics
+    await page.goto(`${BASE}/dashboard/study/notes/heredity`);
+    await button(page, "Read it as one long page").click();
+    await button(page, /^Start · 1 question/).click();
+    await answer(page, "A");
+    await button(page, "Next question").click();
+    await answer(page, "B");
+    await page.getByText("Read why below.").waitFor();
+    await button(page, "See my score").click();
     await page.getByText("Back to the note").waitFor();
     await t.shot("1-end");
+    assert.equal(state.completed.correctCount, 1);
+    assert.equal(state.answers.size, 2);
+    await page.getByText("Back to the note").click();
+    await page.getByText("Genes come in pairs.").first().waitFor();
+    await t.done();
+    return [...state.unknown];
+  },
+
+  /** Study on the Practice page takes one subject and opens its topics. */
+  async practice() {
+    const t = await open("practice", { premium: true, viewport: PHONE });
+    const { page } = t;
+    await page.goto(`${BASE}/dashboard/practice?mode=STUDY`);
+    await page.getByRole("checkbox", { name: /Chemistry/ }).click();
+    await page.getByRole("checkbox", { name: /Physics/ }).click();
+    assert.equal(await page.getByRole("checkbox", { checked: true }).count(), 1);
+    await t.shot("1-study");
+    await button(page, "Open study").first().click();
+    await page.waitForURL(/study\?subject=Physics/);
+    await page.getByText("Physics topics tried").waitFor();
     await t.done();
   },
 };
