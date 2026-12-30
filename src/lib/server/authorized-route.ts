@@ -40,6 +40,7 @@ export async function forwardAuthorizedRoute(
     | "word-of-the-day"
     | "word-book"
     | "videos"
+    | "spark"
     | "dashboard",
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
 ) {
@@ -80,6 +81,16 @@ export async function forwardAuthorizedRoute(
     }
     return createBackendUnavailableResponse();
   }
+}
+
+export function routeNotFound() {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "We could not find what you asked for.",
+    },
+    { status: 404 },
+  );
 }
 
 export function methodNotAllowed() {
