@@ -33,6 +33,13 @@ export function dayGap(a: string, b: string): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY_MS);
 }
 
+/** Whole months later. A day the month doesn't have becomes its last day, as on the server. */
+export function addMonths(dateKey: string, months: number): string {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month - 1 + months, Math.min(day, lastDay))).toISOString().slice(0, 10);
+}
+
 function lagosTime(iso: string): string {
   const d = new Date(Date.parse(iso) + LAGOS_MS);
   const h = d.getUTCHours();

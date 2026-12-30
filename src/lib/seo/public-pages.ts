@@ -31,6 +31,7 @@ export const PRIVATE_PATHS = [
   "/dashboard",
   "/exams",
   "/spark",
+  "/pay",
   "/login",
   "/signup",
   "/verify-otp",

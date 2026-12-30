@@ -17,11 +17,16 @@ import s from "./home.module.css";
  * so the page reloads on the new board. Coming-soon boards show but can't
  * be picked.
  */
-export function BoardSheet({ currentCode, onClose }: { currentCode: string | null; onClose: () => void }) {
+export function BoardSheet({ currentCode, onClose, returnTo = "/dashboard" }: {
+  currentCode: string | null;
+  onClose: () => void;
+  /** The page to open on the new board. */
+  returnTo?: string;
+}) {
   const boards = useStudentBoards();
   const change = useMutation({
     mutationFn: (code: string) => switchBoard(code),
-    onSuccess: () => window.location.assign("/dashboard"),
+    onSuccess: () => window.location.assign(returnTo),
   });
 
   useEffect(() => {

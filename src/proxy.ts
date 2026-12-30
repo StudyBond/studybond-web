@@ -14,7 +14,7 @@ function isAuthRoute(pathname: string) {
 }
 
 function isProtectedRoute(pathname: string) {
-  return ["/dashboard", "/spark"].some((base) => pathname === base || pathname.startsWith(`${base}/`));
+  return ["/dashboard", "/spark", "/pay"].some((base) => pathname === base || pathname.startsWith(`${base}/`));
 }
 
 export function proxy(request: NextRequest) {
