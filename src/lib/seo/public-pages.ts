@@ -30,6 +30,7 @@ export const PAGE_UPDATED = {
 export const PRIVATE_PATHS = [
   "/dashboard",
   "/exams",
+  "/spark",
   "/login",
   "/signup",
   "/verify-otp",
