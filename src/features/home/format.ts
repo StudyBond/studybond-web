@@ -1,5 +1,7 @@
 /* Small wording helpers for Home. Dates are Lagos days ("YYYY-MM-DD"). */
 
+import { isNewYearDay } from "@/lib/new-year";
+
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAGOS_MS = 60 * 60 * 1000;
@@ -75,7 +77,8 @@ export function priceLine(priceNaira: number, months: number): string {
   return `₦${thousands(priceNaira)} for ${months} month${months === 1 ? "" : "s"}`;
 }
 
-export function greeting(hour: number, firstName: string): string {
+export function greeting(day: string, hour: number, firstName: string): string {
+  if (isNewYearDay(day)) return `Happy New Year, ${firstName}.`;
   const part = hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening";
   return `${part}, ${firstName}.`;
 }

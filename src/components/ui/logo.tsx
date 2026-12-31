@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ChristmasCap } from "@/components/ui/christmas-cap";
+import { NewYearHat } from "@/components/ui/new-year-hat";
 import { cn } from "@/lib/utils/cn";
 
 export type LogoSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
@@ -53,7 +53,7 @@ export function Logo({
             priority={priority}
             className="h-full w-full object-contain"
           />
-          <ChristmasCap on="mark" />
+          <NewYearHat on="mark" />
         </div>
         <div className={cn("relative hidden md:flex lg:hidden items-center justify-center", sizeMap[tabletSize].container, className)}>
           <Image
@@ -64,7 +64,7 @@ export function Logo({
             priority={priority}
             className="h-full w-full object-contain"
           />
-          <ChristmasCap on="mark" />
+          <NewYearHat on="mark" />
         </div>
         <div className={cn("relative hidden lg:flex items-center justify-center", sizeMap[desktopSize].container, className)}>
           <Image
@@ -75,7 +75,7 @@ export function Logo({
             priority={priority}
             className="h-full w-full object-contain"
           />
-          <ChristmasCap on="mark" />
+          <NewYearHat on="mark" />
         </div>
       </>
     );
@@ -92,7 +92,7 @@ export function Logo({
         priority={priority}
         className="h-full w-full object-contain"
       />
-      <ChristmasCap on="mark" />
+      <NewYearHat on="mark" />
     </div>
   );
 }
@@ -119,7 +119,7 @@ export function LogoLockup({
             priority={priority}
             className="h-full w-full object-contain"
           />
-          <ChristmasCap on="lockup" />
+          <NewYearHat on="lockup" />
         </div>
         <div className={cn("relative hidden md:flex lg:hidden items-center", className)} style={{ height: lockupSizeMap[tabletSize].h, width: lockupSizeMap[tabletSize].w }}>
           <Image
@@ -130,7 +130,7 @@ export function LogoLockup({
             priority={priority}
             className="h-full w-full object-contain"
           />
-          <ChristmasCap on="lockup" />
+          <NewYearHat on="lockup" />
         </div>
         <div className={cn("relative hidden lg:flex items-center", className)} style={{ height: lockupSizeMap[desktopSize].h, width: lockupSizeMap[desktopSize].w }}>
           <Image
@@ -141,7 +141,7 @@ export function LogoLockup({
             priority={priority}
             className="h-full w-full object-contain"
           />
-          <ChristmasCap on="lockup" />
+          <NewYearHat on="lockup" />
         </div>
       </>
     );
@@ -158,7 +158,7 @@ export function LogoLockup({
         priority={priority}
         className="h-full w-full object-contain"
       />
-      <ChristmasCap on="lockup" />
+      <NewYearHat on="lockup" />
     </div>
   );
 }

@@ -262,7 +262,7 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
 
       <header className={s.head}>
         <div className={s.hello}>
-          <h1>{greeting(data.clock.hour, data.student.firstName)}</h1>
+          <h1>{greeting(data.clock.date, data.clock.hour, data.student.firstName)}</h1>
           <p>{helloLine}</p>
           <span className={cn(s.plan, s.planChip, planCls)}>{planText}</span>
         </div>
