@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { SubjectIcon, subjectPalette } from "@/components/ui/subject-icon";
 import { Avatar } from "@/features/avatar/components/avatar";
 import { useMyAvatar } from "@/features/avatar/hooks/use-my-avatar";
+import { NewYearFireworks } from "@/components/ui/new-year-fireworks";
 import { LearnerShell } from "@/features/dashboard/components/learner-shell";
 import { useDuelHome } from "@/features/duel/hooks/use-duel-play";
 import { useExamProfile } from "@/features/institution/hooks/use-exam-profile";
@@ -146,6 +147,7 @@ export function HomePage() {
         </div>
       </div>
       {boardsOpen ? <BoardSheet currentCode={data?.board.code ?? examProfile.data?.institution.code ?? null} onClose={() => setBoardsOpen(false)} /> : null}
+      {data ? <NewYearFireworks name={data.student.firstName} /> : null}
     </LearnerShell>
   );
 }
