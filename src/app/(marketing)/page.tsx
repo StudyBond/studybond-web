@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NewYearFireworks } from "@/components/ui/new-year-fireworks";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { faqJsonLd } from "@/lib/seo/json-ld";
 import { getPremiumPlans } from "@/lib/premium/get-premium-plans";
@@ -42,6 +43,7 @@ export default async function HomePage() {
         data={faqJsonLd(LANDING_FAQ.map((item) => ({ question: item.question, answer: faqPlainText(item) })))}
       />
       <LandingPage plans={plans} />
+      <NewYearFireworks />
     </>
   );
 }

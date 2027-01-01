@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "node --import ./tests/setup.mjs --test \"tests/*.test.mjs\"",
     "openapi:sync": "node scripts/sync-openapi-types.js",
     "premium:sync": "node scripts/sync-premium-plans.js",
     "avatar:sync": "node scripts/sync-avatar-parts.js"

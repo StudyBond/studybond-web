@@ -17,6 +17,7 @@ import { DangerZone } from "@/features/settings/components/danger-zone";
 import { ExamTab } from "@/features/settings/components/exam-tab";
 import { ProfileTab } from "@/features/settings/components/profile-tab";
 import { SecurityTab } from "@/features/settings/components/security-tab";
+import { SparkCreditsRow } from "@/features/settings/components/spark-credits-row";
 import { SubscriptionTab } from "@/features/settings/components/subscription-tab";
 import { useProfile } from "@/features/settings/hooks/use-settings";
 import { PAYMENT_SUPPORT_EMAIL, STILL_CLEARING, useRefreshPremium, useVerifySubscription } from "@/features/settings/hooks/use-subscription";
@@ -100,7 +101,7 @@ export function SettingsPageClient() {
   let body: React.ReactNode;
   if (waitingForRole) body = <Loading />;
   else if (section === "profile") body = p ? <ProfileTab profile={p} isPremium={premium} /> : <Loading text={profile.isError ? "We couldn't load your profile. Check your internet and try again." : undefined} />;
-  else if (section === "subscription") body = <SubscriptionTab />;
+  else if (section === "subscription") body = <><SubscriptionTab /><SparkCreditsRow /></>;
   else if (section === "security") body = <SecurityTab />;
   else if (section === "exam") body = <ExamTab />;
   else if (section === "community") body = <CommunityTab />;

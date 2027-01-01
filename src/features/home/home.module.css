@@ -138,7 +138,7 @@
 .broke p b { color: var(--ink); }
 .broke small { display: block; margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
 
-/* Rows: today's challenge, premium ending, study vault */
+/* Rows: today's challenge, study vault */
 .line { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 14px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink); text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
 .line:hover { background: var(--sheet-2); }
 .ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--sheet-2); color: var(--ink-2); }
@@ -152,10 +152,8 @@
 .pillDim { background: rgba(255, 255, 255, 0.06); color: var(--ink-3); }
 .chev { width: 18px; height: 18px; color: var(--ink-3); }
 
-.renew, .prem { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--sheet); box-shadow: inset 0 0 0 1px rgba(224, 144, 64, 0.28); }
-.prem { margin-top: 24px; padding: 16px; }
-.renew b, .prem b { display: block; font-family: var(--f-read); font-size: 16px; }
-.renew p, .prem p { margin: 4px 0 12px; font-size: 13.5px; color: var(--ink-2); }
+/* The Premium card and the credits row */
+.pay { margin-top: 12px; }
 
 /* Section heads */
 .h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 28px 2px 10px; }
@@ -432,5 +430,6 @@
   .cell { aspect-ratio: auto; height: 30px; border-radius: 7px; font-size: 12px; }
   .st::after { inset: 4px 8px; }
   .line { margin-top: 0; }
-  .prem { margin-top: 0; }
+  .col .pay { margin-top: 0; }
+  .col .pay + * { margin-top: 12px; }
 }

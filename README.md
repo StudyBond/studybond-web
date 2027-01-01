@@ -68,5 +68,6 @@ The learner app calls local `/api/*` routes first. Those route handlers then for
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```

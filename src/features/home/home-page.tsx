@@ -9,25 +9,30 @@ import { toast } from "sonner";
 import { SubjectIcon, subjectPalette } from "@/components/ui/subject-icon";
 import { Avatar } from "@/features/avatar/components/avatar";
 import { useMyAvatar } from "@/features/avatar/hooks/use-my-avatar";
+import { NewYearFireworks } from "@/components/ui/new-year-fireworks";
+import { NewYearReplay } from "@/components/ui/new-year-replay";
 import { LearnerShell } from "@/features/dashboard/components/learner-shell";
 import { useDuelHome } from "@/features/duel/hooks/use-duel-play";
 import { useExamProfile } from "@/features/institution/hooks/use-exam-profile";
 import { NotificationBell } from "@/features/notifications/bell";
+import { HomeCreditsRow } from "@/features/pay/components/credits-row";
+import { LibraryCard } from "@/features/pay/components/library-card";
+import { useSparkStatus } from "@/features/pay/hooks/use-spark-offer";
+import { endedRecently, PLAN, premiumCard } from "@/features/pay/lib/premium-card";
 import { getLeaderboardBoard, type LeaderboardBoard } from "@/lib/api/leaderboard";
 import { getUserProfile } from "@/lib/api/users";
 import { cn } from "@/lib/utils/cn";
 
 import type { DashboardHome, RecentPaper, SubjectRef } from "./api";
 import { BoardSheet } from "./board-sheet";
-import { useCommunity } from "./community";
 import {
   boardLabel, dayGap, dayList, dayMonth, daysHours, greeting, hoursMinutes, lagosKey, lagosTime, monthName,
-  nextFreezeDay, ordinal, paperTitle, priceLine, shortDate, thousands, weekday, whenLine,
+  nextFreezeDay, ordinal, paperTitle, shortDate, thousands, weekday, whenLine,
 } from "./format";
 import { useLastPaper } from "@/features/history/use-last-paper";
 import { caveat } from "./home-fonts";
 import {
-  BookmarkIcon, BrokenLinkIcon, CardIcon, ChallengeIcon, ChevronDown, ChevronRight, CrossIcon,
+  BookmarkIcon, BrokenLinkIcon, ChallengeIcon, ChevronDown, ChevronRight, CrossIcon,
   FreezeIcon, OfflineIcon, SwordsIcon, TickIcon,
 } from "./icons";
 import { useHome } from "./use-home";
@@ -38,7 +43,6 @@ import s from "./home.module.css";
 const LAST_USER_KEY = "sb-home-last-user";
 const PRACTICE = "/dashboard/practice" as Route;
 const CHALLENGE = "/dashboard/practice?mode=DAILY_CHALLENGE" as Route;
-const PLAN = "/dashboard/settings?tab=subscription" as Route;
 const NEED_NET = "You need internet to start a paper. The rest of this page is from your last visit.";
 
 function readLastUser(): number | null {
@@ -94,6 +98,8 @@ export function HomePage() {
     retry: 1,
   });
   const duel = useDuelHome(online && Boolean(home.data));
+  /* Asked for early, so the credits row is there with the rest of the page. Nothing waits for it. */
+  useSparkStatus();
   const examProfile = useExamProfile();
   const [boardsOpen, setBoardsOpen] = useState(false);
 
@@ -142,6 +148,7 @@ export function HomePage() {
         </div>
       </div>
       {boardsOpen ? <BoardSheet currentCode={data?.board.code ?? examProfile.data?.institution.code ?? null} onClose={() => setBoardsOpen(false)} /> : null}
+      {data ? <NewYearFireworks name={data.student.firstName} /> : null}
     </LearnerShell>
   );
 }
@@ -224,9 +231,6 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
   }, [skewMs]);
 
   const { streak, plan, nextUp, challenge } = data;
-  // Same request as the WhatsApp sheets in the shell, so no extra call.
-  const community = useCommunity();
-  const boardHasGroup = community.data?.hasGroup === true && community.data.boardCode === data.board.code;
   const today = data.clock.date;
   const isChallengeNext = nextUp.kind === "RESCUE" || nextUp.kind === "BROKEN" || nextUp.kind === "PREMIUM_ENDED";
   const challengeOpen = challenge.state === "OPEN" || challenge.state === "IN_PROGRESS";
@@ -234,7 +238,8 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
   const chalMax = 8 + 8 * chalCount;
   const myRank = race?.me.rank ?? null;
   const position = myRank && race ? `${ordinal(myRank)} of ${thousands(race.totalParticipants)}` : null;
-  const premiumEndedRecently = !plan.isPremium && plan.endedAt !== null && dayGap(lagosKey(plan.endedAt), today) <= 7;
+  const premiumEndedRecently = endedRecently(data);
+  const card = premiumCard(data);
 
   /* Hello line */
   let helloLine: ReactNode;
@@ -260,9 +265,10 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
 
       <header className={s.head}>
         <div className={s.hello}>
-          <h1>{greeting(data.clock.hour, data.student.firstName)}</h1>
+          <h1>{greeting(data.clock.date, data.clock.hour, data.student.firstName)}</h1>
           <p>{helloLine}</p>
           <span className={cn(s.plan, s.planChip, planCls)}>{planText}</span>
+          <NewYearReplay />
         </div>
         <WeekStrip data={data} className={s.week} />
       </header>
@@ -283,7 +289,7 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
           )}
 
           {challengeOpen && !isChallengeNext ? (
-            <Link href={offline ? ("/dashboard" as Route) : CHALLENGE} className={cn(s.line, s.o3)} onClick={offline ? (e) => { e.preventDefault(); toast(NEED_NET); } : undefined}>
+            <Link href={offline ? ("/dashboard" as Route) : CHALLENGE} className={cn(s.line, s.o4)} onClick={offline ? (e) => { e.preventDefault(); toast(NEED_NET); } : undefined}>
               <span className={s.ic}><ChallengeIcon /></span>
               <span className={s.t}>
                 <b>Today&rsquo;s challenge</b>
@@ -291,25 +297,6 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
               </span>
               <span className={cn(s.pill, s.pillGo)}>{challenge.state === "IN_PROGRESS" ? "Resume" : "Start"}</span>
             </Link>
-          ) : null}
-
-          {plan.isPremium && plan.endingSoon && plan.endsAt ? (
-            <Link href={PLAN} className={cn(s.line, s.o4)}>
-              <span className={s.ic}><CardIcon /></span>
-              <span className={s.t}>
-                <b>Premium ends on {shortDate(lagosKey(plan.endsAt))}</b>
-                <small>{plan.daysLeft} day{plan.daysLeft === 1 ? "" : "s"} left · ₦{thousands(plan.priceNaira)} to renew</small>
-              </span>
-              <span className={cn(s.pill, s.pillGo)}>Renew</span>
-            </Link>
-          ) : null}
-
-          {nextUp.kind === "PREMIUM_ENDED" ? (
-            <section className={cn(s.renew, s.o5)}>
-              <b>Renew premium · {priceLine(plan.priceNaira, plan.durationMonths)}</b>
-              <p>Your report card, streak, saved questions and duel record are all still here. Renew to open every subject again.</p>
-              <Link href={PLAN} className={s.btn}>Renew premium</Link>
-            </section>
           ) : null}
 
           <div className={s.o7}>
@@ -322,6 +309,15 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
         </div>
 
         <div className={cn(s.col, s.colGap)}>
+          {card.kind !== "active" ? (
+            <div className={cn(s.pay, s.o3)}>
+              <LibraryCard card={card} />
+              <HomeCreditsRow isPremium={plan.isPremium} />
+            </div>
+          ) : (
+            <HomeCreditsRow isPremium className={cn(s.pay, s.o3)} />
+          )}
+
           <WordsCard className={s.o6} />
 
           <ExamDateCard data={data} />
@@ -364,18 +360,6 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
               </Link>
             ) : null}
           </div>
-
-          {!plan.isPremium && !premiumEndedRecently ? (
-            <section className={cn(s.prem, s.o14)}>
-              <b>Premium · {priceLine(plan.priceNaira, plan.durationMonths)}</b>
-              <p>
-                {boardHasGroup
-                  ? "Unlimited papers on every subject, the whole question bank, study notes, duels on full papers, and a private WhatsApp group."
-                  : "Unlimited papers on every subject, the whole question bank, study notes, and duels on full papers."}
-              </p>
-              <Link href={PLAN} className={s.btn}>See premium</Link>
-            </section>
-          ) : null}
         </div>
       </div>
     </>
@@ -386,9 +370,8 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
 function planLine(data: DashboardHome): string {
   const { plan } = data;
   const today = data.clock.date;
-  const endedRecently = !plan.isPremium && plan.endedAt !== null && dayGap(lagosKey(plan.endedAt), today) <= 7;
   if (plan.isPremium) return `Premium · ${plan.daysLeft ?? 0} day${plan.daysLeft === 1 ? "" : "s"} left`;
-  if (endedRecently && plan.endedAt) {
+  if (endedRecently(data) && plan.endedAt) {
     return dayGap(lagosKey(plan.endedAt), today) <= 1 ? "Premium ended yesterday" : `Premium ended on ${shortDate(lagosKey(plan.endedAt))}`;
   }
   return plan.freeSubjectsLeft !== null && plan.freeSubjectsLeft > 0

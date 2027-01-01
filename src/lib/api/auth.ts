@@ -11,6 +11,7 @@ import type {
   VerificationResendResponse,
   VerifyOtpPayload,
 } from "@/lib/api/types";
+import { forgetPayment } from "@/lib/payments/spark-payment-memory";
 
 export type AuthResponse = AuthSuccess | AuthChallenge;
 
@@ -73,6 +74,7 @@ export function getMe() {
 }
 
 export function logout() {
+  forgetPayment();
   return apiClient<AuthMessage>("/api/auth/logout", {
     method: "POST",
   });

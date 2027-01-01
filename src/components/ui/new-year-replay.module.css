@@ -1,0 +1,7 @@
+.row { margin-top: 4px; }
+.replay {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none;
+  color: #f0b070; font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.replay svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.replay:hover { text-decoration: underline; text-underline-offset: 3px; }

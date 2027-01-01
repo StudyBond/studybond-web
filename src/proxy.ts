@@ -14,17 +14,18 @@ function isAuthRoute(pathname: string) {
 }
 
 function isProtectedRoute(pathname: string) {
-  return pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  return ["/dashboard", "/spark", "/pay"].some((base) => pathname === base || pathname.startsWith(`${base}/`));
 }
 
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const hasSession =
     request.cookies.has(WEB_ACCESS_COOKIE) || request.cookies.has(WEB_REFRESH_COOKIE);
 
   if (isProtectedRoute(pathname) && !hasSession) {
     const url = new URL("/login", request.url);
-    url.searchParams.set("next", pathname);
+    // With the query: a student back from Paystack has their payment reference in it.
+    url.searchParams.set("next", `${pathname}${search}`);
     return NextResponse.redirect(url);
   }
 
