@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { pageview } from "@vercel/analytics";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { NEW_YEAR_FIRST_DAY } from "@/lib/new-year";
 
@@ -29,6 +30,13 @@ function markSeen() {
   }
 }
 
+/* Counted as pages in Vercel Analytics, under /new-year-show/, because custom
+   events need a paid plan. Nothing about the student is sent. */
+function count(what: "started" | "finished" | "skipped" | "replayed") {
+  const path = `/new-year-show/${what}`;
+  pageview({ route: path, path });
+}
+
 /* A canvas can't wait for a font by itself. A slow one is not worth more than a
    second and a half: the next in line is used. */
 function fontReady(font: string): Promise<unknown> {
@@ -45,7 +53,24 @@ function fontReady(font: string): Promise<unknown> {
     what happens, and that must not cost them the rest. */
 export function useNewYearShow(seconds: number, font: () => string) {
   const [stage, setStage] = useState<"waiting" | "on" | "leaving" | "over">("waiting");
-  const skip = useCallback(() => setStage("leaving"), []);
+  const playing = useRef<"no" | "first" | "again" | "closing">("no");
+
+  const play = useCallback((kind: "first" | "again") => {
+    if (playing.current !== "no") return;
+    playing.current = kind;
+    markSeen();
+    setStage("on");
+    count(kind === "first" ? "started" : "replayed");
+  }, []);
+
+  /* How it ended is only counted for the first showing, so that started,
+     finished and skipped can be compared. */
+  const close = useCallback((how: "finished" | "skipped") => {
+    if (playing.current === "first") count(how);
+    playing.current = "closing";
+    setStage("leaving");
+  }, []);
+  const skip = useCallback(() => close("skipped"), [close]);
 
   /* The first frame only comes once the tab is in view, so a page opened in the
      background keeps its show until the student looks at it. */
@@ -55,31 +80,25 @@ export function useNewYearShow(seconds: number, font: () => string) {
     let gone = false;
     void fontReady(font()).then(() => {
       if (gone) return;
-      frame = window.requestAnimationFrame(() => {
-        markSeen();
-        setStage("on");
-      });
+      frame = window.requestAnimationFrame(() => play("first"));
     });
     return () => {
       gone = true;
       window.cancelAnimationFrame(frame);
     };
-  }, [font]);
+  }, [font, play]);
 
   useEffect(() => {
     const replay = () => {
-      void fontReady(font()).then(() => {
-        markSeen();
-        setStage((now) => (now === "leaving" ? now : "on"));
-      });
+      void fontReady(font()).then(() => play("again"));
     };
     window.addEventListener(REPLAY, replay);
     return () => window.removeEventListener(REPLAY, replay);
-  }, [font]);
+  }, [font, play]);
 
   useEffect(() => {
     if (stage !== "on") return;
-    const timer = window.setTimeout(skip, seconds * 1000);
+    const timer = window.setTimeout(() => close("finished"), seconds * 1000);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") skip();
     };
@@ -88,11 +107,14 @@ export function useNewYearShow(seconds: number, font: () => string) {
       window.clearTimeout(timer);
       window.removeEventListener("keydown", onKey);
     };
-  }, [stage, seconds, skip]);
+  }, [stage, seconds, skip, close]);
 
   useEffect(() => {
     if (stage !== "leaving") return;
-    const timer = window.setTimeout(() => setStage("over"), SHOW_FADE_MS);
+    const timer = window.setTimeout(() => {
+      playing.current = "no";
+      setStage("over");
+    }, SHOW_FADE_MS);
     return () => window.clearTimeout(timer);
   }, [stage]);
 
