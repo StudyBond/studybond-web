@@ -6,6 +6,12 @@ import { NEW_YEAR_FIRST_DAY } from "@/lib/new-year";
 
 const SEEN_KEY = `studybond:new-year-fireworks:${NEW_YEAR_FIRST_DAY.slice(0, 4)}`;
 export const SHOW_FADE_MS = 900;
+const REPLAY = "studybond:new-year-replay";
+
+/** Plays the show on this page again. */
+export function replayNewYearShow() {
+  window.dispatchEvent(new Event(REPLAY));
+}
 
 function seenBefore(): boolean {
   try {
@@ -33,7 +39,8 @@ function fontReady(font: string): Promise<unknown> {
   ]);
 }
 
-/** Plays a show once per device. `font` gives the canvas font to wait for. Only
+/** Plays a show by itself once per device, and again whenever the student asks
+    (replayNewYearShow). `font` gives the canvas font to wait for. Only
     Skip, the Escape key or the end of the show closes it: students tap to see
     what happens, and that must not cost them the rest. */
 export function useNewYearShow(seconds: number, font: () => string) {
@@ -57,6 +64,17 @@ export function useNewYearShow(seconds: number, font: () => string) {
       gone = true;
       window.cancelAnimationFrame(frame);
     };
+  }, [font]);
+
+  useEffect(() => {
+    const replay = () => {
+      void fontReady(font()).then(() => {
+        markSeen();
+        setStage((now) => (now === "leaving" ? now : "on"));
+      });
+    };
+    window.addEventListener(REPLAY, replay);
+    return () => window.removeEventListener(REPLAY, replay);
   }, [font]);
 
   useEffect(() => {

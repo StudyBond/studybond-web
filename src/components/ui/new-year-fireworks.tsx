@@ -10,8 +10,9 @@ import { useNewYearShow } from "@/lib/use-new-year-show";
 import { cn } from "@/lib/utils/cn";
 import s from "./new-year-fireworks.module.css";
 
-/* The New Year show, on the first visit and once per device. Lights form the
-   old year, its last digit falls away, and the new one drops into its place. A tap sets off a firework. Put it only on pages where nobody is in
+/* The New Year show. It plays by itself once per device, and NewYearReplay plays
+   it again. Lights form the old year, its last digit falls away, and the new one
+   drops into its place. A tap sets off a firework. Put it only on pages where nobody is in
    the middle of something, never on an exam. */
 
 const NEW_YEAR = NEW_YEAR_FIRST_DAY.slice(0, 4);
@@ -316,6 +317,7 @@ function Show({ name }: { name?: string }) {
     window.addEventListener("resize", fit);
 
     startedAt.current = performance.now();
+    taps.current = [];
     let frame = 0;
     const next = (now: number) => {
       if (set) draw(ctx, set, Math.max(0, now - startedAt.current) / 1000, taps.current);

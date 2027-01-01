@@ -1,5 +1,6 @@
 import type { BoardPremiumPlan } from "@/lib/premium/plans";
 import { caveat } from "@/features/home/home-fonts";
+import { NewYearReplay } from "@/components/ui/new-year-replay";
 import { SpacetimeField } from "./spacetime-field";
 import { RotatingExamWord } from "./rotating-exam-word";
 import { DemoQuestion } from "./demo-question";
@@ -51,6 +52,7 @@ export function LandingPage({ plans }: { plans: BoardPremiumPlan[] }) {
             <p className="hero-note">
               <b>2,000+</b> students already on StudyBond
             </p>
+            <NewYearReplay />
           </div>
         </div>
       </section>

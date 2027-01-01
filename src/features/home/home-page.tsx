@@ -10,6 +10,7 @@ import { SubjectIcon, subjectPalette } from "@/components/ui/subject-icon";
 import { Avatar } from "@/features/avatar/components/avatar";
 import { useMyAvatar } from "@/features/avatar/hooks/use-my-avatar";
 import { NewYearFireworks } from "@/components/ui/new-year-fireworks";
+import { NewYearReplay } from "@/components/ui/new-year-replay";
 import { LearnerShell } from "@/features/dashboard/components/learner-shell";
 import { useDuelHome } from "@/features/duel/hooks/use-duel-play";
 import { useExamProfile } from "@/features/institution/hooks/use-exam-profile";
@@ -267,6 +268,7 @@ function Loaded({ data, offline, savedAt, skewMs, race, duel, firstPaper }: {
           <h1>{greeting(data.clock.date, data.clock.hour, data.student.firstName)}</h1>
           <p>{helloLine}</p>
           <span className={cn(s.plan, s.planChip, planCls)}>{planText}</span>
+          <NewYearReplay />
         </div>
         <WeekStrip data={data} className={s.week} />
       </header>
